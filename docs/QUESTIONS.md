@@ -88,6 +88,12 @@ Statut : étape 1 (système de design + accueil). Mise à jour après réception
 45. Séminaire cyber T2 : juillet dans le Word, septembre sur l'affiche.
 > Ces points seront vérifiés, et d'autres ajoutés, à la réception du Word.
 
+## F bis. Repositionnement « toutes entreprises » (accueil)
+- Accueil réécrit pour toutes les entreprises et institutions, avec les contenus de l'ancien site : 4 services, 4 pôles d'expertise, « Pourquoi CRF Perfection », public visé. Le catalogue 2027 devient le « pôle portuaire ».
+- « ROI mesurable » (ancien site) renommé « Résultats suivis » : aucune mesure de ROI n'a été fournie. À rétablir si CRF Perfection peut l'étayer.
+- Pôles « Marketing digital » et « Business Thérapie » de l'ancien menu : intégrés dans « Projets numériques & innovation » ; « Business Thérapie » non repris pour l'instant (à confirmer).
+- Les autres pages (Qui sommes-nous, Nos activités, Conseil, Recherche) sont encore centrées sur les ports : elles seront revues page par page.
+
 ## G. Traduction anglaise
 - Système bilingue en place : français à la racine, anglais sous /en/, sélecteur FR | EN, balises hreflang, sitemap.
 - Traduites : en-tête, pied de page, menus, page 404, page d'accueil, champs courts des 22 formations (`content/en/formations.ts`).

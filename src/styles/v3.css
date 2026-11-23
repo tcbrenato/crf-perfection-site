@@ -134,3 +134,36 @@ a.npanel:hover { background: var(--c-navy-800); }
 .table a.code--navy, .code--navy { color: var(--c-white); }
 .table td:nth-child(3) { white-space: nowrap; }
 .box--narrow > .btn-row { justify-content: center; }
+
+/* — Accueil : cartes de services (2 × 2) — */
+.sgrid { list-style: none; padding: 0; margin: 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); max-width: 64rem; }
+.sgrid > li { display: flex; }
+.scard {
+  flex: 1; display: grid; align-content: start; gap: var(--s-2); text-decoration: none;
+  background: var(--c-white); border: 1px solid var(--border); border-radius: 22px; padding: var(--s-4);
+}
+.scard__icon { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--c-navy); color: var(--c-white); }
+.scard__icon svg { width: 24px; height: 24px; stroke-width: 1.6; }
+.scard__title { font-size: var(--fs-xl); font-weight: 700; letter-spacing: -0.01em; }
+.scard__text { color: var(--text-muted); }
+.scard__points { list-style: none; padding: 0; display: grid; gap: 6px; font-size: var(--fs-sm); font-weight: 500; }
+.scard__points li { display: flex; gap: 0.5em; align-items: flex-start; }
+.scard__points svg { width: 16px; height: 16px; margin-top: 3px; color: var(--c-bordeaux); flex: none; }
+.scard .link-arrow { margin-top: var(--s-1); }
+@media (max-width: 760px) { .sgrid { grid-template-columns: 1fr; } }
+
+/* — Accueil : pôles d'expertise sur fond bleu nuit — */
+.pgrid { list-style: none; padding: 0; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); max-width: 72rem; }
+.pcard { display: grid; align-content: start; gap: var(--s-1); padding: var(--s-3); border: 1px solid var(--border-on-dark); border-radius: 20px; background: rgba(255, 255, 255, 0.03); }
+.pcard .npanel__icon { margin-bottom: var(--s-1); }
+.pcard__points { padding-left: 1.1em; display: grid; gap: 6px; margin-top: var(--s-1); font-size: var(--fs-sm); color: var(--text-on-dark-muted); }
+@media (max-width: 1080px) { .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .pgrid { grid-template-columns: 1fr; } }
+
+/* — Accueil : public visé — */
+.public__titre { text-align: center; font-size: var(--fs-lg); font-weight: 700; margin: var(--s-6) 0 var(--s-3); }
+.public { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
+.public li { display: grid; gap: 4px; text-align: center; padding: var(--s-3) var(--s-2); background: var(--c-white); border: 1px solid var(--border); border-radius: 16px; }
+.public strong { color: var(--c-navy); }
+.public span { font-size: var(--fs-sm); color: var(--text-muted); }
+@media (max-width: 760px) { .public { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

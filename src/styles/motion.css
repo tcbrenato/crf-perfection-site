@@ -1,0 +1,48 @@
+/* Animations sobres. Tout est désactivé si l'utilisateur demande moins d'animations. */
+
+/* Apparition au défilement */
+.js-reveal [data-reveal] {
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.js-reveal [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(28px); }
+.js-reveal [data-reveal].no-anim { transition: none; }
+
+/* Couverture : lignes diagonales qui dérivent lentement, lueur douce, entrée en cascade */
+.cover::before { animation: lignes 60s linear infinite; }
+@keyframes lignes { from { background-position: 0 0; } to { background-position: -520px 720px; } }
+.cover::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  width: 70vmax; height: 70vmax; left: 50%; top: -35vmax; transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(122, 150, 196, 0.16) 0%, rgba(122, 150, 196, 0) 60%);
+  animation: lueur 9s ease-in-out infinite alternate;
+}
+@keyframes lueur { from { opacity: 0.55; transform: translateX(-50%) scale(0.92); } to { opacity: 1; transform: translateX(-50%) scale(1.05); } }
+.cover__inner > * { animation: entree 0.9s var(--ease) both; }
+.cover__inner > :nth-child(1) { animation-delay: 0.05s; }
+.cover__inner > :nth-child(2) { animation-name: entree-titre; animation-delay: 0.15s; }
+.cover__inner > :nth-child(3) { animation-delay: 0.3s; }
+.cover__inner > :nth-child(4) { animation-delay: 0.42s; }
+.cover__inner > :nth-child(5) { animation-delay: 0.55s; }
+.cover__inner > :nth-child(6) { animation-delay: 0.68s; }
+@keyframes entree { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+/* Le titre (élément principal) reste toujours visible : il ne fait que glisser */
+@keyframes entree-titre { from { transform: translateY(22px); } to { transform: none; } }
+.cover__themes li { transition: color 0.2s var(--ease); }
+.cover__themes li:hover { color: var(--c-navy-300); }
+
+/* Survols : légère élévation des cartes et panneaux, flèches qui avancent */
+.npanel, .scard, .countries li, .table tbody tr { transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), background-color 0.2s var(--ease), border-color 0.2s var(--ease); }
+a.npanel:hover, .scard:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -18px rgba(19, 31, 49, 0.55); }
+.countries li:hover { border-color: var(--c-navy-300); transform: translateY(-2px); }
+.btn svg, .link-arrow svg, .npanel > svg { transition: transform 0.2s var(--ease); }
+.btn:hover svg, .link-arrow:hover svg, a.npanel:hover > svg, .scard:hover .link-arrow svg { transform: translateX(4px); }
+
+/* Photo : léger zoom au survol */
+.wide-photo img { transition: transform 1.2s var(--ease); }
+.wide-photo:hover img { transform: scale(1.03); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cover::before, .cover::after, .cover__inner > * { animation: none !important; }
+  .js-reveal [data-reveal]:not(.is-in) { opacity: 1; transform: none; }
+}
