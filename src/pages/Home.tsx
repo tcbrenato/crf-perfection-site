@@ -27,18 +27,25 @@ export function Home() {
     <>
       <Seo path={l('accueil')} lang={lang} title={x.seo.title} description={x.seo.description} jsonLd={[organisationJsonLd()]} />
 
-      {/* Couverture */}
-      <section className="section section--dark on-dark cover" aria-labelledby="hero-titre">
-        <div className="container cover__inner">
-          <span className="eyebrow">{x.metiers}</span>
-          <h1 id="hero-titre" className="cover__title"><T t={x.titre} /></h1>
-          <p className="cover__lead">{x.chapo}</p>
-          <div className="btn-row">
-            <a href="#services" className="btn btn--primary">{x.ctaServices} <ArrowRight aria-hidden="true" /></a>
-            <Link to={l('contact')} className="btn btn--white">{x.ctaProjet}</Link>
+      {/* Couverture : texte à gauche, image à droite */}
+      <section className="section section--dark on-dark cover cover--split" aria-labelledby="hero-titre">
+        <div className="container cover__grid">
+          <div className="cover__inner">
+            <span className="eyebrow">{x.metiers}</span>
+            <h1 id="hero-titre" className="cover__title"><T t={x.titre} /></h1>
+            <p className="cover__lead">{x.chapo}</p>
+            <div className="btn-row">
+              <a href="#services" className="btn btn--primary">{x.ctaServices} <ArrowRight aria-hidden="true" /></a>
+              <Link to={l('contact')} className="btn btn--white">{x.ctaProjet}</Link>
+            </div>
+            <ul className="cover__themes" aria-label={x.themesLabel}>{x.themes.map((t) => <li key={t}>{t}</li>)}</ul>
           </div>
-          <ul className="cover__themes" aria-label={x.themesLabel}>{x.themes.map((t) => <li key={t}>{t}</li>)}</ul>
-          <p className="cover__slogan">{x.slogan}</p>
+          <figure className="cover__media">
+            <div className="cover__frame">
+              <Picture name="copaf26-jour3-immersion-049" alt={x.heroAlt} priority sizes="(max-width: 960px) 92vw, 44vw" position="50% 40%" />
+            </div>
+            <figcaption className="cover__badge"><span className="cover__badge-dot" aria-hidden="true" />{x.slogan}</figcaption>
+          </figure>
         </div>
       </section>
 

@@ -18,6 +18,7 @@ const fr = {
   themes: ['Ressources humaines', 'Numérique', 'Intelligence artificielle', 'Management de projets', 'Cybersécurité'],
   themesLabel: 'Domaines',
   slogan: 'Former. Conseiller. Faire rayonner.',
+  heroAlt: 'Séance de travail autour d’une table de réunion lors de la COPAF 2026 à Casablanca',
 
   bref: {
     eyebrow: 'Présentation',
@@ -130,6 +131,7 @@ const en: typeof fr = {
   themes: ['Human resources', 'Digital', 'Artificial intelligence', 'Project management', 'Cybersecurity'],
   themesLabel: 'Areas',
   slogan: 'Train. Advise. Inspire.',
+  heroAlt: 'Working session around a meeting table during COPAF 2026 in Casablanca',
 
   bref: {
     eyebrow: 'Overview',
