@@ -89,4 +89,8 @@ Statut : étape 1 (système de design + accueil). Mise à jour après réception
 > Ces points seront vérifiés, et d'autres ajoutés, à la réception du Word.
 
 ## G. Traduction anglaise
+- Système bilingue en place : français à la racine, anglais sous /en/, sélecteur FR | EN, balises hreflang, sitemap.
+- Traduites : en-tête, pied de page, menus, page 404, page d'accueil, champs courts des 22 formations (`content/en/formations.ts`).
+- Pages anglaises en attente (message + lien vers le français, non indexées) : toutes les autres, à traduire page par page.
+- **À valider par CRF Perfection** : slogan anglais « Train. Advise. Inspire. » (pour « Former. Conseiller. Faire rayonner. ») ; « AGPAOC » rendu par son nom anglais officiel « PMAWCA (AGPAOC) » ; le PDF du catalogue n'existe qu'en français (bouton « Download the PDF (French) »).
 46. La liste des pages et sections `TODO-EN` sera tenue ici à partir de l'étape 3.

@@ -2,23 +2,26 @@ import { Link } from 'react-router-dom';
 import { Mail, Phone, Globe } from 'lucide-react';
 import { SITE } from '@content/site';
 import { NAV } from '@/lib/nav';
+import { useI18n } from '@/i18n';
 
 export function Footer() {
+  const { lang, t, l } = useI18n();
   const annee = new Date().getFullYear();
+  const slogan = lang === 'en' ? 'Train. Advise. Inspire.' : SITE.slogan;
   return (
     <footer className="site-footer section--dark on-dark">
       <div className="container site-footer__grid">
         <div className="site-footer__brand">
           <img src="/logos/crf-perfection-blanc.png" alt={SITE.nomLong} width="574" height="87" loading="lazy" />
-          <p className="site-footer__slogan">{SITE.slogan}</p>
-          <p className="site-footer__text">{SITE.metiers}</p>
+          <p className="site-footer__slogan">{slogan}</p>
+          <p className="site-footer__text">{t.pied.metiers}</p>
         </div>
 
         <div>
-          <h2 className="site-footer__title">Contact</h2>
+          <h2 className="site-footer__title">{t.pied.contact}</h2>
           <ul className="site-footer__list">
-            {SITE.contact.telephones.map((t) => (
-              <li key={t.tel}><Phone aria-hidden="true" /><a href={`tel:${t.tel}`}>{t.affiche}</a></li>
+            {SITE.contact.telephones.map((tel) => (
+              <li key={tel.tel}><Phone aria-hidden="true" /><a href={`tel:${tel.tel}`}>{tel.affiche}</a></li>
             ))}
             <li><Mail aria-hidden="true" /><a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a></li>
             <li><Globe aria-hidden="true" /><a href={SITE.url}>{SITE.domaine}</a></li>
@@ -26,19 +29,20 @@ export function Footer() {
         </div>
 
         <div>
-          <h2 className="site-footer__title">Plan du site</h2>
+          <h2 className="site-footer__title">{t.pied.plan}</h2>
           <ul className="site-footer__links">
-            <li><Link to="/">Accueil</Link></li>
-            {NAV.map((n) => <li key={n.to}><Link to={n.to}>{n.label}</Link></li>)}
-            <li><Link to="/formations-sur-mesure">Formations sur mesure</Link></li>
-            <li><Link to="/inscription">Inscription</Link></li>
+            <li><Link to={l('accueil')}>{t.nav.accueil}</Link></li>
+            {NAV.map((n) => <li key={n.cle}><Link to={l(n.cle)}>{t.nav[n.label]}</Link></li>)}
+            <li><Link to={l('surmesure')}>{t.nav.surmesure}</Link></li>
+            <li><Link to={l('inscription')}>{t.nav.inscription}</Link></li>
           </ul>
         </div>
 
         <div>
-          <h2 className="site-footer__title">Implantation</h2>
+          <h2 className="site-footer__title">{t.pied.implantation}</h2>
           <p className="site-footer__text">
-            Siège : {SITE.implantation.siege}.<br />Agences : {SITE.implantation.agences.join(', ')}.
+            {t.pied.siege} : {t.pays[SITE.implantation.siege]}.<br />
+            {t.pied.agences} : {SITE.implantation.agences.map((a) => t.pays[a] ?? a).join(', ')}.
           </p>
           {SITE.reseaux.length > 0 && (
             <ul className="site-footer__links">
@@ -49,10 +53,10 @@ export function Footer() {
       </div>
 
       <div className="container site-footer__bottom">
-        <p>© {annee} {SITE.nom}. Tous droits réservés.</p>
+        <p>© {annee} {SITE.nom}. {t.pied.droits}</p>
         <ul className="site-footer__legal">
-          <li><Link to="/mentions-legales">Mentions légales</Link></li>
-          <li><Link to="/confidentialite">Confidentialité</Link></li>
+          <li><Link to={l('mentions')}>{t.pied.mentions}</Link></li>
+          <li><Link to={l('confidentialite')}>{t.pied.confidentialite}</Link></li>
         </ul>
       </div>
     </footer>

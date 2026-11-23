@@ -1,16 +1,16 @@
-/** Navigation principale : ≤ 6 entrées (brief). */
+/** Navigation principale : ≤ 6 entrées (brief). Libellés dans src/i18n/ui.ts, chemins dans src/i18n/routes.ts. */
 export const NAV = [
-  { label: 'Qui sommes-nous', to: '/qui-sommes-nous' },
+  { label: 'apropos', cle: 'apropos' },
   {
-    label: 'Nos activités', to: '/nos-activites',
+    label: 'activites', cle: 'activites',
     children: [
-      { label: 'Les quatre rubriques', to: '/nos-activites' },
-      { label: 'Diagnostic & conseil', to: '/nos-activites/diagnostic-conseil' },
-      { label: 'Formations sur mesure', to: '/formations-sur-mesure' },
-      { label: 'Recherche appliquée', to: '/nos-activites/recherche-appliquee' },
+      { label: 'rubriques', cle: 'activites' },
+      { label: 'diagnostic', cle: 'diagnostic' },
+      { label: 'surmesure', cle: 'surmesure' },
+      { label: 'recherche', cle: 'recherche' },
     ],
   },
-  { label: 'Catalogue 2027', to: '/catalogue-2027' },
-  { label: 'COPAF', to: '/copaf' },
-  { label: 'Contact', to: '/contact' },
+  { label: 'catalogue', cle: 'catalogue' },
+  { label: 'copaf', cle: 'copaf' },
+  { label: 'contact', cle: 'contact' },
 ] as const;

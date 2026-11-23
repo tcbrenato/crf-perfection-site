@@ -9,5 +9,7 @@ const app = (
     <BrowserRouter><App /></BrowserRouter>
   </StrictMode>
 );
-if (root.hasChildNodes()) hydrateRoot(root, app);
-else createRoot(root).render(app);
+// On n'hydrate que si le HTML pré-rendu correspond à l'URL (sinon, ex. page 404 servie pour /en/xxx, on rend à neuf).
+const norm = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p);
+if (root.hasChildNodes() && norm(root.dataset.path ?? '') === norm(window.location.pathname)) hydrateRoot(root, app);
+else { root.innerHTML = ''; createRoot(root).render(app); }

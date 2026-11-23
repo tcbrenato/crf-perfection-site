@@ -336,3 +336,15 @@
   .fcard, .card { break-inside: avoid; border-color: #999; }
   a { text-decoration: none; }
 }
+
+/* Sélecteur de langue */
+.lang__item { display: inline-flex; align-items: center; gap: 0.4em; }
+.lang__link { color: var(--c-navy-600); text-decoration: none; padding: 4px 2px; border-bottom: 1.5px solid transparent; }
+.lang__link:hover { color: var(--c-navy); border-bottom-color: currentColor; }
+.lang__current { color: var(--c-navy); }
+
+/* Menu mobile : le flou d'arrière-plan de l'en-tête créait un bloc conteneur qui coupait le menu fixe */
+@media (max-width: 1080px) {
+  .site-header { backdrop-filter: none; background: var(--c-white); }
+  .site-nav { z-index: 60; }
+}

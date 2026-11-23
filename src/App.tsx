@@ -16,6 +16,7 @@ import { ROUTES } from '@/routes';
 function ScrollReset() {
   const { pathname, hash } = useLocation();
   useEffect(() => { if (!hash) window.scrollTo(0, 0); }, [pathname, hash]);
+  useEffect(() => { document.documentElement.lang = pathname === '/en' || pathname.startsWith('/en/') ? 'en' : 'fr'; }, [pathname]);
   return null;
 }
 

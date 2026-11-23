@@ -3,12 +3,16 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { NAV } from '@/lib/nav';
 import { SITE } from '@content/site';
+import { useI18n, equivalent } from '@/i18n';
 
 export function Header() {
   const [open, setOpen] = useState(false);
   const [sub, setSub] = useState<string | null>(null);
   const { pathname } = useLocation();
   const navRef = useRef<HTMLElement>(null);
+  const { lang, t, l } = useI18n();
+  const autre = lang === 'fr' ? 'en' : 'fr';
+  const activitesActif = ['activites', 'diagnostic', 'surmesure', 'recherche'].some((k) => pathname.replace(/\/$/, '') === l(k).replace(/\/$/, ''));
 
   useEffect(() => { setOpen(false); setSub(null); }, [pathname]);
   useEffect(() => {
@@ -21,46 +25,52 @@ export function Header() {
 
   return (
     <header className="site-header">
-      <a className="skip-link" href="#contenu">Aller au contenu</a>
+      <a className="skip-link" href="#contenu">{t.allerContenu}</a>
       <div className="container site-header__inner">
-        <Link to="/" className="site-header__logo" aria-label={`${SITE.nom}, accueil`}>
+        <Link to={l('accueil')} className="site-header__logo" aria-label={`${SITE.nom}, ${t.accueilLogo}`}>
           <img src="/logos/crf-perfection-couleur.png" alt={SITE.nomLong} width="560" height="93" />
         </Link>
 
-        <nav ref={navRef} className={`site-nav${open ? ' is-open' : ''}`} aria-label="Navigation principale" id="menu-principal">
+        <nav ref={navRef} className={`site-nav${open ? ' is-open' : ''}`} aria-label={t.navPrincipale} id="menu-principal">
           <ul className="site-nav__list">
             {NAV.map((item) =>
               'children' in item ? (
-                <li key={item.to} className="site-nav__item has-sub">
+                <li key={item.cle} className="site-nav__item has-sub">
                   <button
                     type="button"
-                    className={`site-nav__link${pathname.startsWith('/nos-activites') || pathname === '/formations-sur-mesure' ? ' is-active' : ''}`}
-                    aria-expanded={sub === item.to}
+                    className={`site-nav__link${activitesActif ? ' is-active' : ''}`}
+                    aria-expanded={sub === item.cle}
                     aria-controls="sous-menu-activites"
-                    onClick={() => setSub(sub === item.to ? null : item.to)}
+                    onClick={() => setSub(sub === item.cle ? null : item.cle)}
                   >
-                    {item.label} <ChevronDown aria-hidden="true" />
+                    {t.nav[item.label]} <ChevronDown aria-hidden="true" />
                   </button>
-                  <ul id="sous-menu-activites" className="site-nav__sub" hidden={sub !== item.to}>
+                  <ul id="sous-menu-activites" className="site-nav__sub" hidden={sub !== item.cle}>
                     {item.children.map((c) => (
-                      <li key={c.to}><NavLink end to={c.to} className="site-nav__sublink">{c.label}</NavLink></li>
+                      <li key={c.label}><NavLink end to={l(c.cle)} className="site-nav__sublink">{t.nav[c.label]}</NavLink></li>
                     ))}
                   </ul>
                 </li>
               ) : (
-                <li key={item.to} className="site-nav__item">
-                  <NavLink to={item.to} className={({ isActive }) => `site-nav__link${isActive ? ' is-active' : ''}`}>{item.label}</NavLink>
+                <li key={item.cle} className="site-nav__item">
+                  <NavLink to={l(item.cle)} className={({ isActive }) => `site-nav__link${isActive ? ' is-active' : ''}`}>{t.nav[item.label]}</NavLink>
                 </li>
               ),
             )}
           </ul>
           <div className="site-nav__extra">
-            <div className="lang" role="group" aria-label="Langue">
-              <span className="lang__current" aria-current="true">FR</span>
-              <span aria-hidden="true" className="lang__sep">|</span>
-              <span className="lang__soon" title="Version anglaise en préparation">EN</span>
+            <div className="lang" role="group" aria-label={t.langue}>
+              {(['fr', 'en'] as const).map((x, i) => (
+                <span key={x} className="lang__item">
+                  {i > 0 && <span aria-hidden="true" className="lang__sep">|</span>}
+                  {x === lang
+                    ? <span className="lang__current" aria-current="true" lang={x}>{x.toUpperCase()}</span>
+                    : <Link to={equivalent(pathname, autre)} className="lang__link" hrefLang={x} lang={x}
+                        aria-label={x === 'en' ? 'English version' : 'Version française'}>{x.toUpperCase()}</Link>}
+                </span>
+              ))}
             </div>
-            <Link to="/contact" className="btn btn--primary site-header__cta">Parlons de votre projet</Link>
+            <Link to={l('contact')} className="btn btn--primary site-header__cta">{t.cta}</Link>
           </div>
         </nav>
 
@@ -72,7 +82,7 @@ export function Header() {
           onClick={() => setOpen(!open)}
         >
           {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-          <span className="sr-only">{open ? 'Fermer le menu' : 'Ouvrir le menu'}</span>
+          <span className="sr-only">{open ? t.fermerMenu : t.ouvrirMenu}</span>
         </button>
       </div>
     </header>

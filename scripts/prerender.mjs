@@ -20,10 +20,11 @@ const preload = ['400', '700', '800']
 
 const indexables = [];
 for (const route of routes) {
-  const { html, head, noindex } = render(route);
+  const { html, head, noindex, lang } = render(route);
   const page = template
+    .replace('<html lang="fr">', `<html lang="${lang}">`)
     .replace('<!--head-->', `${preload}\n    ${head}`)
-    .replace('<!--app-->', html);
+    .replace('<div id="root"><!--app--></div>', `<div id="root" data-path="${route}">${html}</div>`);
   const file = route === '/404' ? path.join(CLIENT, '404.html') : path.join(CLIENT, route, 'index.html');
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, page);

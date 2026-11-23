@@ -7,6 +7,8 @@ import { Contact } from '@/pages/Contact';
 import { Admin } from '@/pages/Admin';
 import { About, Activites, Diagnostic, Recherche, SurMesure, Copaf, Legal } from '@/pages/Content';
 import { FORMATIONS } from '@content/catalogue';
+import { EnAttente } from '@/pages/EnAttente';
+import { PAGES } from '@/i18n/routes';
 
 export interface RouteDef { path: string; element: ReactElement }
 
@@ -26,4 +28,7 @@ export const ROUTES: RouteDef[] = [
   { path: '/conditions-inscription', element: <Legal kind="conditions" /> },
   { path: '/admin', element: <Admin /> },
   ...FORMATIONS.map((f) => ({ path: `/formations/${f.slug}`, element: <FormationPage slug={f.slug} /> })),
+  // Versions anglaises : traduites (pret) ou page d'attente
+  { path: '/en/', element: <Home /> },
+  ...PAGES.filter((p) => !p.pret).map((p) => ({ path: p.en, element: <EnAttente fr={p.fr} en={p.en} /> })),
 ];

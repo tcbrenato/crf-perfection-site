@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { SITE } from '@content/site';
+import { pageDe, langDe } from '@/i18n/routes';
 
 export interface HeadData {
   title: string;
@@ -35,6 +36,13 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 /** Balises <head> pour le HTML pré-rendu. */
 export function renderHead(d: HeadData): string {
   const url = SITE.url + d.path;
+  const lang = d.lang ?? langDe(d.path);
+  const page = pageDe(d.path);
+  const alternates = page && page.pret && !d.noindex
+    ? [`<link rel="alternate" hreflang="fr" href="${SITE.url + page.fr}" />`,
+       `<link rel="alternate" hreflang="en" href="${SITE.url + page.en}" />`,
+       `<link rel="alternate" hreflang="x-default" href="${SITE.url + page.fr}" />`]
+    : [];
   const image = SITE.url + (d.image ?? '/og/crf-perfection-og.jpg');
   const tags = [
     `<title>${esc(fullTitle(d.title))}</title>`,
@@ -43,7 +51,8 @@ export function renderHead(d: HeadData): string {
     d.noindex ? '<meta name="robots" content="noindex, nofollow" />' : '',
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="${SITE.nom}" />`,
-    `<meta property="og:locale" content="${d.lang === 'en' ? 'en_US' : 'fr_FR'}" />`,
+    `<meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'fr_FR'}" />`,
+    ...alternates,
     `<meta property="og:title" content="${esc(fullTitle(d.title))}" />`,
     `<meta property="og:description" content="${esc(d.description)}" />`,
     `<meta property="og:url" content="${url}" />`,
