@@ -1,6 +1,7 @@
 // Fonction « inscription » : enregistre la demande, produit le PDF récapitulatif, envoie les e-mails.
 // Les e-mails partent seulement si RESEND_API_KEY est défini (secret de la fonction, réglé dans Supabase).
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'npm:pdf-lib@1.17.1';
+import { mailClient, mailEquipe } from './emails.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -29,7 +30,6 @@ const T = {
     formules: { inter: 'Formation inter-entreprises', sur_mesure: 'Formation sur mesure', webinaire: 'Webinaire', copaf: 'COPAF 2027 (pré-inscription)', conseil: 'Être conseillé' } as Record<string, string>,
     sujetClient: (n: string) => `Votre demande d’inscription ${n} · CRF Perfection`,
     sujetEquipe: (n: string, o: string) => `Nouvelle demande ${n} · ${o}`,
-    mailClient: (nom: string, n: string) => `<p>Bonjour ${nom},</p><p>Nous avons bien reçu votre demande d’inscription <strong>${n}</strong>. Vous trouverez le récapitulatif en pièce jointe.</p><p>Notre équipe vous contacte <strong>sous 24 heures</strong> pour finaliser votre inscription (participants, tarifs et modalités). Aucun paiement n’est demandé à ce stade.</p><p>Cordialement,<br>L’équipe CRF Perfection<br>contact@crfperfection.pro · +229 01 69 30 30 19</p>`,
   },
   en: {
     titre: 'Summary of your registration request', num: 'Request no.', date: 'Date', formule: 'Selected option',
@@ -41,11 +41,9 @@ const T = {
     formules: { inter: 'Open (multi-company) course', sur_mesure: 'Tailored in-house training', webinaire: 'Webinar', copaf: 'COPAF 2027 (pre-registration)', conseil: 'Get advice' } as Record<string, string>,
     sujetClient: (n: string) => `Your registration request ${n} · CRF Perfection`,
     sujetEquipe: (n: string, o: string) => `New request ${n} · ${o}`,
-    mailClient: (nom: string, n: string) => `<p>Dear ${nom},</p><p>We have received your registration request <strong>${n}</strong>. Please find the summary attached.</p><p>Our team will contact you <strong>within 24 hours</strong> to finalise your registration (participants, fees and arrangements). No payment is required at this stage.</p><p>Kind regards,<br>The CRF Perfection team<br>contact@crfperfection.pro · +229 01 69 30 30 19</p>`,
   },
 };
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 function cors(origin: string | null) {
   const o = origin && ORIGINES.includes(origin) ? origin : ORIGINES[0];
@@ -193,13 +191,9 @@ Deno.serve(async (req) => {
   if (RESEND) {
     try {
       const t = T[lang];
-      await mail([String(d.email).trim()], t.sujetClient(res.numero), t.mailClient(esc(String(d.nom ?? '')), res.numero), pdf64, res.numero, REPONDRE_A);
-      const lignesEquipe = [
-        ['Formule', T.fr.formules[d.formule] ?? d.formule], ['Formations', items.map((i) => `${i.code} · ${esc(i.intitule)}`).join('<br>')],
-        ['Participants (estimation)', d.nb_participants], ['Thème / besoin', d.theme], ['Message', d.message],
-        ['Nom', d.nom], ['Fonction', d.fonction], ['Organisation', d.organisation], ['Pays', d.pays], ['E-mail', d.email], ['Téléphone', d.telephone], ['Langue', lang],
-      ].filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#4a5870">${k}</td><td style="padding:4px 0"><strong>${k === 'Formations' ? v : esc(String(v))}</strong></td></tr>`).join('');
-      await mail(NOTIFY, T.fr.sujetEquipe(res.numero, String(d.organisation ?? '')), `<p>Nouvelle demande d’inscription <strong>${res.numero}</strong> à traiter sous 24 h.</p><table>${lignesEquipe}</table><p>Voir aussi : ${SITE}/admin/</p>`, pdf64, res.numero, String(d.email).trim());
+      const demande = { ...d, numero: res.numero, lang, items, nb_participants: d.nb_participants } as any;
+      await mail([String(d.email).trim()], t.sujetClient(res.numero), mailClient(demande), pdf64, res.numero, REPONDRE_A);
+      await mail(NOTIFY, T.fr.sujetEquipe(res.numero, String(d.organisation ?? '')), mailEquipe(demande), pdf64, res.numero, String(d.email).trim());
       emails = 'envoyes';
     } catch (e) { console.error(e); emails = 'echec'; }
   }
