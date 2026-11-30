@@ -24,7 +24,28 @@ export function Admin() {
   const [fCode, setFCode] = useState('');
   const [fStatut, setFStatut] = useState('');
 
-  useEffect(() => { try { setToken(sessionStorage.getItem('crf-admin')); } catch { /* ignore */ } }, []);
+  const [lien, setLien] = useState<string | null>(null);
+  const [mdp, setMdp] = useState({ a: '', b: '' });
+  const [info, setInfo] = useState('');
+  useEffect(() => {
+    // Arrivée par un lien Supabase (invitation, confirmation, mot de passe oublié) : #access_token=…&type=…
+    const h = new URLSearchParams(window.location.hash.slice(1));
+    const t = h.get('access_token');
+    if (t) { setLien(t); history.replaceState(null, '', window.location.pathname); return; }
+    try { setToken(sessionStorage.getItem('crf-admin')); } catch { /* ignore */ }
+  }, []);
+  const definir = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (mdp.a.length < 10) return setErr('Choisissez un mot de passe d’au moins 10 caractères.');
+    if (mdp.a !== mdp.b) return setErr('Les deux mots de passe ne sont pas identiques.');
+    try { await admin.definirMotDePasse(lien!, mdp.a); sessionStorage.setItem('crf-admin', lien!); setToken(lien); setLien(null); setErr(''); }
+    catch (x) { setErr((x as Error).message); }
+  };
+  const oublie = async () => {
+    if (!/^\S+@\S+\.\S+$/.test(cred.email)) return setErr('Saisissez d’abord votre e-mail.');
+    await admin.motDePasseOublie(cred.email); setErr('');
+    setInfo('Si ce compte existe, un e-mail vient de vous être envoyé. Cliquez sur le lien qu’il contient pour choisir votre mot de passe.');
+  };
   const charger = async (t: string) => {
     try {
       setRows(await admin.get<Dossier[]>('inscriptions?select=*,inscription_items(*),participants(nom,prenom,email,fonction)&order=created_at.desc', t));
@@ -55,12 +76,22 @@ export function Admin() {
       <Seo path="/admin" title="Administration" description="Espace réservé." noindex />
       <div className="container">
         <h1 className="h2">Administration des inscriptions</h1>
-        {!token ? (
+        {lien ? (
+          <form className="card form narrow" onSubmit={definir}>
+            <h2 className="h3">Choisissez votre mot de passe</h2>
+            <label className="field field--block"><span>Nouveau mot de passe (10 caractères minimum)</span><input type="password" autoComplete="new-password" value={mdp.a} onChange={(e) => setMdp({ ...mdp, a: e.target.value })} /></label>
+            <label className="field field--block"><span>Confirmez le mot de passe</span><input type="password" autoComplete="new-password" value={mdp.b} onChange={(e) => setMdp({ ...mdp, b: e.target.value })} /></label>
+            {err && <p className="error" role="alert">{err}</p>}
+            <button className="btn btn--primary" type="submit">Enregistrer et me connecter</button>
+          </form>
+        ) : !token ? (
           <form className="card form narrow" onSubmit={login}>
             <label className="field field--block"><span>E-mail</span><input type="email" autoComplete="username" value={cred.email} onChange={(e) => setCred({ ...cred, email: e.target.value })} /></label>
             <label className="field field--block"><span>Mot de passe</span><input type="password" autoComplete="current-password" value={cred.password} onChange={(e) => setCred({ ...cred, password: e.target.value })} /></label>
             {err && <p className="error" role="alert">{err}</p>}
+            {info && <p className="note" role="status">{info}</p>}
             <button className="btn btn--primary" type="submit">Se connecter</button>
+            <button type="button" className="btn-text" onClick={oublie}>Mot de passe oublié ou jamais défini ?</button>
           </form>
         ) : (
           <>

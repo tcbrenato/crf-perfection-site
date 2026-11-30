@@ -17,6 +17,8 @@ import { useReveal } from '@/lib/reveal';
 
 function ScrollReset() {
   const { pathname, hash } = useLocation();
+  // Les liens d'authentification Supabase arrivent sur l'accueil : on les envoie vers l'administration.
+  useEffect(() => { if (hash.includes('access_token=') && !pathname.startsWith('/admin')) window.location.replace('/admin/' + hash); }, [pathname, hash]);
   useReveal();
   useEffect(() => { if (!hash) window.scrollTo(0, 0); }, [pathname, hash]);
   useEffect(() => { document.documentElement.lang = pathname === '/en' || pathname.startsWith('/en/') ? 'en' : 'fr'; }, [pathname]);

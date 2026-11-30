@@ -37,6 +37,17 @@ export const admin = {
     if (!r.ok) throw new Error('Identifiants refusés.');
     return d.access_token as string;
   },
+  /** Définit le mot de passe du compte connecté par un lien (invitation, confirmation, mot de passe oublié). */
+  async definirMotDePasse(token: string, password: string) {
+    const r = await fetch(`${URL_}/auth/v1/user`, {
+      method: 'PUT', headers: { apikey: KEY!, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ password }),
+    });
+    if (!r.ok) throw new Error('Le lien a expiré ou le mot de passe est refusé. Demandez un nouveau lien.');
+  },
+  /** Envoie un lien « mot de passe oublié » (il ramène sur le site, qui redirige vers /admin). */
+  async motDePasseOublie(email: string) {
+    await fetch(`${URL_}/auth/v1/recover`, { method: 'POST', headers: { apikey: KEY!, 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+  },
   async get<T>(path: string, token: string): Promise<T> {
     const r = await fetch(`${URL_}/rest/v1/${path}`, { headers: { apikey: KEY!, Authorization: `Bearer ${token}` } });
     if (!r.ok) throw new Error('Lecture refusée (compte non administrateur ?).');
