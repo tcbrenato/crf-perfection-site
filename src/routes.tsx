@@ -4,7 +4,7 @@ import { Catalogue } from '@/pages/Catalogue';
 import { FormationPage } from '@/pages/Formation';
 import { Inscription } from '@/pages/Inscription';
 import { Contact } from '@/pages/Contact';
-import { Admin } from '@/pages/Admin';
+import { AdminApp } from '@/admin/AdminApp';
 import { About, Activites, Diagnostic, Recherche, SurMesure, Copaf, Legal } from '@/pages/Content';
 import { FORMATIONS } from '@content/catalogue';
 import { EnAttente } from '@/pages/EnAttente';
@@ -26,7 +26,7 @@ export const ROUTES: RouteDef[] = [
   { path: '/mentions-legales', element: <Legal kind="mentions" /> },
   { path: '/confidentialite', element: <Legal kind="confidentialite" /> },
   { path: '/conditions-inscription', element: <Legal kind="conditions" /> },
-  { path: '/admin', element: <Admin /> },
+  { path: '/admin', element: <AdminApp /> },
   ...FORMATIONS.map((f) => ({ path: `/formations/${f.slug}`, element: <FormationPage slug={f.slug} /> })),
   // Versions anglaises : traduites (pret) ou page d'attente
   { path: '/en/', element: <Home /> },

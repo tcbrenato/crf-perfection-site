@@ -13,6 +13,7 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { NotFound } from '@/pages/NotFound';
 import { ROUTES } from '@/routes';
+import { AdminApp } from '@/admin/AdminApp';
 import { useReveal } from '@/lib/reveal';
 
 function ScrollReset() {
@@ -26,6 +27,9 @@ function ScrollReset() {
 }
 
 export function App() {
+  const { pathname } = useLocation();
+  // L'administration occupe tout l'écran (sans en-tête ni pied de page du site).
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return <><ScrollReset /><AdminApp /></>;
   return (
     <>
       <ScrollReset />

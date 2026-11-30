@@ -1,0 +1,114 @@
+/** Session du panneau d'administration (Supabase Auth) + accès aux données (PostgREST) et aux actions (fonction « admin »). */
+const URL_ = import.meta.env.VITE_SUPABASE_URL as string;
+const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+const STOCKAGE = 'crf-admin-session';
+
+export interface Session { access_token: string; refresh_token: string; expires_at: number; email: string }
+
+const lire = (): Session | null => { try { return JSON.parse(localStorage.getItem(STOCKAGE) ?? 'null'); } catch { return null; } };
+const ecrire = (s: Session | null) => { try { if (s) localStorage.setItem(STOCKAGE, JSON.stringify(s)); else localStorage.removeItem(STOCKAGE); } catch { /* ignore */ } };
+const versSession = (d: any): Session => ({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Math.floor(Date.now() / 1000) + Number(d.expires_in ?? 3600), email: d.user?.email ?? '' });
+
+let courante: Session | null = typeof window === 'undefined' ? null : lire();
+let enCours: Promise<Session | null> | null = null;
+
+export const sessionCourante = () => courante;
+
+export async function connexion(email: string, password: string) {
+  const r = await fetch(`${URL_}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(String(d?.error_code ?? d?.msg ?? '').includes('not_confirmed') ? 'Adresse e-mail non confirmée.' : 'E-mail ou mot de passe incorrect.');
+  courante = versSession(d); ecrire(courante); return courante;
+}
+
+/** Arrivée par un lien e-mail Supabase (#access_token=…&refresh_token=…). */
+export function sessionDepuisLien(hash: string): Session | null {
+  const h = new URLSearchParams(hash.replace(/^#/, ''));
+  const at = h.get('access_token'); const rt = h.get('refresh_token');
+  if (!at || !rt) return null;
+  let email = '';
+  try { email = JSON.parse(atob(at.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email ?? ''; } catch { /* ignore */ }
+  courante = { access_token: at, refresh_token: rt, expires_at: Number(h.get('expires_at') ?? Math.floor(Date.now() / 1000) + 3600), email };
+  ecrire(courante); return courante;
+}
+
+export function deconnexion() {
+  const s = courante; courante = null; ecrire(null);
+  if (s) fetch(`${URL_}/auth/v1/logout`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${s.access_token}` } }).catch(() => {});
+}
+
+async function rafraichir(): Promise<Session | null> {
+  if (!courante) return null;
+  if (courante.expires_at - 60 > Date.now() / 1000) return courante;
+  if (!enCours) {
+    enCours = (async () => {
+      const r = await fetch(`${URL_}/auth/v1/token?grant_type=refresh_token`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: courante!.refresh_token }) });
+      if (!r.ok) { deconnexion(); return null; }
+      courante = { ...versSession(await r.json()), email: courante!.email }; ecrire(courante); return courante;
+    })().finally(() => { enCours = null; });
+  }
+  return enCours;
+}
+
+export class NonConnecte extends Error {}
+
+async function entetes(extra: Record<string, string> = {}) {
+  const s = await rafraichir();
+  if (!s) throw new NonConnecte('Session expirée : reconnectez-vous.');
+  return { apikey: KEY, Authorization: `Bearer ${s.access_token}`, ...extra };
+}
+
+export const db = {
+  async get<T>(path: string): Promise<T> {
+    const r = await fetch(`${URL_}/rest/v1/${path}`, { headers: await entetes() });
+    if (r.status === 401) throw new NonConnecte('Session expirée : reconnectez-vous.');
+    if (!r.ok) throw new Error('Lecture refusée (ce compte n’est pas administrateur ?).');
+    return r.json();
+  },
+  async patch(path: string, body: object) {
+    const r = await fetch(`${URL_}/rest/v1/${path}`, { method: 'PATCH', headers: await entetes({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }), body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('Modification refusée.');
+  },
+  async post(path: string, body: object) {
+    const r = await fetch(`${URL_}/rest/v1/${path}`, { method: 'POST', headers: await entetes({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }), body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('Enregistrement refusé.');
+  },
+  async del(path: string) {
+    const r = await fetch(`${URL_}/rest/v1/${path}`, { method: 'DELETE', headers: await entetes() });
+    if (!r.ok) throw new Error('Suppression refusée.');
+  },
+};
+
+/** Actions serveur du panneau (PDF, e-mails). */
+export async function action<T = any>(body: object): Promise<T> {
+  const r = await fetch(`${URL_}/functions/v1/admin`, { method: 'POST', headers: await entetes({ 'Content-Type': 'application/json' }), body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const m: Record<string, string> = { emails_desactives: 'Les e-mails ne sont pas configurés.', champs_invalides: 'Destinataire, objet ou message manquant.', envoi_echoue: 'L’envoi a échoué.', non_autorise: 'Ce compte n’est pas administrateur.' };
+    throw new Error(m[d?.erreur] ?? 'L’action a échoué.');
+  }
+  return d as T;
+}
+
+export async function motDePasse(password: string) {
+  const r = await fetch(`${URL_}/auth/v1/user`, { method: 'PUT', headers: await entetes({ 'Content-Type': 'application/json' }), body: JSON.stringify({ password }) });
+  if (!r.ok) throw new Error('Mot de passe refusé (10 caractères minimum) ou lien expiré.');
+}
+
+export async function lienMotDePasse(email: string) {
+  await fetch(`${URL_}/auth/v1/recover`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+}
+
+export function telechargerBase64(b64: string, nom: string, type = 'application/pdf') {
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  Object.assign(document.createElement('a'), { href: url, download: nom }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+export function telechargerCsv(lignes: (string | number | null | undefined)[][], nom: string) {
+  const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const url = URL.createObjectURL(new Blob(['﻿' + lignes.map((l) => l.map(esc).join(';')).join('\n')], { type: 'text/csv;charset=utf-8' }));
+  Object.assign(document.createElement('a'), { href: url, download: nom }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}

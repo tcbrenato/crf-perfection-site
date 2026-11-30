@@ -165,3 +165,16 @@ export function mailEquipe(d: Demande) {
   </td></tr>`;
   return cadre(contenu, `Nouvelle demande ${d.numero} · ${d.organisation ?? ''}`, 'fr');
 }
+
+/* — E-mail libre envoyé depuis le panneau d'administration (même habillage) — */
+export function mailLibre(sujet: string, message: string, lang: Lang = 'fr') {
+  const t = L[lang];
+  const contenu = `<tr><td style="padding:34px 32px 8px;${FONT}">
+    <h1 style="margin:0;color:${C.navy};font-size:22px;line-height:1.3;font-weight:800">${esc(sujet)}</h1>
+    <div style="margin:18px 0 0;color:${C.navy};font-size:15px;line-height:1.7">${nl2br(message)}</div>
+  </td></tr>
+  <tr><td style="padding:22px 32px 32px;${FONT}">
+    <p style="margin:0;color:${C.navy};font-size:14px;line-height:1.6">${esc(t.cordialement)}<br><strong>${esc(t.signature)}</strong></p>
+  </td></tr>`;
+  return cadre(contenu, message.slice(0, 120), lang);
+}
