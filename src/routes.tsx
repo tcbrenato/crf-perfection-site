@@ -30,5 +30,6 @@ export const ROUTES: RouteDef[] = [
   ...FORMATIONS.map((f) => ({ path: `/formations/${f.slug}`, element: <FormationPage slug={f.slug} /> })),
   // Versions anglaises : traduites (pret) ou page d'attente
   { path: '/en/', element: <Home /> },
+  { path: '/en/registration', element: <Inscription /> },
   ...PAGES.filter((p) => !p.pret).map((p) => ({ path: p.en, element: <EnAttente fr={p.fr} en={p.en} /> })),
 ];

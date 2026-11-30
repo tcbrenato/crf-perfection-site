@@ -1,300 +1,278 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, Plus, Trash2, Printer } from 'lucide-react';
+import { Users, Building2, MonitorPlay, Anchor, MessageCircleQuestion, Check, CheckCircle2, Download, ArrowLeft, ArrowRight, Search } from 'lucide-react';
 import { Seo } from '@/lib/head';
-import { rpc } from '@/lib/api';
-import { FORMATIONS, FAMILLES, formatSession, formatEuros, parCode, type Famille, type Formation } from '@content/catalogue';
+import { useI18n, langDe, type Lang } from '@/i18n';
+import { FORMATIONS, FAMILLES, parCode, type Famille, type Formation } from '@content/catalogue';
+import { FORMATIONS_EN } from '@content/en/formations';
 import { SITE } from '@content/site';
 
-type TypeDemande = 'catalogue' | 'sur_mesure' | 'copaf' | 'autre';
-interface Participant { civilite: string; nom: string; prenom: string; fonction: string; email: string; telephone: string; nationalite: string; besoins_particuliers: string; codes: string[] }
-interface Etat {
-  type: TypeDemande | '';
-  codes: string[];
-  dg: Record<string, boolean>;
-  participants: Participant[];
-  org: { organisation: string; type_organisation: string; pays: string; adresse_facturation: string; referent_facturation: string; bon_commande: string; contact_nom: string; contact_email: string; contact_telephone: string };
-  besoins: string; delais: string;
-  consentement: boolean; conditions: boolean; site_web: string;
-}
+type Formule = 'inter' | 'sur_mesure' | 'webinaire' | 'copaf' | 'conseil';
 
-const BROUILLON = 'crf-inscription-brouillon';
-const vide = (): Participant => ({ civilite: '', nom: '', prenom: '', fonction: '', email: '', telephone: '', nationalite: '', besoins_particuliers: '', codes: [] });
-const initial: Etat = {
-  type: '', codes: [], dg: {}, participants: [vide()],
-  org: { organisation: '', type_organisation: '', pays: '', adresse_facturation: '', referent_facturation: '', bon_commande: '', contact_nom: '', contact_email: '', contact_telephone: '' },
-  besoins: '', delais: '', consentement: false, conditions: false, site_web: '',
+const FN_URL = `${import.meta.env.VITE_SUPABASE_URL ?? ''}/functions/v1/inscription`;
+const BROUILLON = 'crf-inscription-v2';
+
+const TX = {
+  fr: {
+    seoT: 'Inscription aux formations', seoD: 'Choisissez votre formule de formation CRF Perfection : inter-entreprises, sur mesure, webinaire ou COPAF 2027. Notre équipe vous recontacte sous 24 h.',
+    eyebrow: 'Inscription', titre: ['Choisissez votre ', 'formule', ''], chapo: 'Trois étapes, deux minutes. Aucun paiement en ligne : notre équipe vous contacte sous 24 heures pour finaliser votre inscription.',
+    etapes: ['Formule', 'Précisions', 'Coordonnées'],
+    formules: {
+      inter: { t: 'Formation inter-entreprises', d: 'Une formation du catalogue, à une date et un lieu fixés, avec des participants de plusieurs organisations.' },
+      sur_mesure: { t: 'Formation sur mesure', d: 'Un programme conçu pour votre organisation, dans vos locaux ou sur un site de votre choix.' },
+      webinaire: { t: 'Webinaire', d: 'Une journée en ligne sur un sujet précis.' },
+      copaf: { t: 'COPAF 2027', d: 'Pré-inscription à la 2ᵉ Conférence des Ports Africains, en partenariat avec la PMAESA.' },
+      conseil: { t: 'Je souhaite être conseillé', d: 'Vous ne savez pas encore quelle formule choisir : décrivez votre besoin, nous vous orientons.' },
+    } as Record<Formule, { t: string; d: string }>,
+    choisirFormations: 'Choisissez la ou les formations', rechercher: 'Rechercher (code ou mot-clé)', aucune: 'Aucune formation ne correspond.',
+    nb: 'Nombre approximatif de participants', theme: 'Thème ou besoin de formation', themePh: 'Ex. : management d’équipe, IA pour les RH, cybersécurité…',
+    copafTxt: 'Indiquez simplement vos coordonnées : nous vous tiendrons informé du programme et des dates de la COPAF 2027.',
+    conseilTxt: 'Décrivez en quelques mots votre besoin à l’étape suivante : un conseiller vous recontacte.',
+    nom: 'Nom et prénom', fonction: 'Fonction', organisation: 'Entreprise ou organisation', pays: 'Pays', email: 'E-mail professionnel', tel: 'Téléphone', message: 'Message (facultatif)',
+    obligatoire: 'champ obligatoire', consent: 'J’accepte que mes données soient utilisées pour traiter ma demande, conformément à la', politique: 'politique de confidentialité',
+    continuer: 'Continuer', retour: 'Retour', envoyer: 'Envoyer ma demande', envoi: 'Envoi en cours…',
+    erreurs: { formule: 'Choisissez une formule.', formation: 'Choisissez au moins une formation.', coord: 'Renseignez votre nom, votre organisation et un e-mail valide.', consent: 'Merci d’accepter la politique de confidentialité.', envoi: 'L’envoi a échoué. Réessayez ou écrivez-nous à contact@crfperfection.pro.', limite: 'Trop de demandes depuis cette adresse. Réessayez dans une heure.' },
+    recu: 'Demande reçue', numero: 'Votre numéro de demande', merci: (e: string) => `Merci. Notre équipe vous contacte sous 24 heures pour finaliser votre inscription (participants, tarifs et modalités). Un récapitulatif est envoyé à ${e}.`,
+    merciSansMail: 'Merci. Notre équipe vous contacte sous 24 heures pour finaliser votre inscription (participants, tarifs et modalités).',
+    pdf: 'Télécharger le récapitulatif (PDF)', autre: 'Faire une autre demande', catalogue: 'Retour au catalogue',
+    resume: 'Votre sélection',
+  },
+  en: {
+    seoT: 'Course registration', seoD: 'Choose your CRF Perfection training option: open course, tailored in-house training, webinar or COPAF 2027. Our team will contact you within 24 hours.',
+    eyebrow: 'Registration', titre: ['Choose your ', 'option', ''], chapo: 'Three steps, two minutes. No online payment: our team will contact you within 24 hours to finalise your registration.',
+    etapes: ['Option', 'Details', 'Contact'],
+    formules: {
+      inter: { t: 'Open (multi-company) course', d: 'A catalogue course on a set date and venue, with participants from several organisations.' },
+      sur_mesure: { t: 'Tailored in-house training', d: 'A programme designed for your organisation, on your premises or at a venue of your choice.' },
+      webinaire: { t: 'Webinar', d: 'A one-day online session on a specific topic.' },
+      copaf: { t: 'COPAF 2027', d: 'Pre-registration for the 2nd Conference of African Ports, in partnership with PMAESA.' },
+      conseil: { t: 'I would like advice', d: 'Not sure which option to choose yet? Describe your needs and we will guide you.' },
+    },
+    choisirFormations: 'Choose one or more courses', rechercher: 'Search (code or keyword)', aucune: 'No course matches.',
+    nb: 'Approximate number of participants', theme: 'Training topic or need', themePh: 'E.g. team management, AI for HR, cybersecurity…',
+    copafTxt: 'Just leave your contact details: we will keep you informed about the COPAF 2027 programme and dates.',
+    conseilTxt: 'Describe your needs in a few words in the next step: an advisor will get back to you.',
+    nom: 'Full name', fonction: 'Position', organisation: 'Company or organisation', pays: 'Country', email: 'Work email', tel: 'Phone', message: 'Message (optional)',
+    obligatoire: 'required', consent: 'I agree that my data may be used to process my request, in accordance with the', politique: 'privacy policy',
+    continuer: 'Continue', retour: 'Back', envoyer: 'Send my request', envoi: 'Sending…',
+    erreurs: { formule: 'Please choose an option.', formation: 'Please choose at least one course.', coord: 'Please enter your name, your organisation and a valid email.', consent: 'Please accept the privacy policy.', envoi: 'Sending failed. Please try again or email contact@crfperfection.pro.', limite: 'Too many requests from this address. Please try again in an hour.' },
+    recu: 'Request received', numero: 'Your request number', merci: (e: string) => `Thank you. Our team will contact you within 24 hours to finalise your registration (participants, fees and arrangements). A summary has been sent to ${e}.`,
+    merciSansMail: 'Thank you. Our team will contact you within 24 hours to finalise your registration (participants, fees and arrangements).',
+    pdf: 'Download the summary (PDF)', autre: 'Make another request', catalogue: 'Back to the catalogue',
+    resume: 'Your selection',
+  },
 };
-const TYPES: { k: TypeDemande; t: string; d: string }[] = [
-  { k: 'catalogue', t: 'Formation du catalogue', d: 'Catalogue à la carte (T), webinaires (W) ou série COPAF (C).' },
-  { k: 'sur_mesure', t: 'Programme sur mesure', d: 'Séries par projet de port (B1 à B6), sur devis après diagnostic.' },
-  { k: 'copaf', t: 'COPAF 2027', d: 'Pré-inscription et manifestation d’intérêt pour la 2ᵉ édition.' },
-  { k: 'autre', t: 'Autre demande', d: 'Formation non listée ou besoin spécifique.' },
-];
-const ETAPES = ['Type de demande', 'Formations', 'Participants', 'Organisation', 'Récapitulatif'];
-const INSCRIPTIBLES = FORMATIONS.filter((f) => !f.surDevis);
 
-const tarifDe = (f: Formation, dg: boolean) => (f.tarifs.length ? (dg && f.tarifs.length > 1 ? f.tarifs[0].montant : f.tarifs.at(-1)!.montant) : null);
+const ICONES: Record<Formule, typeof Users> = { inter: Users, sur_mesure: Building2, webinaire: MonitorPlay, copaf: Anchor, conseil: MessageCircleQuestion };
+const ORDRE: Formule[] = ['inter', 'sur_mesure', 'webinaire', 'copaf', 'conseil'];
+const FAMILLES_INTER: Famille[] = ['T', 'C'];
 
-/** Chevauchements : mêmes dates (sessions qui se recoupent). */
-function conflits(codes: string[]) {
-  const fs = codes.map(parCode).filter(Boolean) as Formation[];
-  const out: string[] = [];
-  for (let i = 0; i < fs.length; i++) for (let j = i + 1; j < fs.length; j++) {
-    const a = fs[i].sessions[0], b = fs[j].sessions[0];
-    if (a && b && !a.moisSeulement && !b.moisSeulement && a.debut <= b.fin && b.debut <= a.fin)
-      out.push(`${fs[i].code} (${formatSession(a)}, ${a.ville}) et ${fs[j].code} (${formatSession(b)}, ${b.ville}) se tiennent aux mêmes dates.`);
-  }
-  return out;
+interface Etat {
+  formule: Formule | ''; codes: string[]; nb: string; theme: string;
+  nom: string; fonction: string; organisation: string; pays: string; email: string; telephone: string; message: string;
+  consentement: boolean; site_web: string;
 }
+const VIDE: Etat = { formule: '', codes: [], nb: '', theme: '', nom: '', fonction: '', organisation: '', pays: '', email: '', telephone: '', message: '', consentement: false, site_web: '' };
+
+const titreDe = (f: Formation, lang: Lang) => (lang === 'en' ? FORMATIONS_EN[f.code].intitule : f.intitule);
+const detailDe = (f: Formation, lang: Lang) => { const e = FORMATIONS_EN[f.code]; return lang === 'en' ? `${e.periode} · ${e.lieu}` : `${f.periode} · ${f.lieu}`; };
+const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function Inscription() {
+  const { lang, l } = useI18n();
+  const t = TX[lang];
   const [params] = useSearchParams();
-  const [e, setE] = useState<Etat>(initial);
+  const [e, setE] = useState<Etat>(VIDE);
   const [step, setStep] = useState(0);
   const [q, setQ] = useState('');
   const [err, setErr] = useState('');
   const [sending, setSending] = useState(false);
-  const [done, setDone] = useState<string | null>(null);
+  const [done, setDone] = useState<{ numero: string; pdf?: string; emails?: string } | null>(null);
 
-  // Brouillon local + préremplissage par ?code=
+  // Brouillon local + préremplissage (?code=T2,C6 ou ?formule=copaf)
   useEffect(() => {
-    let base = initial;
-    try { const b = localStorage.getItem(BROUILLON); if (b) base = { ...initial, ...JSON.parse(b) }; } catch { /* ignore */ }
-    const pre = (params.get('code') ?? '').split(',').map((c) => c.trim().toUpperCase()).filter((c) => parCode(c) && !parCode(c)!.surDevis);
-    if (pre.length) { base = { ...base, type: 'catalogue', codes: [...new Set([...base.codes, ...pre])] }; setStep(1); }
+    let base = VIDE;
+    try { const b = localStorage.getItem(BROUILLON); if (b) base = { ...VIDE, ...JSON.parse(b), consentement: false, site_web: '' }; } catch { /* ignore */ }
+    const codes = (params.get('code') ?? '').split(',').map((c) => c.trim().toUpperCase()).filter((c) => parCode(c));
+    const f = params.get('formule') as Formule | null;
+    if (codes.length) {
+      const fam = parCode(codes[0])!.famille;
+      const formule: Formule = fam === 'B' ? 'sur_mesure' : fam === 'W' ? 'webinaire' : 'inter';
+      base = { ...base, formule, codes: formule === 'sur_mesure' ? [] : codes, theme: formule === 'sur_mesure' ? codes.map((c) => `${c} · ${titreDe(parCode(c)!, langDe(window.location.pathname))}`).join('\n') : base.theme };
+      setStep(1);
+    } else if (f && ORDRE.includes(f)) { base = { ...base, formule: f }; setStep(1); }
     setE(base);
   }, [params]);
-  useEffect(() => { try { localStorage.setItem(BROUILLON, JSON.stringify({ ...e, site_web: '' })); } catch { /* ignore */ } }, [e]);
+  useEffect(() => { try { localStorage.setItem(BROUILLON, JSON.stringify({ ...e, consentement: false, site_web: '' })); } catch { /* ignore */ } }, [e]);
 
-  const devis = e.type === 'sur_mesure' || e.type === 'autre';
-  const etapes = devis || e.type === 'copaf' ? [0, 3, 4] : [0, 1, 2, 3, 4];
-  const pos = etapes.indexOf(step);
+  const up = (p: Partial<Etat>) => setE((x) => ({ ...x, ...p }));
+  const liste = useMemo(() => {
+    const fams: Famille[] = e.formule === 'webinaire' ? ['W'] : FAMILLES_INTER;
+    const n = norm(q);
+    return fams.map((k) => ({ k, items: FORMATIONS.filter((f) => f.famille === k && (!n || norm(`${f.code} ${f.intitule} ${FORMATIONS_EN[f.code].intitule}`).includes(n))) }));
+  }, [e.formule, q]);
   const choisies = e.codes.map(parCode).filter(Boolean) as Formation[];
-  const nbPart = Math.max(1, e.participants.length);
-  const lignes = choisies.map((f) => {
-    const nb = e.participants.filter((p) => p.codes.includes(f.code)).length || nbPart;
-    const t = tarifDe(f, !!e.dg[f.code]);
-    return { f, nb, t, total: t != null ? t * nb : null };
-  });
-  const total = lignes.reduce((s, l) => s + (l.total ?? 0), 0);
-  const alertes = useMemo(() => conflits(e.codes), [e.codes]);
 
-  const upd = (patch: Partial<Etat>) => setE((x) => ({ ...x, ...patch }));
-  const updOrg = (k: keyof Etat['org'], v: string) => setE((x) => ({ ...x, org: { ...x.org, [k]: v } }));
-  const updPart = (i: number, patch: Partial<Participant>) => setE((x) => ({ ...x, participants: x.participants.map((p, n) => (n === i ? { ...p, ...patch } : p)) }));
-
-  const valide = (): string => {
-    if (step === 0 && !e.type) return 'Choisissez un type de demande.';
-    if (step === 1 && e.codes.length === 0) return 'Sélectionnez au moins une formation.';
-    if (step === 2 && e.participants.some((p) => !p.nom.trim() || !p.prenom.trim() || !/^\S+@\S+\.\S+$/.test(p.email))) return 'Chaque participant doit avoir un nom, un prénom et un e-mail valide.';
-    if (step === 3 && (!e.org.organisation.trim() || !e.org.contact_nom.trim() || !/^\S+@\S+\.\S+$/.test(e.org.contact_email))) return 'Renseignez l’organisation, le nom et l’e-mail du contact.';
-    if (step === 3 && devis && !e.besoins.trim()) return 'Décrivez votre projet et vos besoins.';
-    if (step === 4 && (!e.consentement || !e.conditions)) return 'Merci de cocher les deux cases d’acceptation.';
+  const valider = (s: number) => {
+    if (s === 0 && !e.formule) return t.erreurs.formule;
+    if (s === 1 && (e.formule === 'inter' || e.formule === 'webinaire') && e.codes.length === 0) return t.erreurs.formation;
+    if (s === 2 && (!e.nom.trim() || !e.organisation.trim() || !/^\S+@\S+\.\S+$/.test(e.email))) return t.erreurs.coord;
+    if (s === 2 && !e.consentement) return t.erreurs.consent;
     return '';
   };
-  const suivant = () => { const m = valide(); setErr(m); if (!m) { setStep(etapes[pos + 1]); window.scrollTo({ top: 0 }); } };
-  const precedent = () => { setErr(''); setStep(etapes[Math.max(0, pos - 1)]); };
+  const suivant = () => { const m = valider(step); setErr(m); if (!m) { setStep(step + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
 
   const envoyer = async () => {
-    const m = valide(); setErr(m); if (m) return;
+    const m = valider(2); setErr(m); if (m) return;
     setSending(true);
     try {
-      const r = await rpc<{ numero: string | null }>('submit_inscription', {
-        type_demande: e.type, ...e.org, besoins: e.besoins, delais: e.delais, langue: 'fr',
-        consentement: e.consentement, conditions: e.conditions, site_web: e.site_web,
-        participants: devis || e.type === 'copaf' ? [] : e.participants,
-        items: devis || e.type === 'copaf' ? [] : lignes.map((l) => ({ code: l.f.code, session: l.f.sessions[0]?.debut ?? null, nb_participants: l.nb, tarif_dg: !!e.dg[l.f.code] })),
+      const r = await fetch(FN_URL, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '' },
+        body: JSON.stringify({ ...e, nb_participants: e.nb ? Number(e.nb) : null, codes: e.formule === 'inter' || e.formule === 'webinaire' ? e.codes : [], langue: lang }),
       });
-      setDone(r.numero ?? 'reçue');
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(String(d?.erreur ?? ''));
+      setDone({ numero: d.numero ?? '', pdf: d.pdf, emails: d.emails });
       try { localStorage.removeItem(BROUILLON); } catch { /* ignore */ }
-    } catch (x) { setErr((x as Error).message); } finally { setSending(false); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (x) {
+      setErr(String((x as Error).message).includes('trop_de_demandes') ? t.erreurs.limite : t.erreurs.envoi);
+    } finally { setSending(false); }
   };
 
-  if (done) return (
-    <section className="section section--light">
-      <Seo path="/inscription" title="Demande envoyée" description="Confirmation de votre demande d’inscription." noindex />
-      <div className="container narrow">
-        <div className="card confirm" role="status">
-          <CheckCircle2 aria-hidden="true" className="confirm__icon" />
-          <h1 className="h2">Votre demande est bien enregistrée</h1>
-          <p className="lead">Numéro de dossier : <strong className="dossier">{done}</strong></p>
-          <p>Il s’agit d’une <strong>demande d’inscription</strong> : elle est confirmée après réception de la facture proforma réglée. L’équipe CRF Perfection vous adresse la proforma à l’adresse {e.org.contact_email}.</p>
-          {lignes.length > 0 && <Recap lignes={lignes} total={total} />}
-          <div className="btn-row">
-            <button type="button" className="btn btn--outline" onClick={() => window.print()}><Printer aria-hidden="true" /> Imprimer le récapitulatif</button>
-            <Link to="/catalogue-2027" className="btn btn--primary">Retour au catalogue</Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+  const telechargerPdf = () => {
+    if (!done?.pdf) return;
+    const bytes = Uint8Array.from(atob(done.pdf), (c) => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    Object.assign(document.createElement('a'), { href: url, download: `CRF-Perfection-${done.numero}.pdf` }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
 
   return (
     <>
-      <Seo path="/inscription" title="Inscription aux formations 2027" description="Inscrivez vos équipes aux formations CRF Perfection 2027, demandez un programme sur mesure ou pré-inscrivez-vous à la COPAF 2027." />
-      <section className="section section--dark on-dark page-hero" aria-labelledby="ins-t">
-        <div className="container hero__copy">
-          <span className="eyebrow">Inscription</span>
-          <h1 id="ins-t" className="h1">S’inscrire ou demander un <span className="accent">programme</span></h1>
-          <p className="hero__lead">Formulaire en {etapes.length} étapes. Votre brouillon est enregistré dans ce navigateur.</p>
+      <Seo path={l('inscription')} lang={lang} title={t.seoT} description={t.seoD} />
+      <section className="section section--dark on-dark page-hero ins-hero" aria-labelledby="ins-t">
+        <div className="container cover__inner" style={{ textAlign: 'center' }}>
+          <span className="eyebrow">{t.eyebrow}</span>
+          <h1 id="ins-t" className="h1">{t.titre[0]}<span className="accent">{t.titre[1]}</span>{t.titre[2]}</h1>
+          <p className="cover__lead">{t.chapo}</p>
         </div>
       </section>
 
-      <section className="section section--light">
-        <div className="container narrow">
-          <ol className="progress" aria-label="Étapes">
-            {etapes.map((s, n) => <li key={s} aria-current={s === step ? 'step' : undefined} className={n < pos ? 'is-done' : ''}><span>{n + 1}</span>{ETAPES[s]}</li>)}
-          </ol>
-
-          <form className="card form" onSubmit={(ev) => { ev.preventDefault(); if (step === 4) envoyer(); else suivant(); }} noValidate>
-            <h2 className="h3">{ETAPES[step]}</h2>
-            <label className="hp" aria-hidden="true">Site web <input tabIndex={-1} autoComplete="off" value={e.site_web} onChange={(x) => upd({ site_web: x.target.value })} /></label>
-
-            {step === 0 && (
-              <fieldset className="choices"><legend className="sr-only">Type de demande</legend>
-                {TYPES.map((t) => (
-                  <label key={t.k} className={`choice${e.type === t.k ? ' is-checked' : ''}`}>
-                    <input type="radio" name="type" checked={e.type === t.k} onChange={() => upd({ type: t.k })} />
-                    <strong>{t.t}</strong><span>{t.d}</span>
-                  </label>
-                ))}
-                {e.type === 'copaf' && <p className="note">Pour l’édition en cours, rendez-vous sur <a href={SITE.copafUrl} target="_blank" rel="noopener">copaf-ports.com</a>. Ce formulaire enregistre votre intérêt pour la COPAF 2027.</p>}
-              </fieldset>
-            )}
-
-            {step === 1 && (
-              <>
-                <label className="field field--block"><span>Rechercher par code ou mot-clé</span>
-                  <input type="search" value={q} onChange={(x) => setQ(x.target.value)} placeholder="T2, cybersécurité…" /></label>
-                {(['T', 'W', 'C'] as Famille[]).map((k) => {
-                  const items = INSCRIPTIBLES.filter((f) => f.famille === k && (!q || `${f.code} ${f.intitule}`.toLowerCase().includes(q.toLowerCase())));
-                  if (!items.length) return null;
-                  return (
-                    <fieldset key={k} className="pick"><legend>{FAMILLES[k].nom}</legend>
-                      {items.map((f) => (
-                        <label key={f.code} className="pick__row">
-                          <input type="checkbox" checked={e.codes.includes(f.code)} onChange={() => upd({ codes: e.codes.includes(f.code) ? e.codes.filter((c) => c !== f.code) : [...e.codes, f.code] })} />
-                          <span className="badge">{f.code}</span>
-                          <span className="pick__main"><strong>{f.intitule}</strong><span>{f.periode} · {f.lieu}</span></span>
-                          <span className="pick__price">{f.cout ?? 'Sur demande'}</span>
-                        </label>
-                      ))}
-                    </fieldset>
-                  );
-                })}
-                {e.codes.includes('T1') && (
-                  <label className="check"><input type="checkbox" checked={!!e.dg.T1} onChange={(x) => upd({ dg: { ...e.dg, T1: x.target.checked } })} /> T1 : appliquer le tarif « DG » (5 000 €) au lieu du tarif « Autres » (4 000 €)</label>
-                )}
-                {alertes.map((a) => <p key={a} className="warn" role="alert"><AlertTriangle aria-hidden="true" /> {a} Vous pouvez continuer, mais une même personne ne pourra pas suivre les deux.</p>)}
-              </>
-            )}
-
-            {step === 2 && (
-              <>
-                {e.participants.map((p, i) => (
-                  <fieldset key={i} className="participant"><legend>Participant {i + 1}</legend>
-                    <div className="form-grid">
-                      <label className="field field--block"><span>Civilité</span><select value={p.civilite} onChange={(x) => updPart(i, { civilite: x.target.value })}><option value="">—</option><option>Mme</option><option>M.</option></select></label>
-                      <Champ l="Nom *" v={p.nom} on={(v) => updPart(i, { nom: v })} ac="family-name" />
-                      <Champ l="Prénom *" v={p.prenom} on={(v) => updPart(i, { prenom: v })} ac="given-name" />
-                      <Champ l="Fonction" v={p.fonction} on={(v) => updPart(i, { fonction: v })} ac="organization-title" />
-                      <Champ l="E-mail *" t="email" v={p.email} on={(v) => updPart(i, { email: v })} ac="email" />
-                      <Champ l="Téléphone" t="tel" v={p.telephone} on={(v) => updPart(i, { telephone: v })} ac="tel" />
-                      <Champ l="Nationalité" v={p.nationalite} on={(v) => updPart(i, { nationalite: v })} />
-                    </div>
-                    <fieldset className="pick pick--inline"><legend>Formations suivies</legend>
-                      {e.codes.map((c) => (
-                        <label key={c} className="check"><input type="checkbox" checked={p.codes.includes(c) || p.codes.length === 0}
-                          onChange={(x) => { const cur = p.codes.length ? p.codes : [...e.codes]; updPart(i, { codes: x.target.checked ? [...new Set([...cur, c])] : cur.filter((y) => y !== c) }); }} /> {c}</label>
-                      ))}
-                    </fieldset>
-                    <label className="field field--block"><span>Besoins particuliers (accessibilité, régime alimentaire), facultatif</span>
-                      <input value={p.besoins_particuliers} onChange={(x) => updPart(i, { besoins_particuliers: x.target.value })} /></label>
-                    {e.participants.length > 1 && <button type="button" className="btn-text" onClick={() => upd({ participants: e.participants.filter((_, n) => n !== i) })}><Trash2 aria-hidden="true" /> Retirer ce participant</button>}
-                  </fieldset>
-                ))}
-                {e.participants.length < 10 && <button type="button" className="btn btn--outline" onClick={() => upd({ participants: [...e.participants, vide()] })}><Plus aria-hidden="true" /> Ajouter un participant</button>}
-              </>
-            )}
-
-            {step === 3 && (
-              <div className="form-grid">
-                <Champ l="Organisation *" v={e.org.organisation} on={(v) => updOrg('organisation', v)} ac="organization" />
-                <label className="field field--block"><span>Type d’organisation</span>
-                  <select value={e.org.type_organisation} onChange={(x) => updOrg('type_organisation', x.target.value)}>
-                    <option value="">—</option><option>Autorité portuaire</option><option>Opérateur / terminal</option><option>Administration</option><option>Autre</option>
-                  </select></label>
-                <Champ l="Pays" v={e.org.pays} on={(v) => updOrg('pays', v)} ac="country-name" />
-                <Champ l="Nom du contact *" v={e.org.contact_nom} on={(v) => updOrg('contact_nom', v)} ac="name" />
-                <Champ l="E-mail du contact *" t="email" v={e.org.contact_email} on={(v) => updOrg('contact_email', v)} ac="email" />
-                <Champ l="Téléphone du contact" t="tel" v={e.org.contact_telephone} on={(v) => updOrg('contact_telephone', v)} ac="tel" />
-                {devis ? (
-                  <>
-                    <label className="field field--block field--wide"><span>Projet et besoins *</span><textarea rows={5} value={e.besoins} onChange={(x) => upd({ besoins: x.target.value })} placeholder={e.type === 'sur_mesure' ? 'Programmes B envisagés, projet du port, équipes concernées…' : 'Formation recherchée, public, objectifs…'} /></label>
-                    <Champ l="Délais souhaités" v={e.delais} on={(v) => upd({ delais: v })} wide />
-                  </>
-                ) : e.type === 'copaf' ? (
-                  <label className="field field--block field--wide"><span>Message (facultatif)</span><textarea rows={4} value={e.besoins} onChange={(x) => upd({ besoins: x.target.value })} placeholder="Nombre de personnes intéressées, fonctions…" /></label>
-                ) : (
-                  <>
-                    <label className="field field--block field--wide"><span>Adresse de facturation</span><textarea rows={3} value={e.org.adresse_facturation} onChange={(x) => updOrg('adresse_facturation', x.target.value)} autoComplete="street-address" /></label>
-                    <Champ l="Référent facturation" v={e.org.referent_facturation} on={(v) => updOrg('referent_facturation', v)} />
-                    <Champ l="N° de bon de commande (facultatif)" v={e.org.bon_commande} on={(v) => updOrg('bon_commande', v)} />
-                    <p className="note field--wide">Mode de règlement : virement bancaire sur facture proforma, émise par l’équipe CRF Perfection. Aucun paiement en ligne.</p>
-                  </>
-                )}
+      <section className="section section--light ins">
+        <div className="container ins__wrap">
+          {done ? (
+            <div className="box ins__done" role="status">
+              <CheckCircle2 aria-hidden="true" className="ins__done-icon" />
+              <h2 className="h2">{t.recu}</h2>
+              {done.numero && <p className="ins__num"><span>{t.numero}</span><strong>{done.numero}</strong></p>}
+              <p className="lead">{done.emails === 'envoyes' ? t.merci(e.email) : t.merciSansMail}</p>
+              <div className="btn-row" style={{ justifyContent: 'center' }}>
+                {done.pdf && <button type="button" className="btn btn--primary" onClick={telechargerPdf}><Download aria-hidden="true" /> {t.pdf}</button>}
+                <button type="button" className="btn btn--outline" onClick={() => { setDone(null); setE(VIDE); setStep(0); }}>{t.autre}</button>
+                <Link to={l('catalogue')} className="btn btn--outline">{t.catalogue}</Link>
               </div>
-            )}
-
-            {step === 4 && (
-              <>
-                <dl className="recap-org">
-                  <div><dt>Type de demande</dt><dd>{TYPES.find((t) => t.k === e.type)?.t}</dd></div>
-                  <div><dt>Organisation</dt><dd>{e.org.organisation} {e.org.pays && `(${e.org.pays})`}</dd></div>
-                  <div><dt>Contact</dt><dd>{e.org.contact_nom} · {e.org.contact_email}</dd></div>
-                  {!devis && e.type !== 'copaf' && <div><dt>Participants</dt><dd>{e.participants.map((p) => `${p.prenom} ${p.nom}`).join(', ')}</dd></div>}
-                </dl>
-                {!devis && e.type !== 'copaf' && <Recap lignes={lignes} total={total} />}
-                {alertes.map((a) => <p key={a} className="warn"><AlertTriangle aria-hidden="true" /> {a}</p>)}
-                <label className="check"><input type="checkbox" checked={e.conditions} onChange={(x) => upd({ conditions: x.target.checked })} required /> J’accepte les <Link to="/conditions-inscription" target="_blank">conditions d’inscription</Link>. *</label>
-                <label className="check"><input type="checkbox" checked={e.consentement} onChange={(x) => upd({ consentement: x.target.checked })} required /> J’accepte que mes données soient traitées pour cette demande, conformément à la <Link to="/confidentialite" target="_blank">politique de confidentialité</Link>. *</label>
-                <p className="note">Demande d’inscription : elle est confirmée après réception de la proforma réglée.</p>
-              </>
-            )}
-
-            {err && <p className="error" role="alert">{err}</p>}
-            <div className="form__nav">
-              {pos > 0 && <button type="button" className="btn btn--outline" onClick={precedent}>Précédent</button>}
-              <button type="submit" className="btn btn--primary" disabled={sending}>{step === 4 ? (sending ? 'Envoi…' : 'Envoyer la demande') : 'Continuer'}</button>
             </div>
-          </form>
+          ) : (
+            <>
+              <ol className="ins__steps" aria-label={t.eyebrow}>
+                {t.etapes.map((s, i) => (
+                  <li key={s} className={i < step ? 'is-done' : i === step ? 'is-current' : ''} aria-current={i === step ? 'step' : undefined}>
+                    <span className="ins__dot">{i < step ? <Check aria-hidden="true" /> : i + 1}</span><span className="ins__label">{s}</span>
+                  </li>
+                ))}
+              </ol>
+              <div className="ins__bar" aria-hidden="true"><span style={{ width: `${((step + 1) / 3) * 100}%` }} /></div>
+
+              <form className="box ins__form" noValidate onSubmit={(ev) => { ev.preventDefault(); if (step < 2) suivant(); else envoyer(); }}>
+                <label className="hp" aria-hidden="true">Site web <input tabIndex={-1} autoComplete="off" value={e.site_web} onChange={(x) => up({ site_web: x.target.value })} /></label>
+
+                {step === 0 && (
+                  <fieldset className="ins__formules">
+                    <legend className="sr-only">{t.etapes[0]}</legend>
+                    {ORDRE.map((f) => {
+                      const Icon = ICONES[f];
+                      return (
+                        <label key={f} className={`ins__formule${e.formule === f ? ' is-checked' : ''}`}>
+                          <input type="radio" name="formule" checked={e.formule === f} onChange={() => up({ formule: f, codes: f === e.formule ? e.codes : [] })} />
+                          <span className="ins__ficon"><Icon aria-hidden="true" /></span>
+                          <span className="ins__ftext"><strong>{t.formules[f].t}</strong><span>{t.formules[f].d}</span></span>
+                          <span className="ins__check" aria-hidden="true"><Check /></span>
+                        </label>
+                      );
+                    })}
+                  </fieldset>
+                )}
+
+                {step === 1 && (
+                  <div className="ins__step">
+                    <p className="ins__rappel">{t.formules[e.formule as Formule].t}</p>
+                    {(e.formule === 'inter' || e.formule === 'webinaire') && (
+                      <>
+                        <h2 className="ins__h">{t.choisirFormations}</h2>
+                        <label className="field field--search"><span className="sr-only">{t.rechercher}</span><Search aria-hidden="true" />
+                          <input type="search" placeholder={t.rechercher} value={q} onChange={(x) => setQ(x.target.value)} /></label>
+                        {liste.map(({ k, items }) => items.length > 0 && (
+                          <fieldset key={k} className="ins__liste">
+                            <legend>{lang === 'en' ? ({ T: 'Open catalogue', W: 'Webinars', C: 'COPAF series', B: 'Tailored' } as const)[k] : FAMILLES[k].nom}</legend>
+                            {items.map((f) => (
+                              <label key={f.code} className={`ins__item${e.codes.includes(f.code) ? ' is-checked' : ''}`}>
+                                <input type="checkbox" checked={e.codes.includes(f.code)} onChange={() => up({ codes: e.codes.includes(f.code) ? e.codes.filter((c) => c !== f.code) : [...e.codes, f.code] })} />
+                                <span className="code code--navy">{f.code}</span>
+                                <span className="ins__itext"><strong>{titreDe(f, lang)}</strong><span>{detailDe(f, lang)}</span></span>
+                              </label>
+                            ))}
+                          </fieldset>
+                        ))}
+                        {liste.every((x) => x.items.length === 0) && <p className="muted">{t.aucune}</p>}
+                        <label className="field field--block ins__nb"><span>{t.nb}</span>
+                          <input type="number" min={1} max={500} inputMode="numeric" value={e.nb} onChange={(x) => up({ nb: x.target.value })} /></label>
+                      </>
+                    )}
+                    {e.formule === 'sur_mesure' && (
+                      <>
+                        <label className="field field--block"><span>{t.theme}</span>
+                          <textarea rows={4} placeholder={t.themePh} value={e.theme} onChange={(x) => up({ theme: x.target.value })} /></label>
+                        <label className="field field--block ins__nb"><span>{t.nb}</span>
+                          <input type="number" min={1} max={500} inputMode="numeric" value={e.nb} onChange={(x) => up({ nb: x.target.value })} /></label>
+                      </>
+                    )}
+                    {e.formule === 'copaf' && <p className="note">{t.copafTxt} <a href={SITE.copafUrl} target="_blank" rel="noopener">copaf-ports.com</a></p>}
+                    {e.formule === 'conseil' && <p className="note">{t.conseilTxt}</p>}
+                  </div>
+                )}
+
+                {step === 2 && (
+                  <div className="ins__step">
+                    {choisies.length > 0 && (
+                      <div className="ins__resume"><span>{t.resume}</span>{choisies.map((f) => <span key={f.code} className="code code--navy">{f.code}</span>)}</div>
+                    )}
+                    <div className="form-grid">
+                      {([['nom', t.nom, 'name', 'text', true], ['fonction', t.fonction, 'organization-title', 'text', false], ['organisation', t.organisation, 'organization', 'text', true],
+                        ['pays', t.pays, 'country-name', 'text', false], ['email', t.email, 'email', 'email', true], ['telephone', t.tel, 'tel', 'tel', false]] as const).map(([k, lab, ac, ty, req]) => (
+                        <label key={k} className="field field--block"><span>{lab}{req && <> <abbr title={t.obligatoire}>*</abbr></>}</span>
+                          <input type={ty} autoComplete={ac} required={req} value={e[k]} onChange={(x) => up({ [k]: x.target.value } as Partial<Etat>)} /></label>
+                      ))}
+                      <label className="field field--block field--wide"><span>{e.formule === 'conseil' ? t.theme : t.message}</span>
+                        <textarea rows={4} value={e.formule === 'conseil' ? e.theme : e.message} onChange={(x) => up(e.formule === 'conseil' ? { theme: x.target.value } : { message: x.target.value })} /></label>
+                    </div>
+                    <label className="check"><input type="checkbox" checked={e.consentement} onChange={(x) => up({ consentement: x.target.checked })} />
+                      <span>{t.consent} <Link to={l('confidentialite')} target="_blank">{t.politique}</Link>. *</span></label>
+                  </div>
+                )}
+
+                {err && <p className="error" role="alert">{err}</p>}
+                <div className="form__nav">
+                  {step > 0 && <button type="button" className="btn btn--outline" onClick={() => { setErr(''); setStep(step - 1); }}><ArrowLeft aria-hidden="true" /> {t.retour}</button>}
+                  <button type="submit" className="btn btn--primary" disabled={sending}>
+                    {step < 2 ? <>{t.continuer} <ArrowRight aria-hidden="true" /></> : sending ? t.envoi : t.envoyer}
+                  </button>
+                </div>
+              </form>
+            </>
+          )}
         </div>
       </section>
     </>
-  );
-}
-
-function Recap({ lignes, total }: { lignes: { f: Formation; nb: number; t: number | null; total: number | null }[]; total: number }) {
-  return (
-    <div className="table-wrap">
-      <table className="table">
-        <thead><tr><th scope="col">Code</th><th scope="col">Session</th><th scope="col">Participants</th><th scope="col">Montant</th></tr></thead>
-        <tbody>
-          {lignes.map((l) => (
-            <tr key={l.f.code}><td><span className="badge">{l.f.reference}</span></td><td>{l.f.periode} · {l.f.lieu}</td><td>{l.nb}</td>
-              <td>{l.total != null ? `${formatEuros(l.total)} (${l.nb} × ${formatEuros(l.t!)})` : 'Sur demande'}</td></tr>
-          ))}
-        </tbody>
-        <tfoot><tr><th scope="row" colSpan={3}>Montant estimé (hors hébergement, non inclus)</th><td><strong>{total ? formatEuros(total) : '—'}</strong>{lignes.some((l) => l.total == null) && ' + lignes « sur demande »'}</td></tr></tfoot>
-      </table>
-    </div>
-  );
-}
-
-function Champ({ l, v, on, t = 'text', ac, wide }: { l: string; v: string; on: (v: string) => void; t?: string; ac?: string; wide?: boolean }) {
-  return (
-    <label className={`field field--block${wide ? ' field--wide' : ''}`}><span>{l}</span>
-      <input type={t} value={v} onChange={(x) => on(x.target.value)} autoComplete={ac} required={l.endsWith('*')} /></label>
   );
 }

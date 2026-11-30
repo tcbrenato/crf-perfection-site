@@ -7,6 +7,7 @@ interface Item { code: string; session: string | null; tarif_eur: number | null;
 interface Dossier {
   id: number; numero: string; created_at: string; type_demande: string; statut: Statut; organisation: string; pays: string | null;
   contact_nom: string; contact_email: string; contact_telephone: string | null; montant_estime_eur: number | null; besoins: string | null;
+  formule: string | null; contact_fonction: string | null; nb_participants_estime: number | null; theme: string | null; message: string | null;
   inscription_items: Item[]; participants: { nom: string; prenom: string; email: string; fonction: string | null }[];
 }
 interface Place { code: string; session: string | null; capacite: number | null; inscrits: number }
@@ -42,9 +43,9 @@ export function Admin() {
   const changer = async (id: number, statut: Statut) => { await admin.patch(`inscriptions?id=eq.${id}`, { statut, updated_at: new Date().toISOString() }, token!); charger(token!); };
   const exportCsv = () => {
     const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const lignes = [['numero', 'date', 'type', 'statut', 'organisation', 'pays', 'contact', 'email', 'codes', 'participants', 'montant_estime_eur'].join(';'),
-      ...filtres.map((r) => [r.numero, r.created_at, r.type_demande, r.statut, r.organisation, r.pays, r.contact_nom, r.contact_email,
-        r.inscription_items.map((i) => i.code).join(' '), r.participants.map((p) => `${p.prenom} ${p.nom}`).join(' / '), r.montant_estime_eur].map(esc).join(';'))];
+    const lignes = [['numero', 'date', 'formule', 'statut', 'organisation', 'pays', 'contact', 'fonction', 'email', 'telephone', 'codes', 'participants_estimes', 'besoin_message'].join(';'),
+      ...filtres.map((r) => [r.numero, r.created_at, r.formule ?? r.type_demande, r.statut, r.organisation, r.pays, r.contact_nom, r.contact_fonction, r.contact_email, r.contact_telephone,
+        r.inscription_items.map((i) => i.code).join(' '), r.nb_participants_estime, r.theme ?? r.message ?? r.besoins].map(esc).join(';'))];
     const url = URL.createObjectURL(new Blob(['﻿' + lignes.join('\n')], { type: 'text/csv;charset=utf-8' }));
     Object.assign(document.createElement('a'), { href: url, download: 'inscriptions-crf-2027.csv' }).click();
   };
@@ -75,11 +76,11 @@ export function Admin() {
               <tbody>{places.map((p) => <tr key={p.code + p.session}><td>{p.code}</td><td>{p.session ?? '—'}</td><td>{p.inscrits}</td><td>{p.capacite ?? '[À FOURNIR]'}</td></tr>)}</tbody></table></div>
             <h2 className="h3">Dossiers ({filtres.length})</h2>
             <div className="table-wrap"><table className="table">
-              <thead><tr><th>N°</th><th>Date</th><th>Organisation</th><th>Contact</th><th>Codes</th><th>Participants</th><th>Montant</th><th>Statut</th></tr></thead>
+              <thead><tr><th>N°</th><th>Date</th><th>Formule</th><th>Organisation</th><th>Contact</th><th>Codes / besoin</th><th>Participants</th><th>Statut</th></tr></thead>
               <tbody>{filtres.map((r) => (
-                <tr key={r.id}><td>{r.numero}<br /><small>{r.type_demande}</small></td><td>{new Date(r.created_at).toLocaleDateString('fr-FR')}</td><td>{r.organisation}<br /><small>{r.pays}</small></td>
-                  <td>{r.contact_nom}<br /><small>{r.contact_email}</small></td><td>{r.inscription_items.map((i) => i.code).join(', ') || <small>{r.besoins}</small>}</td>
-                  <td>{r.participants.length}</td><td>{r.montant_estime_eur ? `${r.montant_estime_eur} €` : '—'}</td>
+                <tr key={r.id}><td>{r.numero}</td><td>{new Date(r.created_at).toLocaleDateString('fr-FR')}</td><td>{r.formule ?? r.type_demande}</td><td>{r.organisation}<br /><small>{r.pays}</small></td>
+                  <td>{r.contact_nom}{r.contact_fonction && <><br /><small>{r.contact_fonction}</small></>}<br /><small>{r.contact_email}{r.contact_telephone && ` · ${r.contact_telephone}`}</small></td><td>{r.inscription_items.map((i) => i.code).join(', ')}{(r.theme || r.message || r.besoins) && <><br /><small>{r.theme ?? r.message ?? r.besoins}</small></>}</td>
+                  <td>{r.nb_participants_estime ?? (r.participants.length || '—')}</td>
                   <td><select aria-label={`Statut ${r.numero}`} value={r.statut} onChange={(e) => changer(r.id, e.target.value as Statut)}>{STATUTS.map((s) => <option key={s}>{s}</option>)}</select></td></tr>
               ))}</tbody></table></div>
             <h2 className="h3">Messages et demandes de devis ({contacts.length})</h2>

@@ -42,7 +42,7 @@ export function FormationPage({ slug: slugProp }: { slug?: string }) {
           <div className="box--narrow" style={{ marginTop: 'var(--s-4)' }}>
           <div className="btn-row">
             {f.surDevis
-              ? <Link to={`/contact?type=devis&code=${f.code}`} className="btn btn--primary">Demander un devis pour {f.code}</Link>
+              ? <Link to={inscriptionHref([f.code])} className="btn btn--primary">Demander un devis pour {f.code}</Link>
               : <Link to={inscriptionHref([f.code])} className="btn btn--primary">Demander cette formation</Link>}
             <button type="button" className="btn btn--outline" aria-pressed={sel.has(f.code)} onClick={() => sel.toggle(f.code)}>
               {sel.has(f.code) ? 'Retirer de ma sélection' : 'Ajouter à ma sélection'}

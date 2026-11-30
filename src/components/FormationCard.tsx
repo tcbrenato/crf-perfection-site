@@ -47,7 +47,7 @@ export function FormationCard({ f, selected, onToggle }: { f: Formation; selecte
 
       <div className="fcard__actions">
         {f.surDevis
-          ? <Link to={`/contact?type=devis&code=${f.code}`} className="btn btn--primary">Demander un devis</Link>
+          ? <Link to={inscriptionHref([f.code])} className="btn btn--primary">Demander un devis</Link>
           : <Link to={inscriptionHref([f.code])} className="btn btn--primary">S’inscrire</Link>}
         <button type="button" className="btn btn--outline" aria-pressed={selected} onClick={onToggle}>
           {selected ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}

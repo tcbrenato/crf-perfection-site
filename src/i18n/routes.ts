@@ -17,7 +17,7 @@ export const PAGES: PageDef[] = [
   { cle: 'surmesure', fr: '/formations-sur-mesure', en: '/en/in-house-training', pret: false },
   { cle: 'catalogue', fr: '/catalogue-2027', en: '/en/catalogue-2027', pret: false },
   { cle: 'copaf', fr: '/copaf', en: '/en/copaf', pret: false },
-  { cle: 'inscription', fr: '/inscription', en: '/en/registration', pret: false },
+  { cle: 'inscription', fr: '/inscription', en: '/en/registration', pret: true },
   { cle: 'contact', fr: '/contact', en: '/en/contact', pret: false },
   { cle: 'mentions', fr: '/mentions-legales', en: '/en/legal-notice', pret: false },
   { cle: 'confidentialite', fr: '/confidentialite', en: '/en/privacy', pret: false },
