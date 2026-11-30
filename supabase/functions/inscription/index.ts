@@ -6,6 +6,7 @@ const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON = Deno.env.get('SUPABASE_ANON_KEY')!;
 const RESEND = Deno.env.get('RESEND_API_KEY') ?? '';
 const FROM = Deno.env.get('MAIL_FROM') ?? 'CRF Perfection <inscriptions@crfperfection.pro>';
+const REPONDRE_A = Deno.env.get('MAIL_REPLY_TO') ?? 'contact@crfperfection.pro';
 const NOTIFY = (Deno.env.get('MAIL_NOTIFY') ?? 'contact@crfperfection.pro').split(',').map((s) => s.trim()).filter(Boolean);
 const SITE = 'https://crfperfection.pro';
 const ORIGINES = ['https://crfperfection.pro', 'https://www.crfperfection.pro', 'http://localhost:4173', 'http://localhost:5173'];
@@ -192,7 +193,7 @@ Deno.serve(async (req) => {
   if (RESEND) {
     try {
       const t = T[lang];
-      await mail([String(d.email).trim()], t.sujetClient(res.numero), t.mailClient(esc(String(d.nom ?? '')), res.numero), pdf64, res.numero);
+      await mail([String(d.email).trim()], t.sujetClient(res.numero), t.mailClient(esc(String(d.nom ?? '')), res.numero), pdf64, res.numero, REPONDRE_A);
       const lignesEquipe = [
         ['Formule', T.fr.formules[d.formule] ?? d.formule], ['Formations', items.map((i) => `${i.code} · ${esc(i.intitule)}`).join('<br>')],
         ['Participants (estimation)', d.nb_participants], ['Thème / besoin', d.theme], ['Message', d.message],
