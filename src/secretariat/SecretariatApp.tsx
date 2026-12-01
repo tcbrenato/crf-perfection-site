@@ -1,0 +1,142 @@
+import { useCallback, useEffect, useState } from 'react';
+import { LayoutDashboard, Inbox, Send, FolderOpen, Settings, Menu, X, LogOut, KeyRound, Lock, Eye, EyeOff } from 'lucide-react';
+import { Seo } from '@/lib/head';
+import { utiliserEspace, sessionCourante, connexion, deconnexion, motDePasse, type Session } from '@/admin/session';
+import { EspaceCourrier, type VueCourrier } from './EspaceCourrier';
+import '@/admin/admin.css';
+import './secretariat.css';
+
+/** Compte partagé du secrétariat : seul le mot de passe est demandé (il est vérifié et stocké chiffré par Supabase). */
+const COMPTE = 'secretariat@crfperfection.pro';
+
+const MENU: { k: VueCourrier; label: string; icon: typeof Inbox }[] = [
+  { k: 'tableau', label: 'Tableau de bord', icon: LayoutDashboard },
+  { k: 'arrivee', label: 'Courrier arrivée', icon: Inbox },
+  { k: 'depart', label: 'Courrier départ', icon: Send },
+  { k: 'classement', label: 'Classement', icon: FolderOpen },
+  { k: 'parametres', label: 'Paramètres', icon: Settings },
+];
+const TITRES: Record<VueCourrier, [string, string]> = {
+  tableau: ['Tableau de bord', 'Courrier à traiter, échéances et derniers mouvements'],
+  arrivee: ['Courrier arrivée', 'Enregistrement, affectation, échéances et scans'],
+  depart: ['Courrier départ', 'Lettres sur papier à en-tête, PDF et Word'],
+  classement: ['Classement', 'Tous les courriers rangés par dossier'],
+  parametres: ['Paramètres', 'Valeurs par défaut des courriers'],
+};
+
+export function SecretariatApp() {
+  useState(() => utiliserEspace('secretariat'));
+  const [session, setSession] = useState<Session | null>(null);
+  const [pret, setPret] = useState(false);
+  const [vue, setVue] = useState<VueCourrier>('tableau');
+  const [menu, setMenu] = useState(false);
+  const [compte, setCompte] = useState({ aTraiter: 0, retard: 0 });
+  const [mdp, setMdp] = useState(false);
+
+  useEffect(() => {
+    setSession(sessionCourante());
+    const v = new URLSearchParams(window.location.search).get('vue') as VueCourrier | null;
+    if (v && v in TITRES) setVue(v);
+    setPret(true);
+  }, []);
+  const aller = useCallback((v: VueCourrier) => { setVue(v); setMenu(false); history.replaceState(null, '', `/secretariat/?vue=${v}`); window.scrollTo({ top: 0 }); }, []);
+
+  if (!pret) return <Seo path="/secretariat" title="Secrétariat" description="Espace réservé." noindex />;
+  if (!session) return <Connexion onOk={setSession} />;
+  const [titre, sous] = TITRES[vue];
+
+  return (
+    <div className="adm sec">
+      <Seo path="/secretariat" title="Secrétariat" description="Espace réservé." noindex />
+      <aside className={`adm-side${menu ? ' is-open' : ''}`} aria-label="Menu du secrétariat">
+        <div className="adm-brand"><img src="/logos/crf-perfection-blanc.png" alt="CRF Perfection" width="574" height="87" /><span>Secrétariat</span></div>
+        <nav className="adm-nav">
+          <p className="adm-nav__titre">Courrier</p>
+          {MENU.map(({ k, label, icon: Icon }) => (
+            <button key={k} type="button" className={`adm-nav__item${vue === k ? ' is-active' : ''}`} onClick={() => aller(k)} aria-current={vue === k ? 'page' : undefined}>
+              <Icon aria-hidden="true" /><span>{label}</span>
+              {k === 'arrivee' && compte.aTraiter > 0 && <em className="adm-pastille">{compte.aTraiter}</em>}
+            </button>
+          ))}
+        </nav>
+        <div className="adm-side__pied">
+          <button type="button" className="adm-btn adm-btn--sombre" onClick={() => setMdp(true)}><KeyRound aria-hidden="true" /> Changer le mot de passe</button>
+          <button type="button" className="adm-btn adm-btn--sombre" onClick={() => { deconnexion(); setSession(null); }}><LogOut aria-hidden="true" /> Se déconnecter</button>
+        </div>
+      </aside>
+      {menu && <button type="button" className="adm-voile" aria-label="Fermer le menu" onClick={() => setMenu(false)} />}
+      <div className="adm-main">
+        <header className="adm-top">
+          <button type="button" className="adm-burger" onClick={() => setMenu(!menu)} aria-label="Menu">{menu ? <X /> : <Menu />}</button>
+          <div className="adm-top__titre"><h1>{titre}</h1><p>{sous}</p></div>
+          {compte.retard > 0 && <button type="button" className="adm-badge adm-badge--alerte sec-alerte" onClick={() => aller('tableau')}>{compte.retard} échéance{compte.retard > 1 ? 's' : ''} dépassée{compte.retard > 1 ? 's' : ''}</button>}
+        </header>
+        <main className="adm-contenu" id="contenu">
+          <EspaceCourrier vue={vue} aller={aller} onCompte={setCompte} />
+        </main>
+      </div>
+      {mdp && <ChangerMdp fermer={() => setMdp(false)} />}
+    </div>
+  );
+}
+
+function Connexion({ onOk }: { onOk: (s: Session) => void }) {
+  const [pw, setPw] = useState('');
+  const [voir, setVoir] = useState(false);
+  const [err, setErr] = useState('');
+  const [envoi, setEnvoi] = useState(false);
+  const entrer = async (e: React.FormEvent) => {
+    e.preventDefault(); setErr('');
+    if (!pw) return setErr('Saisissez le mot de passe du secrétariat.');
+    setEnvoi(true);
+    try { onOk(await connexion(COMPTE, pw)); } catch { setErr('Mot de passe incorrect.'); } finally { setEnvoi(false); }
+  };
+  return (
+    <div className="adm-login">
+      <Seo path="/secretariat" title="Secrétariat" description="Espace réservé." noindex />
+      <form className="adm-login__carte" onSubmit={entrer} noValidate>
+        <div className="adm-login__haut"><img src="/logos/crf-perfection-blanc.png" alt="CRF Perfection" width="574" height="87" /><span>Secrétariat</span></div>
+        <div className="adm-login__corps">
+          <h1><Lock aria-hidden="true" className="sec-cadenas" /> Espace secrétariat</h1>
+          <p className="adm-sous">Gestion du courrier arrivée et départ, classement et suivi.</p>
+          <label className="adm-champ"><span>Mot de passe</span>
+            <span className="sec-mdp">
+              <input type={voir ? 'text' : 'password'} autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus />
+              <button type="button" className="adm-icone" onClick={() => setVoir(!voir)} aria-label={voir ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}>{voir ? <EyeOff /> : <Eye />}</button>
+            </span>
+          </label>
+          {err && <p className="adm-erreur" role="alert">{err}</p>}
+          <button type="submit" className="adm-btn adm-btn--primaire adm-btn--large" disabled={envoi}>{envoi ? 'Connexion…' : 'Entrer'}</button>
+          <p className="adm-sous">Mot de passe oublié : contactez la Direction générale.</p>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function ChangerMdp({ fermer }: { fermer: () => void }) {
+  const [a, setA] = useState(''); const [b, setB] = useState('');
+  const [msg, setMsg] = useState(''); const [ok, setOk] = useState(false);
+  const valider = async (e: React.FormEvent) => {
+    e.preventDefault(); setMsg('');
+    if (a.length < 10) return setMsg('10 caractères minimum.');
+    if (a !== b) return setMsg('Les deux mots de passe ne sont pas identiques.');
+    try { await motDePasse(a); setOk(true); setMsg('Mot de passe modifié. Communiquez-le aux personnes du secrétariat.'); } catch (x) { setMsg((x as Error).message); }
+  };
+  return (
+    <div className="adm-modal" role="dialog" aria-modal="true" aria-labelledby="mdp-t" onKeyDown={(e) => e.key === 'Escape' && fermer()}>
+      <form className="adm-modal__carte" onSubmit={valider}>
+        <div className="adm-modal__tete"><h2 id="mdp-t">Changer le mot de passe du secrétariat</h2><button type="button" className="adm-icone" onClick={fermer} aria-label="Fermer"><X /></button></div>
+        {!ok && <>
+          <label className="adm-champ"><span>Nouveau mot de passe</span><input type="password" autoComplete="new-password" value={a} onChange={(e) => setA(e.target.value)} /></label>
+          <label className="adm-champ"><span>Confirmer</span><input type="password" autoComplete="new-password" value={b} onChange={(e) => setB(e.target.value)} /></label>
+        </>}
+        {msg && <p className={ok ? 'adm-info' : 'adm-erreur'} role="status">{msg}</p>}
+        <div className="adm-boutons adm-boutons--fin">
+          <button type="button" className="adm-btn adm-btn--clair" onClick={fermer}>{ok ? 'Fermer' : 'Annuler'}</button>
+          {!ok && <button type="submit" className="adm-btn adm-btn--primaire">Enregistrer</button>}
+        </div>
+      </form>
+    </div>
+  );
+}

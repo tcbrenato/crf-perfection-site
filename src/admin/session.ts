@@ -1,7 +1,8 @@
 /** Session du panneau d'administration (Supabase Auth) + accès aux données (PostgREST) et aux actions (fonction « admin »). */
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
-const STOCKAGE = 'crf-admin-session';
+/** Clé de session : le panneau d'administration et l'espace secrétariat gardent chacun leur connexion. */
+let STOCKAGE = 'crf-admin-session';
 
 export interface Session { access_token: string; refresh_token: string; expires_at: number; email: string }
 
@@ -13,6 +14,13 @@ let courante: Session | null = typeof window === 'undefined' ? null : lire();
 let enCours: Promise<Session | null> | null = null;
 
 export const sessionCourante = () => courante;
+
+/** Choisit l'espace (administration ou secrétariat) avant toute lecture de session. */
+export function utiliserEspace(nom: 'admin' | 'secretariat') {
+  const cle = nom === 'admin' ? 'crf-admin-session' : 'crf-secretariat-session';
+  if (cle === STOCKAGE) return;
+  STOCKAGE = cle; courante = typeof window === 'undefined' ? null : lire();
+}
 
 export async function connexion(email: string, password: string) {
   const r = await fetch(`${URL_}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
@@ -131,3 +139,26 @@ export function telechargerCsv(lignes: (string | number | null | undefined)[][],
   Object.assign(document.createElement('a'), { href: url, download: nom }).click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+
+/** Appel d'une fonction SQL exposée (avec la session courante). */
+export async function rpc<T = unknown>(nom: string, args: object): Promise<T> {
+  const r = await fetch(`${URL_}/rest/v1/rpc/${nom}`, { method: 'POST', headers: await entetes({ 'Content-Type': 'application/json' }), body: JSON.stringify(args) });
+  if (!r.ok) throw new Error('Action refusée.');
+  return r.json();
+}
+
+/** Pièces scannées du courrier (stockage privé « courriers »). */
+export const fichiers = {
+  async envoyer(chemin: string, f: File) {
+    const r = await fetch(`${URL_}/storage/v1/object/courriers/${chemin}`, { method: 'POST', headers: await entetes({ 'Content-Type': f.type || 'application/octet-stream', 'x-upsert': 'true' }), body: f });
+    if (!r.ok) throw new Error(r.status === 413 ? 'Fichier trop lourd (15 Mo maximum).' : 'Envoi du fichier refusé (PDF, image ou Word uniquement).');
+  },
+  async lire(chemin: string): Promise<Blob> {
+    const r = await fetch(`${URL_}/storage/v1/object/authenticated/courriers/${chemin}`, { headers: await entetes() });
+    if (!r.ok) throw new Error('Fichier introuvable.');
+    return r.blob();
+  },
+  async supprimer(chemin: string) {
+    await fetch(`${URL_}/storage/v1/object/courriers/${chemin}`, { method: 'DELETE', headers: await entetes() });
+  },
+};

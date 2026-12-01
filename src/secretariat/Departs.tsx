@@ -1,96 +1,88 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Search, Plus, Save, FileDown, FileText, Printer, Copy, Trash2, ChevronLeft, Settings, X, Hash, Mail, RefreshCw } from 'lucide-react';
-import { db, telechargerCsv, sessionCourante } from '../session';
-import { dateCourte, charger as chargerDonnees } from '../donnees';
-import { nouveau, formatReference, nomFichier, dateLongue, type Courrier } from '../courrier/modele';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Search, Plus, Save, FileDown, FileText, Printer, Copy, Trash2, ChevronLeft, X, Hash, Mail, RefreshCw, Paperclip } from 'lucide-react';
+import { db, rpc, fichiers, telechargerCsv, sessionCourante } from '@/admin/session';
+import { dateCourte } from '@/admin/donnees';
+import { formatReference, nomFichier, dateLongue, type Courrier } from '@/admin/courrier/modele';
+import { STATUTS_DEPART, statutCourrier, telecharger, Dossiers, PieceJointe, Suivi, type Ligne } from './commun';
 
-type Ligne = Courrier & { id: number; annee: number; statut: NonNullable<Courrier['statut']>; created_at: string };
-const STATUTS = {
-  brouillon: { label: 'Brouillon', ton: 'neutre' }, finalise: { label: 'Finalisé', ton: 'info' },
-  envoye: { label: 'Envoyé', ton: 'succes' }, archive: { label: 'Archivé', ton: 'attente' },
-} as const;
-
-/** Cachet signé du DG : stocké en base, lisible uniquement par l'équipe connectée. */
+/** Cachet signé du DG : stocké en base, lisible uniquement par les comptes connectés (administration, secrétariat). */
 let cachetMemo: Promise<ArrayBuffer | null> | null = null;
 function cachetDg() {
   if (!cachetMemo) cachetMemo = db.get<{ data: string }[]>('ressources?select=data&cle=eq.cachet_dg')
-    .then((r) => (r[0] ? Uint8Array.from(atob(r[0].data), (c) => c.charCodeAt(0)).buffer : null)).catch(() => null);
+    .then((r) => (r[0] ? Uint8Array.from(atob(r[0].data), (c) => c.charCodeAt(0)).buffer : null)).catch(() => { cachetMemo = null; return null; });
   return cachetMemo;
 }
-const telecharger = (blob: Blob, nom: string) => { const u = URL.createObjectURL(blob); Object.assign(document.createElement('a'), { href: u, download: nom }).click(); setTimeout(() => URL.revokeObjectURL(u), 3000); };
-const genererPdf = async (c: Courrier) => { const [{ courrierPdf }, cachet] = await Promise.all([import('../courrier/pdf'), c.cachet ? cachetDg() : Promise.resolve(null)]); return courrierPdf(c, cachet); };
-const genererDocx = async (c: Courrier) => { const [{ courrierDocx }, cachet] = await Promise.all([import('../courrier/docx'), c.cachet ? cachetDg() : Promise.resolve(null)]); return courrierDocx(c, cachet); };
+const genererPdf = async (c: Courrier) => { const [{ courrierPdf }, cachet] = await Promise.all([import('@/admin/courrier/pdf'), c.cachet ? cachetDg() : Promise.resolve(null)]); return courrierPdf(c, cachet); };
+const genererDocx = async (c: Courrier) => { const [{ courrierDocx }, cachet] = await Promise.all([import('@/admin/courrier/docx'), c.cachet ? cachetDg() : Promise.resolve(null)]); return courrierDocx(c, cachet); };
 
-export function Courriers({ parametres, actualiser }: { parametres: Record<string, string>; actualiser: () => Promise<void> }) {
-  const [liste, setListe] = useState<Ligne[]>([]);
+/* — Courrier départ : registre + rédaction — */
+export function Departs({ liste, recharger, parametres, ouvrir, fermerOuvert }: {
+  liste: Ligne[]; recharger: () => Promise<void>; parametres: Record<string, string>; ouvrir: Courrier | null; fermerOuvert: () => void;
+}) {
   const [edition, setEdition] = useState<Courrier | null>(null);
   const [q, setQ] = useState('');
   const [statut, setStatut] = useState('');
+  const [dossier, setDossier] = useState('');
   const [annee, setAnnee] = useState(String(new Date().getFullYear()));
-  const [params, setParams] = useState(false);
-  const [msg, setMsg] = useState('');
+  useEffect(() => { if (ouvrir) { setEdition(ouvrir); fermerOuvert(); } }, [ouvrir, fermerOuvert]);
 
-  const charger = useCallback(async () => {
-    try { setListe(await db.get<Ligne[]>('courriers?select=*&order=created_at.desc')); } catch (e) { setMsg((e as Error).message); }
-  }, []);
-  useEffect(() => { charger(); }, [charger]);
-
-  const annees = [...new Set([String(new Date().getFullYear()), ...liste.map((c) => String(c.annee))])].sort().reverse();
-  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const filtres = useMemo(() => liste.filter((c) => (!annee || String(c.annee) === annee) && (!statut || c.statut === statut)
-    && (!q || norm([c.reference, c.objet, c.dest_organisation, c.dest_titre, c.dest_nom].join(' ')).includes(norm(q)))), [liste, q, statut, annee]);
+  const departs = liste.filter((c) => c.sens === 'depart');
+  const annees = [...new Set([String(new Date().getFullYear()), ...departs.map((c) => String(c.annee))])].sort().reverse();
+  const dossiers = [...new Set(departs.map((c) => c.dossier).filter(Boolean) as string[])].sort();
+  const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const filtres = useMemo(() => departs.filter((c) => (!annee || String(c.annee) === annee) && (!statut || c.statut === statut) && (!dossier || c.dossier === dossier)
+    && (!q || norm([c.reference, c.objet, c.dest_organisation, c.dest_titre, c.dest_nom, c.mots_cles].join(' ')).includes(norm(q)))), [departs, q, statut, annee, dossier]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const exporter = () => telechargerCsv([
-    ['Référence', 'Date', 'Destinataire', 'Organisation', 'Objet', 'Signataire', 'Statut', 'Envoyé le'],
-    ...filtres.map((c) => [c.reference, dateCourte(c.date_courrier), [c.dest_titre, c.dest_nom].filter(Boolean).join(' '), c.dest_organisation, c.objet, c.signataire_nom, STATUTS[c.statut].label, c.envoye_le ? dateCourte(c.envoye_le) : '']),
-  ], `registre-courrier-${annee || 'tous'}.csv`);
+    ['Référence', 'Date', 'Destinataire', 'Organisation', 'Objet', 'Dossier', 'Signataire', 'Statut', 'Envoyé le'],
+    ...filtres.map((c) => [c.reference, dateCourte(c.date_courrier), [c.dest_titre, c.dest_nom].filter(Boolean).join(' '), c.dest_organisation, c.objet, c.dossier, c.signataire_nom, statutCourrier(c.statut).label, c.envoye_le ? dateCourte(c.envoye_le) : '']),
+  ], `registre-depart-${annee || 'tous'}.csv`);
+  const nouveauCourrier = async () => { const { nouveau } = await import('@/admin/courrier/modele'); setEdition(nouveau(parametres)); };
 
-  if (edition) return <Editeur c0={edition} parametres={parametres} fermer={() => { setEdition(null); charger(); }} />;
+  if (edition) return <Editeur c0={edition} parametres={parametres} liste={liste} fermer={() => { setEdition(null); recharger(); }} />;
 
   return (
     <div className="adm-pile">
       <div className="adm-actions-rapides">
-        <button type="button" className="adm-btn adm-btn--primaire" onClick={async () => setEdition(nouveau(parametres.courrier_signataire_titre !== undefined ? parametres : await chargerDonnees.parametres().catch(() => parametres)))}><Plus aria-hidden="true" /> Nouveau courrier</button>
-        <button type="button" className="adm-btn adm-btn--clair" onClick={() => setParams(!params)} aria-expanded={params}><Settings aria-hidden="true" /> Valeurs par défaut</button>
-        <button type="button" className="adm-btn adm-btn--clair" onClick={exporter} disabled={!filtres.length}><FileDown aria-hidden="true" /> Registre (CSV)</button>
+        <button type="button" className="adm-btn adm-btn--primaire" onClick={nouveauCourrier}><Plus aria-hidden="true" /> Nouveau courrier</button>
+        <button type="button" className="adm-btn adm-btn--clair" onClick={exporter} disabled={!filtres.length}><FileDown aria-hidden="true" /> Registre départ (CSV)</button>
       </div>
-      {params && <Parametres valeurs={parametres} fermer={() => setParams(false)} actualiser={actualiser} />}
-
       <div className="adm-kpis adm-kpis--petits">
-        {(Object.keys(STATUTS) as (keyof typeof STATUTS)[]).map((k) => (
+        {(Object.keys(STATUTS_DEPART) as (keyof typeof STATUTS_DEPART)[]).map((k) => (
           <button key={k} type="button" className={`adm-kpi adm-kpi--${k === 'brouillon' ? 'bordeaux' : 'navy'}`} onClick={() => setStatut(statut === k ? '' : k)} aria-pressed={statut === k}>
-            <strong>{liste.filter((c) => c.statut === k && (!annee || String(c.annee) === annee)).length}</strong><span className="adm-kpi__label">{STATUTS[k].label}s</span>
+            <strong>{departs.filter((c) => c.statut === k && (!annee || String(c.annee) === annee)).length}</strong><span className="adm-kpi__label">{STATUTS_DEPART[k].label}s</span>
           </button>
         ))}
       </div>
       <div className="adm-filtres">
-        <label className="adm-recherche"><Search aria-hidden="true" /><input type="search" placeholder="Référence, objet, destinataire…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher" /></label>
+        <label className="adm-recherche"><Search aria-hidden="true" /><input type="search" placeholder="Référence, objet, destinataire, mot-clé…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher" /></label>
         <select aria-label="Année" value={annee} onChange={(e) => setAnnee(e.target.value)}><option value="">Toutes les années</option>{annees.map((a) => <option key={a}>{a}</option>)}</select>
-        <select aria-label="Statut" value={statut} onChange={(e) => setStatut(e.target.value)}><option value="">Tous les statuts</option>{Object.entries(STATUTS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}</select>
+        <select aria-label="Dossier" value={dossier} onChange={(e) => setDossier(e.target.value)}><option value="">Tous les dossiers</option>{dossiers.map((d) => <option key={d}>{d}</option>)}</select>
+        <select aria-label="Statut" value={statut} onChange={(e) => setStatut(e.target.value)}><option value="">Tous les statuts</option>{Object.entries(STATUTS_DEPART).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}</select>
       </div>
-      {msg && <p className="adm-erreur" role="alert">{msg}</p>}
       <div className="adm-table">
         <table>
-          <thead><tr><th>Référence</th><th>Date</th><th>Destinataire</th><th>Objet</th><th>Statut</th></tr></thead>
-          <tbody>{filtres.map((c) => (
+          <thead><tr><th>Référence</th><th>Date</th><th>Destinataire</th><th>Objet</th><th>Dossier</th><th>Statut</th></tr></thead>
+          <tbody>{filtres.map((c) => { const s = statutCourrier(c.statut); return (
             <tr key={c.id} onClick={() => setEdition(c)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setEdition(c)}>
               <td><strong>{c.reference || '—'}</strong></td>
               <td>{dateCourte(c.date_courrier)}</td>
               <td><strong>{c.dest_organisation || c.dest_nom || c.dest_titre || '—'}</strong><small>{[c.dest_titre, c.dest_nom].filter(Boolean).join(' · ')}</small></td>
-              <td>{c.objet || <small>Sans objet</small>}</td>
-              <td><span className={`adm-badge adm-badge--${STATUTS[c.statut].ton}`}>{STATUTS[c.statut].label}</span></td>
+              <td>{c.objet || <small>Sans objet</small>}{c.fichier_path && <small><Paperclip className="sec-ico" aria-hidden="true" /> {c.fichier_nom}</small>}</td>
+              <td>{c.dossier ?? <small>—</small>}</td>
+              <td><span className={`adm-badge adm-badge--${s.ton}`}>{s.label}</span></td>
             </tr>
-          ))}</tbody>
+          ); })}</tbody>
         </table>
-        {!filtres.length && <div className="adm-vide adm-vide--grand"><Mail aria-hidden="true" /><p>{liste.length ? 'Aucun courrier ne correspond.' : 'Aucun courrier. Cliquez sur « Nouveau courrier » : le papier à en-tête, la mise en page et le cachet sont appliqués automatiquement.'}</p></div>}
+        {!filtres.length && <div className="adm-vide adm-vide--grand"><Mail aria-hidden="true" /><p>{departs.length ? 'Aucun courrier ne correspond.' : 'Aucun courrier départ. Cliquez sur « Nouveau courrier » : le papier à en-tête, la mise en page et le cachet sont appliqués automatiquement.'}</p></div>}
       </div>
     </div>
   );
 }
 
 /* — Valeurs par défaut des nouveaux courriers — */
-function Parametres({ valeurs, fermer, actualiser }: { valeurs: Record<string, string>; fermer: () => void; actualiser: () => Promise<void> }) {
-  const cles = ['courrier_ville', 'courrier_format_ref', 'courrier_signataire_titre', 'courrier_signataire_nom', 'courrier_politesse'] as const;
+export function ParametresCourrier({ valeurs, fermer, actualiser }: { valeurs: Record<string, string>; fermer?: () => void; actualiser: () => Promise<void> }) {
+  const cles = ['courrier_ville', 'courrier_format_ref', 'courrier_format_arrivee', 'courrier_signataire_titre', 'courrier_signataire_nom', 'courrier_politesse'] as const;
   const [v, setV] = useState(Object.fromEntries(cles.map((k) => [k, valeurs[k] ?? ''])) as Record<(typeof cles)[number], string>);
   const [msg, setMsg] = useState('');
   const enregistrer = async (e: React.FormEvent) => {
@@ -100,11 +92,13 @@ function Parametres({ valeurs, fermer, actualiser }: { valeurs: Record<string, s
   };
   return (
     <form className="adm-carte" onSubmit={enregistrer}>
-      <div className="adm-carte__tete"><h2>Valeurs par défaut des courriers</h2><button type="button" className="adm-icone" onClick={fermer} aria-label="Fermer"><X /></button></div>
+      <div className="adm-carte__tete"><h2>Valeurs par défaut des courriers</h2>{fermer && <button type="button" className="adm-icone" onClick={fermer} aria-label="Fermer"><X /></button>}</div>
       <div className="adm-grille-champs">
         <label className="adm-champ"><span>Ville</span><input value={v.courrier_ville} onChange={(e) => setV({ ...v, courrier_ville: e.target.value })} placeholder="Ex. : Cotonou" /></label>
         <label className="adm-champ"><span>Format de référence</span><input value={v.courrier_format_ref} onChange={(e) => setV({ ...v, courrier_format_ref: e.target.value })} />
           <small className="adm-sous">{'{n}'} = numéro (001), {'{annee}'} = année. Aperçu : {formatReference(v.courrier_format_ref, 1, new Date().getFullYear())}</small></label>
+        <label className="adm-champ"><span>Format du n° d’arrivée</span><input value={v.courrier_format_arrivee} onChange={(e) => setV({ ...v, courrier_format_arrivee: e.target.value })} />
+          <small className="adm-sous">Aperçu : {formatReference(v.courrier_format_arrivee, 1, new Date().getFullYear())}</small></label>
         <label className="adm-champ"><span>Titre du signataire</span><input value={v.courrier_signataire_titre} onChange={(e) => setV({ ...v, courrier_signataire_titre: e.target.value })} /></label>
         <label className="adm-champ"><span>Nom du signataire</span><input value={v.courrier_signataire_nom} onChange={(e) => setV({ ...v, courrier_signataire_nom: e.target.value })} /></label>
       </div>
@@ -117,7 +111,7 @@ function Parametres({ valeurs, fermer, actualiser }: { valeurs: Record<string, s
 }
 
 /* — Rédaction d'un courrier avec aperçu en direct — */
-function Editeur({ c0, parametres, fermer }: { c0: Courrier; parametres: Record<string, string>; fermer: () => void }) {
+function Editeur({ c0, parametres, liste, fermer }: { c0: Courrier; parametres: Record<string, string>; liste: Ligne[]; fermer: () => void }) {
   const [c, setC] = useState<Courrier>(c0);
   const [modifie, setModifie] = useState(!c0.id);
   const [apercu, setApercu] = useState('');
@@ -147,7 +141,7 @@ function Editeur({ c0, parametres, fermer }: { c0: Courrier; parametres: Record<
 
   const faire = async (fn: () => Promise<unknown>, ok: string) => { setOccupe(true); setMsg(''); try { await fn(); if (ok) setMsg(ok); } catch (e) { setMsg((e as Error).message); } finally { setOccupe(false); } };
   const corps = (x: Courrier) => {
-    const { id: _i, annee: _a, chrono: _c, created_at: _cr, statut: _s, auteur: _au, ...reste } = x as Ligne;
+    const { id: _i, annee: _a, chrono: _c, created_at: _cr, statut: _s, auteur: _au, fichier_path: _f, fichier_nom: _fn, ...reste } = x as Ligne;
     return { ...reste, updated_at: new Date().toISOString() };
   };
   const sauver = async (extra: Partial<Courrier> = {}) => {
@@ -158,9 +152,7 @@ function Editeur({ c0, parametres, fermer }: { c0: Courrier; parametres: Record<
   };
   const numeroter = () => faire(async () => {
     const x = await sauver();
-    const r = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/rpc/courrier_numeroter`, { method: 'POST', headers: { apikey: import.meta.env.VITE_SUPABASE_ANON_KEY, Authorization: `Bearer ${sessionCourante()?.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: x.id }) });
-    if (!r.ok) throw new Error('Numérotation impossible.');
-    const n = await r.json();
+    const n = await rpc<number>('courrier_numeroter', { p_id: x.id });
     const reference = formatReference(parametres.courrier_format_ref, n, x.annee ?? new Date().getFullYear());
     await db.patch(`courriers?id=eq.${x.id}`, { reference, updated_at: new Date().toISOString() });
     setC({ ...x, chrono: n, reference });
@@ -168,10 +160,11 @@ function Editeur({ c0, parametres, fermer }: { c0: Courrier; parametres: Record<
   const pdf = () => faire(async () => { telecharger(new Blob([(await genererPdf(c)).bytes], { type: 'application/pdf' }), `${nomFichier(c)}.pdf`); }, '');
   const word = () => faire(async () => { telecharger(await genererDocx(c), `${nomFichier(c)}.docx`); }, '');
   const imprimer = () => { const w = window.open(apercu, '_blank'); if (!w) setMsg('Autorisez les fenêtres pour imprimer.'); };
-  const statut = (s: NonNullable<Courrier['statut']>) => faire(() => sauver({ statut: s, ...(s === 'envoye' && !c.envoye_le ? { envoye_le: new Date().toISOString().slice(0, 10) } : {}) }), `Statut : ${STATUTS[s].label}.`);
-  const dupliquer = () => { const { id: _i, chrono: _c, reference: _r, statut: _s, envoye_le: _e, created_at: _cr, ...reste } = c as Ligne; setC({ ...reste, reference: null, date_courrier: new Date().toISOString().slice(0, 10) }); setModifie(true); setMsg('Copie prête : enregistrez-la, puis attribuez-lui un numéro.'); };
-  const supprimer = () => window.confirm('Supprimer définitivement ce courrier ?') && faire(async () => { await db.del(`courriers?id=eq.${c.id}`); fermer(); }, '');
-  const st = STATUTS[c.statut ?? 'brouillon'];
+  const statut = (s: NonNullable<Courrier['statut']>) => faire(() => sauver({ statut: s, ...(s === 'envoye' && !c.envoye_le ? { envoye_le: new Date().toISOString().slice(0, 10) } : {}) }), `Statut : ${statutCourrier(s).label}.`);
+  const dupliquer = () => { const { id: _i, chrono: _c, reference: _r, statut: _s, envoye_le: _e, created_at: _cr, fichier_path: _f, fichier_nom: _fn, ...reste } = c as Ligne; setC({ ...reste, reference: null, date_courrier: new Date().toISOString().slice(0, 10) }); setModifie(true); setMsg('Copie prête : enregistrez-la, puis attribuez-lui un numéro.'); };
+  const supprimer = () => window.confirm('Supprimer définitivement ce courrier ?') && faire(async () => { if (c.fichier_path) await fichiers.supprimer(c.fichier_path); await db.del(`courriers?id=eq.${c.id}`); fermer(); }, '');
+  const origine = c.reponse_a ? liste.find((x) => x.id === c.reponse_a) : null;
+  const st = statutCourrier(c.statut ?? 'brouillon');
   const champ = (k: keyof Courrier, label: string, o: { ph?: string; lignes?: number; aide?: string; type?: string } = {}) => (
     <label className="adm-champ"><span>{label}</span>
       {o.lignes ? <textarea rows={o.lignes} value={t(k)} placeholder={o.ph} onChange={(e) => maj({ [k]: e.target.value } as Partial<Courrier>)} />
@@ -183,7 +176,7 @@ function Editeur({ c0, parametres, fermer }: { c0: Courrier; parametres: Record<
   return (
     <div className="adm-pile adm-editeur">
       <div className="adm-carte adm-editeur__tete">
-        <button type="button" className="adm-btn adm-btn--clair" onClick={() => (!modifie || window.confirm('Quitter sans enregistrer ?')) && fermer()}><ChevronLeft aria-hidden="true" /> Registre du courrier</button>
+        <button type="button" className="adm-btn adm-btn--clair" onClick={() => (!modifie || window.confirm('Quitter sans enregistrer ?')) && fermer()}><ChevronLeft aria-hidden="true" /> Courrier départ</button>
         <div><h2>{c.objet || 'Nouveau courrier'}</h2><p className="adm-sous">{c.reference || 'Sans numéro'} · {c.date_courrier ? dateLongue(c.date_courrier) : ''}{modifie ? ' · modifications non enregistrées' : ''}</p></div>
         <span className={`adm-badge adm-badge--${st.ton}`}>{st.label}</span>
       </div>
@@ -225,6 +218,16 @@ function Editeur({ c0, parametres, fermer }: { c0: Courrier; parametres: Record<
           </section>
 
           <section className="adm-carte">
+            <h2>Classement</h2>
+            {origine && <p className="adm-info">En réponse au courrier reçu {origine.reference ?? ''} de {origine.expediteur ?? '—'} : « {origine.objet} »</p>}
+            <div className="adm-grille-champs">
+              <label className="adm-champ"><span>Dossier</span><input list="dossiers-depart" value={t('dossier')} onChange={(e) => maj({ dossier: e.target.value })} placeholder="Ex. : Partenariats" /></label>
+              {champ('mots_cles', 'Mots-clés (facultatif)')}
+            </div>
+            <Dossiers id="dossiers-depart" liste={liste} />
+          </section>
+
+          <section className="adm-carte">
             <h2>Signature</h2>
             <div className="adm-grille-champs">
               {champ('signataire_titre', 'Titre du signataire')}
@@ -244,8 +247,8 @@ function Editeur({ c0, parametres, fermer }: { c0: Courrier; parametres: Record<
               <button type="button" className="adm-btn adm-btn--clair" disabled={!apercu} onClick={imprimer}><Printer aria-hidden="true" /> Imprimer</button>
             </div>
             <div className="adm-statuts" role="group" aria-label="Statut du courrier">
-              {(Object.keys(STATUTS) as (keyof typeof STATUTS)[]).map((k) => (
-                <button key={k} type="button" disabled={occupe} aria-pressed={(c.statut ?? 'brouillon') === k} className={`adm-statut adm-statut--${STATUTS[k].ton}`} onClick={() => (c.statut ?? 'brouillon') !== k && statut(k)}>{STATUTS[k].label}</button>
+              {(Object.keys(STATUTS_DEPART) as (keyof typeof STATUTS_DEPART)[]).map((k) => (
+                <button key={k} type="button" disabled={occupe} aria-pressed={(c.statut ?? 'brouillon') === k} className={`adm-statut adm-statut--${STATUTS_DEPART[k].ton}`} onClick={() => (c.statut ?? 'brouillon') !== k && statut(k)}>{STATUTS_DEPART[k].label}</button>
               ))}
             </div>
             <div className="adm-boutons">
@@ -255,6 +258,8 @@ function Editeur({ c0, parametres, fermer }: { c0: Courrier; parametres: Record<
             </div>
             {msg && <p className="adm-info" role="status">{msg}</p>}
           </div>
+          {c.id && <div className="adm-carte"><PieceJointe c={c as Ligne} libelle="Copie signée ou accusé de réception (scan)" apres={(x) => setC((v) => ({ ...v, ...x }))} /></div>}
+          {c.id && <Suivi id={c.id} version={`${c.statut}${c.reference}${c.dossier}`} />}
           <div className="adm-courrier__cadre">
             {apercu ? <>
               <iframe title="Aperçu du courrier" src={`${apercu}#toolbar=0&navpanes=0&view=FitH`} />

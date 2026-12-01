@@ -4,7 +4,7 @@ import {
   Menu, RefreshCw, LogOut, Bell, X, Stamp,
 } from 'lucide-react';
 import { Seo } from '@/lib/head';
-import { sessionCourante, sessionDepuisLien, sessionDepuisJeton, connexion, deconnexion, motDePasse, lienMotDePasse, NonConnecte, type Session } from './session';
+import { sessionCourante, sessionDepuisLien, sessionDepuisJeton, utiliserEspace, connexion, deconnexion, motDePasse, lienMotDePasse, NonConnecte, type Session } from './session';
 import { charger, enRetard, type Demande, type Message, type Evenement, type Participant, type Proforma } from './donnees';
 import { TableauDeBord } from './vues/TableauDeBord';
 import { Demandes } from './vues/Demandes';
@@ -15,7 +15,7 @@ import { Equipe } from './vues/Equipe';
 import { Formations } from './vues/Formations';
 import { Newsletter } from './vues/Newsletter';
 import { Sondages } from './vues/Sondages';
-import { Courriers } from './vues/Courriers';
+import { EspaceCourrier, VUES_COURRIER, type VueCourrier } from '@/secretariat/EspaceCourrier';
 import './admin.css';
 
 export type Vue = 'courriers' | 'tableau' | 'demandes' | 'messages' | 'email' | 'journal' | 'exports' | 'participants' | 'formations' | 'proforma' | 'equipe' | 'newsletter' | 'sondages';
@@ -32,7 +32,7 @@ const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox;
     { k: 'sondages', label: 'Sondages', icon: ClipboardCheck },
   ] },
   { titre: 'Secrétariat', items: [
-    { k: 'courriers', label: 'Courriers', icon: Stamp },
+    { k: 'courriers', label: 'Courrier', icon: Stamp },
   ] },
   { titre: 'Gestion', items: [
     { k: 'participants', label: 'Participants', icon: Users },
@@ -46,7 +46,7 @@ const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox;
   ] },
 ];
 const TITRES: Record<Vue, [string, string]> = {
-  courriers: ['Courriers', 'Lettres sur papier à en-tête, registre et cachet'],
+  courriers: ['Courrier', 'Arrivée, départ, classement et suivi (même espace que /secretariat)'],
   tableau: ['Tableau de bord', 'Vue d’ensemble des demandes'], demandes: ['Demandes', 'Inscriptions, devis et pré-inscriptions'],
   messages: ['Messages', 'Formulaire de contact du site'], email: ['Envoyer un e-mail', 'Un ou plusieurs destinataires'],
   journal: ['Journal d’activité', 'Qui a fait quoi, et quand'], exports: ['Exports', 'Fichiers CSV pour Excel'],
@@ -56,6 +56,7 @@ const TITRES: Record<Vue, [string, string]> = {
 export interface Donnees { demandes: Demande[]; messages: Message[]; journal: Evenement[]; participants: Participant[]; proformas: Proforma[]; parametres: Record<string, string> }
 
 export function AdminApp() {
+  useState(() => utiliserEspace('admin'));
   const [session, setSession] = useState<Session | null>(null);
   const [pret, setPret] = useState(false);
   const [lienMdp, setLienMdp] = useState(false);
@@ -177,7 +178,7 @@ export function AdminApp() {
           {vue === 'formations' && <Formations />}
           {vue === 'newsletter' && <Newsletter campagneInitiale={ouverte} />}
           {vue === 'sondages' && <Sondages data={data} aller={aller} />}
-          {vue === 'courriers' && <Courriers parametres={data.parametres} actualiser={actualiser} />}
+          {vue === 'courriers' && <CourrierOnglets />}
         </main>
       </div>
     </div>
@@ -237,6 +238,19 @@ function Connexion({ lien, onOk, erreurLien = '' }: { lien: boolean; onOk: (s: S
           {!lien && <button type="button" className="adm-lien" onClick={oublie}>Mot de passe oublié ou jamais défini ?</button>}
         </div>
       </form>
+    </div>
+  );
+}
+
+/* — Onglet « Courrier » : même espace que /secretariat — */
+function CourrierOnglets() {
+  const [v, setV] = useState<VueCourrier>('tableau');
+  return (
+    <div className="adm-pile">
+      <div className="adm-onglets adm-onglets--courrier" role="tablist" aria-label="Courrier">
+        {VUES_COURRIER.map((x) => <button key={x.k} type="button" role="tab" aria-selected={v === x.k} aria-pressed={v === x.k} onClick={() => setV(x.k)}>{x.label}</button>)}
+      </div>
+      <EspaceCourrier vue={v} aller={setV} />
     </div>
   );
 }

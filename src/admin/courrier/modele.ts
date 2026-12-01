@@ -11,7 +11,10 @@ export interface Courrier {
   attention: string | null; objet: string; pj: string | null;
   salutation: string | null; corps: string; politesse: string | null;
   signataire_titre: string | null; signataire_nom: string | null; cachet: boolean; copie: string | null;
-  statut?: 'brouillon' | 'finalise' | 'envoye' | 'archive'; envoye_le?: string | null; created_at?: string; updated_at?: string; auteur?: string | null;
+  statut?: 'brouillon' | 'finalise' | 'envoye' | 'archive' | 'a_traiter' | 'en_cours' | 'traite' | 'classe'; envoye_le?: string | null; created_at?: string; updated_at?: string; auteur?: string | null;
+  sens?: 'depart' | 'arrivee'; expediteur?: string | null; expediteur_nom?: string | null; date_reception?: string | null;
+  dossier?: string | null; mots_cles?: string | null; priorite?: 'normale' | 'urgente'; affecte_a?: string | null; echeance?: string | null;
+  reponse_a?: number | null; fichier_path?: string | null; fichier_nom?: string | null;
 }
 
 /* — Géométrie (points PDF ; 1 pt = 20 twips = 12 700 EMU) — */
