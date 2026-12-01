@@ -4,11 +4,14 @@ import {
   Menu, RefreshCw, LogOut, Bell, X,
 } from 'lucide-react';
 import { Seo } from '@/lib/head';
-import { sessionCourante, sessionDepuisLien, connexion, deconnexion, motDePasse, lienMotDePasse, NonConnecte, type Session } from './session';
-import { charger, enRetard, type Demande, type Message, type Evenement } from './donnees';
+import { sessionCourante, sessionDepuisLien, sessionDepuisJeton, connexion, deconnexion, motDePasse, lienMotDePasse, NonConnecte, type Session } from './session';
+import { charger, enRetard, type Demande, type Message, type Evenement, type Participant, type Proforma } from './donnees';
 import { TableauDeBord } from './vues/TableauDeBord';
 import { Demandes } from './vues/Demandes';
 import { Messages, Journal, EnvoyerEmail, Exports, Bientot } from './vues/Autres';
+import { Participants } from './vues/Participants';
+import { Proformas } from './vues/Proformas';
+import { Equipe } from './vues/Equipe';
 import './admin.css';
 
 export type Vue = 'tableau' | 'demandes' | 'messages' | 'email' | 'journal' | 'exports' | 'participants' | 'formations' | 'proforma' | 'equipe' | 'newsletter' | 'sondages';
@@ -25,24 +28,24 @@ const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox;
     { k: 'sondages', label: 'Sondages', icon: ClipboardCheck, bientot: true },
   ] },
   { titre: 'Gestion', items: [
-    { k: 'participants', label: 'Participants', icon: Users, bientot: true },
+    { k: 'participants', label: 'Participants', icon: Users },
     { k: 'formations', label: 'Formations & sessions', icon: CalendarDays, bientot: true },
-    { k: 'proforma', label: 'Proforma', icon: Receipt, bientot: true },
+    { k: 'proforma', label: 'Proformas', icon: Receipt },
   ] },
   { titre: 'Suivi', items: [
     { k: 'journal', label: 'Journal d’activité', icon: History },
     { k: 'exports', label: 'Exports', icon: Download },
-    { k: 'equipe', label: 'Équipe', icon: UserCog, bientot: true },
+    { k: 'equipe', label: 'Équipe', icon: UserCog },
   ] },
 ];
 const TITRES: Record<Vue, [string, string]> = {
   tableau: ['Tableau de bord', 'Vue d’ensemble des demandes'], demandes: ['Demandes', 'Inscriptions, devis et pré-inscriptions'],
   messages: ['Messages', 'Formulaire de contact du site'], email: ['Envoyer un e-mail', 'Un ou plusieurs destinataires'],
   journal: ['Journal d’activité', 'Qui a fait quoi, et quand'], exports: ['Exports', 'Fichiers CSV pour Excel'],
-  participants: ['Participants', ''], formations: ['Formations & sessions', ''], proforma: ['Proforma', ''], equipe: ['Équipe', ''], newsletter: ['Newsletter', ''], sondages: ['Sondages', ''],
+  participants: ['Participants', 'Toutes les personnes inscrites, par demande'], formations: ['Formations & sessions', ''], proforma: ['Proformas', 'Factures proforma envoyées aux clients'], equipe: ['Équipe', 'Qui a accès au panneau, et avec quel rôle'], newsletter: ['Newsletter', ''], sondages: ['Sondages', ''],
 };
 
-export interface Donnees { demandes: Demande[]; messages: Message[]; journal: Evenement[] }
+export interface Donnees { demandes: Demande[]; messages: Message[]; journal: Evenement[]; participants: Participant[]; proformas: Proforma[]; parametres: Record<string, string> }
 
 export function AdminApp() {
   const [session, setSession] = useState<Session | null>(null);
@@ -50,15 +53,23 @@ export function AdminApp() {
   const [lienMdp, setLienMdp] = useState(false);
   const [vue, setVue] = useState<Vue>('tableau');
   const [ouverte, setOuverte] = useState<number | null>(null);
+  const [depuis, setDepuis] = useState<number | null>(null); // demande servant de base à une nouvelle proforma
+  const [role, setRole] = useState<{ role: string; nom: string | null } | null>(null);
   const [menu, setMenu] = useState(false);
-  const [data, setData] = useState<Donnees>({ demandes: [], messages: [], journal: [] });
+  const [data, setData] = useState<Donnees>({ demandes: [], messages: [], journal: [], participants: [], proformas: [], parametres: {} });
   const [maj, setMaj] = useState<Date | null>(null);
   const [chargement, setChargement] = useState(false);
   const [erreur, setErreur] = useState('');
+  const [erreurLien, setErreurLien] = useState('');
 
   // Session : lien e-mail (#access_token…) ou session mémorisée
   useEffect(() => {
     const h = window.location.hash;
+    if (h.includes('token_hash=')) {
+      history.replaceState(null, '', window.location.pathname);
+      sessionDepuisJeton(h).then((s) => { setSession(s); setLienMdp(true); }).catch((e) => { setErreurLien((e as Error).message); setSession(null); }).finally(() => setPret(true));
+      return;
+    }
     if (h.includes('access_token=')) {
       const s = sessionDepuisLien(h);
       history.replaceState(null, '', window.location.pathname);
@@ -69,8 +80,8 @@ export function AdminApp() {
     setPret(true);
   }, []);
 
-  const aller = (v: Vue, id: number | null = null) => {
-    setVue(v); setOuverte(id); setMenu(false);
+  const aller = (v: Vue, id: number | null = null, depuisDemande: number | null = null) => {
+    setVue(v); setOuverte(id); setDepuis(depuisDemande); setMenu(false);
     history.replaceState(null, '', `/admin/?vue=${v}`);
     window.scrollTo({ top: 0 });
   };
@@ -78,18 +89,21 @@ export function AdminApp() {
   const actualiser = useCallback(async () => {
     setChargement(true); setErreur('');
     try {
-      const [demandes, messages, journal] = await Promise.all([charger.demandes(), charger.messages(), charger.journal(300)]);
-      setData({ demandes, messages, journal }); setMaj(new Date());
+      const [demandes, messages, journal, participants, proformas, parametres] = await Promise.all([
+        charger.demandes(), charger.messages(), charger.journal(300), charger.participants(), charger.proformas(), charger.parametres(),
+      ]);
+      setData({ demandes, messages, journal, participants, proformas, parametres }); setMaj(new Date());
     } catch (e) {
       if (e instanceof NonConnecte) { deconnexion(); setSession(null); }
       setErreur((e as Error).message);
     } finally { setChargement(false); }
   }, []);
   useEffect(() => { if (session && !lienMdp) actualiser(); }, [session, lienMdp, actualiser]);
+  useEffect(() => { if (session?.email && !lienMdp) charger.moi(session.email).then((r) => setRole(r[0] ?? null)).catch(() => setRole(null)); }, [session, lienMdp]);
   useEffect(() => { if (!session || lienMdp) return; const t = window.setInterval(actualiser, 120_000); return () => window.clearInterval(t); }, [session, lienMdp, actualiser]);
 
   if (!pret) return <Seo path="/admin" title="Administration" description="Espace réservé." noindex />;
-  if (!session || lienMdp) return <Connexion lien={lienMdp} onOk={(s) => { setSession(s); setLienMdp(false); }} />;
+  if (!session || lienMdp) return <Connexion lien={lienMdp} erreurLien={erreurLien} onOk={(s) => { setSession(s); setLienMdp(false); setErreurLien(''); }} />;
 
   const aTraiter = data.demandes.filter((d) => d.statut === 'nouvelle' && !d.archivee).length;
   const retard = data.demandes.filter(enRetard).length;
@@ -105,7 +119,7 @@ export function AdminApp() {
         </div>
         <div className="adm-user">
           <span className="adm-avatar" aria-hidden="true">{(session.email[0] ?? 'A').toUpperCase()}</span>
-          <span className="adm-user__txt"><strong title={session.email}>{session.email}</strong><small>Accès complet</small></span>
+          <span className="adm-user__txt"><strong title={session.email}>{role?.nom || session.email}</strong><small>{role?.role === 'equipe' ? 'Équipe' : 'Administrateur'}</small></span>
         </div>
         <nav className="adm-nav">
           {MENU.map((g) => (
@@ -144,12 +158,15 @@ export function AdminApp() {
         <main className="adm-contenu" id="contenu">
           {erreur && <p className="adm-erreur" role="alert">{erreur}</p>}
           {vue === 'tableau' && <TableauDeBord data={data} aller={aller} charge={!!maj} />}
-          {vue === 'demandes' && <Demandes data={data} ouverte={ouverte} setOuverte={setOuverte} actualiser={actualiser} />}
+          {vue === 'demandes' && <Demandes data={data} ouverte={ouverte} setOuverte={setOuverte} actualiser={actualiser} aller={aller} />}
+          {vue === 'participants' && <Participants data={data} actualiser={actualiser} aller={aller} />}
+          {vue === 'proforma' && <Proformas data={data} ouverte={ouverte} depuis={depuis} actualiser={actualiser} aller={aller} />}
+          {vue === 'equipe' && <Equipe chef={role?.role !== 'equipe'} />}
           {vue === 'messages' && <Messages data={data} actualiser={actualiser} />}
           {vue === 'email' && <EnvoyerEmail data={data} actualiser={actualiser} />}
           {vue === 'journal' && <Journal data={data} aller={aller} />}
           {vue === 'exports' && <Exports data={data} />}
-          {['participants', 'formations', 'proforma', 'equipe', 'newsletter', 'sondages'].includes(vue) && <Bientot titre={titre} />}
+          {['formations', 'newsletter', 'sondages'].includes(vue) && <Bientot titre={titre} />}
         </main>
       </div>
     </div>
@@ -157,11 +174,11 @@ export function AdminApp() {
 }
 
 /* — Écran de connexion / choix du mot de passe — */
-function Connexion({ lien, onOk }: { lien: boolean; onOk: (s: Session) => void }) {
+function Connexion({ lien, onOk, erreurLien = '' }: { lien: boolean; onOk: (s: Session) => void; erreurLien?: string }) {
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
-  const [err, setErr] = useState('');
+  const [err, setErr] = useState(erreurLien);
   const [info, setInfo] = useState('');
   const [envoi, setEnvoi] = useState(false);
 
@@ -179,7 +196,7 @@ function Connexion({ lien, onOk }: { lien: boolean; onOk: (s: Session) => void }
   const oublie = async () => {
     if (!/^\S+@\S+\.\S+$/.test(email)) return setErr('Saisissez d’abord votre e-mail.');
     setErr(''); await lienMotDePasse(email.trim());
-    setInfo('Si ce compte existe, un e-mail vient de partir. Cliquez sur le lien qu’il contient pour choisir votre mot de passe.');
+    setInfo('Si cette adresse fait partie de l’équipe, un e-mail vient de partir (pensez aux indésirables). Cliquez sur le lien qu’il contient pour choisir votre mot de passe.');
   };
 
   return (

@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Search, X, Mail, Phone, FileDown, Archive, ArchiveRestore, Trash2, Send, ChevronLeft, AlertTriangle, StickyNote } from 'lucide-react';
-import type { Donnees } from '../AdminApp';
+import { Search, X, Mail, Phone, FileDown, Archive, ArchiveRestore, Trash2, Send, ChevronLeft, AlertTriangle, StickyNote, Receipt, UserPlus, Users } from 'lucide-react';
+import type { Donnees, Vue } from '../AdminApp';
 import { db, action, telechargerBase64, sessionCourante } from '../session';
-import { STATUTS, ACTIONS, FORMULES, charger, statutInfo, formuleDe, enRetard, dateCourte, dateHeure, ilYa, type Demande, type Note, type Evenement, type Statut } from '../donnees';
+import { STATUTS, ACTIONS, FORMULES, STATUTS_PARTICIPANT, charger, statutInfo, statutProforma, montant, formuleDe, enRetard, dateCourte, dateHeure, ilYa, type Demande, type Note, type Evenement, type Statut } from '../donnees';
+import { FormParticipant } from './Participants';
 import { parCode } from '@content/catalogue';
 import { Composer } from './Composer';
 
-export function Demandes({ data, ouverte, setOuverte, actualiser }: { data: Donnees; ouverte: number | null; setOuverte: (id: number | null) => void; actualiser: () => Promise<void> }) {
+type Aller = (v: Vue, id?: number | null, depuis?: number | null) => void;
+
+export function Demandes({ data, ouverte, setOuverte, actualiser, aller }: { data: Donnees; ouverte: number | null; setOuverte: (id: number | null) => void; actualiser: () => Promise<void>; aller: Aller }) {
   const [q, setQ] = useState('');
   const [fStatut, setFStatut] = useState('');
   const [fFormule, setFFormule] = useState('');
@@ -82,12 +85,15 @@ export function Demandes({ data, ouverte, setOuverte, actualiser }: { data: Donn
         </div>
       </div>
 
-      {fiche && <Fiche d={fiche} fermer={() => setOuverte(null)} actualiser={actualiser} />}
+      {fiche && <Fiche d={fiche} data={data} aller={aller} fermer={() => setOuverte(null)} actualiser={actualiser} />}
     </div>
   );
 }
 
-function Fiche({ d, fermer, actualiser }: { d: Demande; fermer: () => void; actualiser: () => Promise<void> }) {
+function Fiche({ d, data, aller, fermer, actualiser }: { d: Demande; data: Donnees; aller: Aller; fermer: () => void; actualiser: () => Promise<void> }) {
+  const [ajout, setAjout] = useState(false);
+  const inscrits = data.participants.filter((p) => p.inscription_id === d.id);
+  const pfs = data.proformas.filter((p) => p.inscription_id === d.id);
   const [notes, setNotes] = useState<Note[]>([]);
   const [histo, setHisto] = useState<Evenement[]>([]);
   const [note, setNote] = useState('');
@@ -141,6 +147,7 @@ function Fiche({ d, fermer, actualiser }: { d: Demande; fermer: () => void; actu
         <h3>Actions</h3>
         <div className="adm-boutons">
           <button type="button" className="adm-btn adm-btn--primaire" onClick={() => setComposer(true)}><Send aria-hidden="true" /> Répondre par e-mail</button>
+          <button type="button" className="adm-btn adm-btn--clair" onClick={() => aller('proforma', null, d.id)}><Receipt aria-hidden="true" /> Créer une proforma</button>
           <button type="button" className="adm-btn adm-btn--clair" onClick={pdf} disabled={occupe}><FileDown aria-hidden="true" /> PDF récapitulatif</button>
           <button type="button" className="adm-btn adm-btn--clair" onClick={archiver} disabled={occupe}>{d.archivee ? <><ArchiveRestore aria-hidden="true" /> Désarchiver</> : <><Archive aria-hidden="true" /> Archiver</>}</button>
           <button type="button" className="adm-btn adm-btn--danger" onClick={supprimer} disabled={occupe}><Trash2 aria-hidden="true" /> Supprimer</button>
@@ -169,10 +176,33 @@ function Fiche({ d, fermer, actualiser }: { d: Demande; fermer: () => void; actu
       <section className="adm-bloc">
         <h3>Détails de la demande</h3>
         <dl className="adm-dl">{lignes.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        {d.participants.length > 0 && (
-          <><h4>Participants saisis</h4><ul className="adm-liste-simple">{d.participants.map((p) => <li key={p.email}>{p.prenom} {p.nom}{p.fonction ? ` · ${p.fonction}` : ''} · {p.email}</li>)}</ul></>
+      </section>
+
+      <section className="adm-bloc">
+        <div className="adm-carte__tete"><h3><Users aria-hidden="true" /> Participants ({inscrits.length}{d.nb_participants_estime ? ` sur ${d.nb_participants_estime} annoncés` : ''})</h3>
+          {!ajout && <button type="button" className="adm-lien" onClick={() => setAjout(true)}><UserPlus aria-hidden="true" /> Ajouter</button>}</div>
+        {ajout && <FormParticipant inscriptionId={d.id} codes={d.inscription_items.map((i) => i.code)} fermer={() => setAjout(false)} apres={async () => { setAjout(false); await actualiser(); await recharger(); }} />}
+        {inscrits.length === 0 ? (!ajout && <p className="adm-vide">Aucun participant enregistré. Ajoutez-les dès que le client vous transmet les noms.</p>) : (
+          <ul className="adm-personnes">{inscrits.map((p) => (
+            <li key={p.id}>
+              <span><strong>{p.civilite ? `${p.civilite} ` : ''}{p.prenom} {p.nom}</strong><small>{[p.fonction, p.email, p.telephone].filter(Boolean).join(' · ')}</small></span>
+              <select aria-label={`Statut de ${p.prenom} ${p.nom}`} value={p.statut} disabled={occupe} onChange={(e) => faire(() => db.patch(`participants?id=eq.${p.id}`, { statut: e.target.value }), 'Statut du participant mis à jour.')}>
+                {STATUTS_PARTICIPANT.map((x) => <option key={x.k} value={x.k}>{x.label}</option>)}
+              </select>
+              <button type="button" className="adm-icone" aria-label={`Retirer ${p.prenom} ${p.nom}`} disabled={occupe} onClick={() => window.confirm(`Retirer ${p.prenom} ${p.nom} de la demande ?`) && faire(() => db.del(`participants?id=eq.${p.id}`), 'Participant retiré.')}><Trash2 /></button>
+            </li>
+          ))}</ul>
         )}
       </section>
+
+      {pfs.length > 0 && (
+        <section className="adm-bloc">
+          <h3><Receipt aria-hidden="true" /> Proformas</h3>
+          <ul className="adm-liste">{pfs.map((p) => { const s = statutProforma(p.statut); return (
+            <li key={p.id}><button type="button" onClick={() => aller('proforma', p.id)}><strong>{p.numero}</strong> · {montant(Number(p.total), p.devise)}<span className={`adm-badge adm-badge--${s.ton}`}>{s.label}</span></button></li>
+          ); })}</ul>
+        </section>
+      )}
 
       <section className="adm-bloc">
         <h3><StickyNote aria-hidden="true" /> Notes internes</h3>

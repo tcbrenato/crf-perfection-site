@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Search, Mail, Archive, ArchiveRestore, Download, Send, Construction, Phone } from 'lucide-react';
 import type { Donnees, Vue } from '../AdminApp';
 import { db, telechargerCsv } from '../session';
-import { STATUTS, ACTIONS, FORMULES, statutInfo, formuleDe, dateCourte, dateHeure, ilYa, type Message } from '../donnees';
+import { STATUTS, ACTIONS, FORMULES, DEVISES, statutInfo, statutParticipant, statutProforma, formuleDe, dateCourte, dateHeure, ilYa, type Message } from '../donnees';
 import { Composer } from './Composer';
 
 /* — Messages du formulaire de contact — */
@@ -45,7 +45,7 @@ export function Journal({ data, aller }: { data: Donnees; aller: (v: Vue, id?: n
   const [type, setType] = useState('');
   const liste = data.journal.filter((e) => (!type || e.action === type) && (!q || `${e.cible ?? ''} ${e.acteur ?? ''}`.toLowerCase().includes(q.toLowerCase())));
   const types = [...new Set(data.journal.map((e) => e.action))];
-  const ouvrir = (cible: string | null) => { const d = data.demandes.find((x) => x.numero === cible); if (d) aller('demandes', d.id); };
+  const ouvrir = (cible: string | null) => { const d = data.demandes.find((x) => x.numero === cible); if (d) return aller('demandes', d.id); const p = data.proformas.find((x) => x.numero === cible); if (p) aller('proforma', p.id); };
   return (
     <div className="adm-pile">
       <div className="adm-filtres">
@@ -56,7 +56,7 @@ export function Journal({ data, aller }: { data: Donnees; aller: (v: Vue, id?: n
         <table>
           <thead><tr><th>Date</th><th>Action</th><th>Concerne</th><th>Détails</th><th>Par</th></tr></thead>
           <tbody>{liste.map((e) => (
-            <tr key={e.id} onClick={() => ouvrir(e.cible)} className={data.demandes.some((d) => d.numero === e.cible) ? '' : 'sans-lien'}>
+            <tr key={e.id} onClick={() => ouvrir(e.cible)} className={data.demandes.some((d) => d.numero === e.cible) || data.proformas.some((p) => p.numero === e.cible) ? '' : 'sans-lien'}>
               <td>{dateHeure(e.created_at)}<small>{ilYa(e.created_at)}</small></td>
               <td><strong>{ACTIONS[e.action] ?? e.action}</strong></td>
               <td>{e.cible ?? '—'}</td>
@@ -118,6 +118,14 @@ export function Exports({ data }: { data: Donnees }) {
       ['Nom', 'Fonction', 'Organisation', 'Pays', 'E-mail', 'Téléphone', 'Dernière demande'],
       ...[...new Map(data.demandes.map((d) => [d.contact_email.toLowerCase(), d])).values()].map((d) => [d.contact_nom, d.contact_fonction, d.organisation, d.pays, d.contact_email, d.contact_telephone, d.numero]),
     ], `crf-contacts-${date}.csv`) },
+    { t: 'Participants', d: `${data.participants.length} lignes · toutes les personnes inscrites`, f: () => telechargerCsv([
+      ['Demande', 'Organisation', 'Civilité', 'Prénom', 'Nom', 'Fonction', 'E-mail', 'Téléphone', 'Nationalité', 'Formations', 'Statut', 'Besoins particuliers'],
+      ...data.participants.map((p) => [p.inscriptions?.numero, p.inscriptions?.organisation, p.civilite, p.prenom, p.nom, p.fonction, p.email, p.telephone, p.nationalite, p.codes.join(' '), statutParticipant(p.statut).label, p.besoins_particuliers]),
+    ], `crf-participants-${date}.csv`) },
+    { t: 'Proformas', d: `${data.proformas.length} lignes · numéro, client, total, statut`, f: () => telechargerCsv([
+      ['N°', 'Date', 'Client', 'Contact', 'E-mail', 'Demande', 'Devise', 'Total', 'Statut'],
+      ...data.proformas.map((x) => [x.numero, dateCourte(x.created_at), x.client_organisation, x.client_nom, x.client_email, x.inscriptions?.numero, DEVISES[x.devise], Number(x.total), statutProforma(x.statut).label]),
+    ], `crf-proformas-${date}.csv`) },
     { t: 'Messages', d: `${data.messages.length} lignes · formulaire de contact`, f: () => telechargerCsv([
       ['Date', 'Type', 'Nom', 'Fonction', 'Organisation', 'Pays', 'E-mail', 'Téléphone', 'Codes', 'Message', 'Archivé'],
       ...data.messages.map((m) => [dateCourte(m.created_at), m.type, m.nom, m.fonction, m.organisation, m.pays, m.email, m.telephone, m.codes.join(' '), m.message, m.archive ? 'oui' : 'non']),

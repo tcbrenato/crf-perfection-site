@@ -32,6 +32,15 @@ export function sessionDepuisLien(hash: string): Session | null {
   ecrire(courante); return courante;
 }
 
+/** Arrivée par un lien d'invitation ou de mot de passe envoyé par le panneau (#token_hash=…&type=…). */
+export async function sessionDepuisJeton(hash: string): Promise<Session> {
+  const h = new URLSearchParams(hash.replace(/^#/, ''));
+  const r = await fetch(`${URL_}/auth/v1/verify`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: h.get('type') === 'invite' ? 'invite' : 'recovery', token_hash: h.get('token_hash') }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.access_token) throw new Error('Ce lien a expiré ou a déjà servi. Demandez-en un nouveau avec « Mot de passe oublié ou jamais défini ? ».');
+  courante = versSession(d); ecrire(courante); return courante;
+}
+
 export function deconnexion() {
   const s = courante; courante = null; ecrire(null);
   if (s) fetch(`${URL_}/auth/v1/logout`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${s.access_token}` } }).catch(() => {});
@@ -73,6 +82,11 @@ export const db = {
     const r = await fetch(`${URL_}/rest/v1/${path}`, { method: 'POST', headers: await entetes({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }), body: JSON.stringify(body) });
     if (!r.ok) throw new Error('Enregistrement refusé.');
   },
+  async insert<T>(path: string, body: object): Promise<T> {
+    const r = await fetch(`${URL_}/rest/v1/${path}`, { method: 'POST', headers: await entetes({ 'Content-Type': 'application/json', Prefer: 'return=representation' }), body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('Enregistrement refusé.');
+    return (await r.json())[0] as T;
+  },
   async del(path: string) {
     const r = await fetch(`${URL_}/rest/v1/${path}`, { method: 'DELETE', headers: await entetes() });
     if (!r.ok) throw new Error('Suppression refusée.');
@@ -84,7 +98,11 @@ export async function action<T = any>(body: object): Promise<T> {
   const r = await fetch(`${URL_}/functions/v1/admin`, { method: 'POST', headers: await entetes({ 'Content-Type': 'application/json' }), body: JSON.stringify(body) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) {
-    const m: Record<string, string> = { emails_desactives: 'Les e-mails ne sont pas configurés.', champs_invalides: 'Destinataire, objet ou message manquant.', envoi_echoue: 'L’envoi a échoué.', non_autorise: 'Ce compte n’est pas administrateur.' };
+    const m: Record<string, string> = {
+      emails_desactives: 'Les e-mails ne sont pas configurés.', champs_invalides: 'Champs manquants ou adresse e-mail invalide.', envoi_echoue: 'L’envoi a échoué.',
+      non_autorise: 'Ce compte n’est pas administrateur.', reserve_administrateur: 'Action réservée au rôle « Administrateur ».', deja_membre: 'Cette personne fait déjà partie de l’équipe.',
+      invitation_impossible: 'L’invitation n’a pas pu être créée.', pas_soi_meme: 'Vous ne pouvez pas modifier ou retirer votre propre compte.', introuvable: 'Élément introuvable.',
+    };
     throw new Error(m[d?.erreur] ?? 'L’action a échoué.');
   }
   return d as T;
@@ -95,8 +113,9 @@ export async function motDePasse(password: string) {
   if (!r.ok) throw new Error('Mot de passe refusé (10 caractères minimum) ou lien expiré.');
 }
 
+/** Lien pour choisir son mot de passe (envoyé par le panneau, uniquement aux membres de l'équipe). */
 export async function lienMotDePasse(email: string) {
-  await fetch(`${URL_}/auth/v1/recover`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+  await fetch(`${URL_}/functions/v1/admin`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'mdp_oublie', email }) });
 }
 
 export function telechargerBase64(b64: string, nom: string, type = 'application/pdf') {
