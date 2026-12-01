@@ -1,0 +1,129 @@
+/**
+ * Modèle de courrier sur papier à en-tête CRF Perfection.
+ * Un seul découpage en paragraphes sert au PDF (aperçu + téléchargement) et au fichier Word : les deux sont identiques.
+ * Géométrie reprise du fichier « PAPIER_ENTETE_CRFP.docx » (A4, marges 4,8 / 2,5 / 4,2 / 2,5 cm).
+ */
+
+export interface Courrier {
+  id?: number; annee?: number; chrono?: number | null; reference: string | null; v_reference: string | null;
+  ville: string | null; date_courrier: string;
+  dest_titre: string | null; dest_nom: string | null; dest_fonction: string | null; dest_organisation: string | null; dest_adresse: string | null;
+  attention: string | null; objet: string; pj: string | null;
+  salutation: string | null; corps: string; politesse: string | null;
+  signataire_titre: string | null; signataire_nom: string | null; cachet: boolean; copie: string | null;
+  statut?: 'brouillon' | 'finalise' | 'envoye' | 'archive'; envoye_le?: string | null; created_at?: string; updated_at?: string; auteur?: string | null;
+}
+
+/* — Géométrie (points PDF ; 1 pt = 20 twips = 12 700 EMU) — */
+export const PAGE = { w: 595.28, h: 841.89 };
+export const MARGES = { haut: 2721 / 20, bas: 2381 / 20, gauche: 1417 / 20, droite: 1417 / 20 };
+export const LARGEUR = PAGE.w - MARGES.gauche - MARGES.droite;
+/** Images du papier à en-tête (largeur pleine page), hauteur et position en points. */
+export const IMAGES = {
+  entete: { src: '/papier/entete.png', h: (1481274 / 7560000) * PAGE.w, y: 0 },
+  filigrane: { src: '/papier/filigrane.png', h: (1810446 / 7560000) * PAGE.w, y: (7607533 / 12700) },
+  pied: { src: '/papier/pied.png', h: (1274018 / 7560000) * PAGE.w, y: PAGE.h - (1274018 / 7560000) * PAGE.w },
+};
+export const TAILLE = 11;            // Arial 11 (Helvetica dans le PDF : mêmes métriques)
+export const INTERLIGNE = 14.5;      // « 1,15 » de Word pour Arial 11
+export const DEMI = LARGEUR / 2 + 10; // retrait du bloc destinataire et du bloc signature
+export const CACHET_L = 190;         // largeur du cachet signé (≈ 6,7 cm)
+
+export interface Run { t: string; b?: boolean; u?: boolean; i?: boolean }
+export interface Para { runs: Run[]; align?: 'left' | 'right' | 'center' | 'justify'; retrait?: number; apres?: number; avant?: number; taille?: number; garder?: boolean }
+export interface ImageBloc { image: 'cachet'; largeur: number; retrait: number; garder?: boolean }
+export type Bloc = Para | ImageBloc;
+export const estImage = (b: Bloc): b is ImageBloc => 'image' in b;
+
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+export function dateLongue(iso: string) {
+  const [a, m, j] = iso.split('-').map(Number);
+  if (!a || !m || !j) return '';
+  return `${j === 1 ? '1er' : j} ${MOIS[m - 1]} ${a}`;
+}
+
+/** « Monsieur le Directeur Général, » → « Monsieur le Directeur Général » (pour la formule de politesse). */
+export const salutationCourte = (s: string | null) => (s ?? '').trim().replace(/[,;:.]+$/, '') || 'Madame, Monsieur';
+
+export function politesseFinale(c: Courrier) {
+  return (c.politesse ?? '').replace(/\{salutation_courte\}/g, salutationCourte(c.salutation));
+}
+
+/** Découpe le courrier en paragraphes, dans l'ordre de la page. */
+export function blocs(c: Courrier): Bloc[] {
+  const out: Bloc[] = [];
+  const ligne = (t: string, o: Partial<Para> = {}, style: Partial<Run> = {}) => out.push({ runs: [{ t, ...style }], apres: 0, ...o });
+  const vide = (h = 1) => { for (let i = 0; i < h; i++) out.push({ runs: [{ t: '' }], apres: 0 }); };
+
+  // Lieu et date, à droite
+  const lieu = [c.ville?.trim(), c.date_courrier ? `le ${dateLongue(c.date_courrier)}` : ''].filter(Boolean).join(', ');
+  if (lieu) ligne(lieu, { align: 'right' });
+  vide();
+
+  // Références
+  if (c.reference?.trim()) out.push({ runs: [{ t: 'Réf. : ', b: true }, { t: c.reference.trim() }], apres: 0 });
+  if (c.v_reference?.trim()) out.push({ runs: [{ t: 'V/Réf. : ', b: true }, { t: c.v_reference.trim() }], apres: 0 });
+  if (c.reference?.trim() || c.v_reference?.trim()) vide();
+
+  // Destinataire (moitié droite)
+  const dest = [
+    c.dest_titre?.trim() ? { t: c.dest_titre.trim(), b: true } : null,
+    c.dest_nom?.trim() ? { t: c.dest_nom.trim() } : null,
+    c.dest_fonction?.trim() ? { t: c.dest_fonction.trim() } : null,
+    c.dest_organisation?.trim() ? { t: c.dest_organisation.trim(), b: !c.dest_titre?.trim() } : null,
+    ...(c.dest_adresse ?? '').split('\n').map((x) => x.trim()).filter(Boolean).map((t) => ({ t })),
+  ].filter(Boolean) as Run[];
+  dest.forEach((r) => out.push({ runs: [r], retrait: DEMI, apres: 0 }));
+  if (c.attention?.trim()) out.push({ runs: [{ t: 'À l’attention de ', i: true }, { t: c.attention.trim(), i: true }], retrait: DEMI, apres: 0, avant: 4 });
+  if (dest.length || c.attention?.trim()) vide(2);
+
+  // Objet et pièces jointes
+  if (c.objet.trim()) out.push({ runs: [{ t: 'Objet : ', b: true, u: true }, { t: c.objet.trim(), b: true }], apres: c.pj?.trim() ? 2 : 0 });
+  if (c.pj?.trim()) out.push({ runs: [{ t: 'P.J. : ', b: true }, { t: c.pj.trim() }], apres: 0 });
+  vide(2);
+
+  // Corps
+  if (c.salutation?.trim()) out.push({ runs: [{ t: c.salutation.trim() }], apres: 10 });
+  for (const p of c.corps.replace(/\r/g, '').split(/\n\s*\n/)) {
+    const t = p.trim();
+    if (t) out.push({ runs: [{ t }], align: 'justify', apres: 8 });
+  }
+  const pol = politesseFinale(c).trim();
+  if (pol) out.push({ runs: [{ t: pol }], align: 'justify', apres: 8 });
+  vide();
+
+  // Signature (moitié droite, gardée d'un seul tenant)
+  if (c.signataire_titre?.trim()) out.push({ runs: [{ t: c.signataire_titre.trim(), b: true }], align: 'center', retrait: DEMI - 30, apres: 2, garder: true });
+  if (c.cachet) out.push({ image: 'cachet', largeur: CACHET_L, retrait: DEMI - 30 + (LARGEUR - DEMI + 30 - CACHET_L) / 2, garder: true });
+  else vide(3);
+  if (c.signataire_nom?.trim()) out.push({ runs: [{ t: c.signataire_nom.trim(), b: true, u: true }], align: 'center', retrait: DEMI - 30, apres: 0 });
+
+  // Copie
+  if (c.copie?.trim()) {
+    vide();
+    out.push({ runs: [{ t: 'Copie : ', b: true, u: true }], apres: 0, taille: 9.5 });
+    c.copie.split('\n').map((x) => x.trim()).filter(Boolean).forEach((t) => out.push({ runs: [{ t: `– ${t}` }], apres: 0, taille: 9.5 }));
+  }
+  return out;
+}
+
+/** Courrier vierge, avec les valeurs par défaut des paramètres. */
+export function nouveau(p: Record<string, string>): Courrier {
+  return {
+    reference: null, v_reference: null, ville: p.courrier_ville || null, date_courrier: new Date().toISOString().slice(0, 10),
+    dest_titre: null, dest_nom: null, dest_fonction: null, dest_organisation: null, dest_adresse: null, attention: null,
+    objet: '', pj: null, salutation: 'Monsieur le Directeur Général,', corps: '',
+    politesse: p.courrier_politesse || 'Veuillez agréer, {salutation_courte}, l’expression de notre haute considération.',
+    signataire_titre: p.courrier_signataire_titre || 'Le Directeur Général', signataire_nom: p.courrier_signataire_nom || null,
+    cachet: true, copie: null,
+  };
+}
+
+export function formatReference(format: string, n: number, annee: number) {
+  return (format || 'N° {n}/{annee}/CRFP/DG').replace(/\{n\}/g, String(n).padStart(3, '0')).replace(/\{annee\}/g, String(annee));
+}
+
+export const nomFichier = (c: Courrier) => {
+  const base = [c.reference?.replace(/^N°\s*/i, ''), c.objet].filter(Boolean).join(' - ') || 'courrier';
+  return `CRF-Perfection - ${base}`.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\- .]+/g, '_').slice(0, 90);
+};

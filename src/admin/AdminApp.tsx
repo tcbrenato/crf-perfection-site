@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   LayoutDashboard, Inbox, Users, CalendarDays, Receipt, Mail, MessageSquare, History, Download, UserCog, Newspaper, ClipboardCheck,
-  Menu, RefreshCw, LogOut, Bell, X,
+  Menu, RefreshCw, LogOut, Bell, X, Stamp,
 } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { sessionCourante, sessionDepuisLien, sessionDepuisJeton, connexion, deconnexion, motDePasse, lienMotDePasse, NonConnecte, type Session } from './session';
@@ -15,9 +15,10 @@ import { Equipe } from './vues/Equipe';
 import { Formations } from './vues/Formations';
 import { Newsletter } from './vues/Newsletter';
 import { Sondages } from './vues/Sondages';
+import { Courriers } from './vues/Courriers';
 import './admin.css';
 
-export type Vue = 'tableau' | 'demandes' | 'messages' | 'email' | 'journal' | 'exports' | 'participants' | 'formations' | 'proforma' | 'equipe' | 'newsletter' | 'sondages';
+export type Vue = 'courriers' | 'tableau' | 'demandes' | 'messages' | 'email' | 'journal' | 'exports' | 'participants' | 'formations' | 'proforma' | 'equipe' | 'newsletter' | 'sondages';
 
 const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox; bientot?: boolean }[] }[] = [
   { titre: 'Menu principal', items: [
@@ -29,6 +30,9 @@ const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox;
     { k: 'email', label: 'Envoyer un e-mail', icon: Mail },
     { k: 'newsletter', label: 'Newsletter', icon: Newspaper },
     { k: 'sondages', label: 'Sondages', icon: ClipboardCheck },
+  ] },
+  { titre: 'Secrétariat', items: [
+    { k: 'courriers', label: 'Courriers', icon: Stamp },
   ] },
   { titre: 'Gestion', items: [
     { k: 'participants', label: 'Participants', icon: Users },
@@ -42,6 +46,7 @@ const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox;
   ] },
 ];
 const TITRES: Record<Vue, [string, string]> = {
+  courriers: ['Courriers', 'Lettres sur papier à en-tête, registre et cachet'],
   tableau: ['Tableau de bord', 'Vue d’ensemble des demandes'], demandes: ['Demandes', 'Inscriptions, devis et pré-inscriptions'],
   messages: ['Messages', 'Formulaire de contact du site'], email: ['Envoyer un e-mail', 'Un ou plusieurs destinataires'],
   journal: ['Journal d’activité', 'Qui a fait quoi, et quand'], exports: ['Exports', 'Fichiers CSV pour Excel'],
@@ -172,6 +177,7 @@ export function AdminApp() {
           {vue === 'formations' && <Formations />}
           {vue === 'newsletter' && <Newsletter campagneInitiale={ouverte} />}
           {vue === 'sondages' && <Sondages data={data} aller={aller} />}
+          {vue === 'courriers' && <Courriers parametres={data.parametres} actualiser={actualiser} />}
         </main>
       </div>
     </div>
