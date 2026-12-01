@@ -101,7 +101,7 @@ export async function action<T = any>(body: object): Promise<T> {
     const m: Record<string, string> = {
       emails_desactives: 'Les e-mails ne sont pas configurés.', champs_invalides: 'Champs manquants ou adresse e-mail invalide.', envoi_echoue: 'L’envoi a échoué.',
       non_autorise: 'Ce compte n’est pas administrateur.', reserve_administrateur: 'Action réservée au rôle « Administrateur ».', deja_membre: 'Cette personne fait déjà partie de l’équipe.',
-      invitation_impossible: 'L’invitation n’a pas pu être créée.', pas_soi_meme: 'Vous ne pouvez pas modifier ou retirer votre propre compte.', introuvable: 'Élément introuvable.',
+      invitation_impossible: 'L’invitation n’a pas pu être créée.', pas_soi_meme: 'Vous ne pouvez pas modifier ou retirer votre propre compte.', introuvable: 'Élément introuvable.', aucun_abonne: 'Aucun abonné actif pour ces destinataires.', deja_envoyee: 'Cette lettre a déjà été envoyée.', publication_impossible: 'La publication n’a pas pu être lancée.',
     };
     throw new Error(m[d?.erreur] ?? 'L’action a échoué.');
   }

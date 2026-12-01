@@ -2,7 +2,9 @@
  * Champs courts des formations en anglais (traduction fidèle du Word / PDF V3 ; aucune donnée ajoutée).
  * Les fiches complètes (enjeux, compétences, contenu…) seront traduites avec la page Catalogue.
  */
-export interface FormationEN { intitule: string; cible: string; duree: string; lieu: string; periode: string; cout: string }
+import surcharges from '../catalogue/surcharges.json';
+
+export interface FormationEN { intitule: string; cible: string; duree: string; lieu: string; periode: string; cout: string; annonce?: string | null }
 
 const jours = (n: number) => `${n} day${n > 1 ? 's' : ''}`;
 const parPart = (m: string) => `${m} per participant`;
@@ -35,3 +37,13 @@ export const FORMATIONS_EN: Record<string, FormationEN> = {
   B5: { intitule: 'Truck flows, invoicing and digital manifests', cible: 'Teams of the beneficiary port', duree: `${jours(2)}, on site`, lieu: sur_site, periode: aConvenir, cout: surDevis },
   B6: { intitule: 'Green port: operational decarbonisation plan and shore power', cible: 'Teams of the beneficiary port', duree: `${jours(2)}, on site`, lieu: sur_site, periode: aConvenir, cout: surDevis },
 };
+
+// Valeurs saisies dans le panneau d'administration (synchronisées au build) : une valeur vide ne remplace rien.
+for (const [code, x] of Object.entries(surcharges as Record<string, { lieu_en?: string | null; periode_en?: string | null; cout_en?: string | null; annonce_en?: string | null }>)) {
+  const e = FORMATIONS_EN[code];
+  if (!e) continue;
+  if (x.lieu_en) e.lieu = x.lieu_en;
+  if (x.periode_en) e.periode = x.periode_en;
+  if (x.cout_en) e.cout = x.cout_en;
+  e.annonce = x.annonce_en || null;
+}

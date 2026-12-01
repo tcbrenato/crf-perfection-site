@@ -3,8 +3,12 @@
  * Textes : Word « CRF_Perfection_Catalogue_Formation_2027_Finalisé.docx » (extraction automatique).
  */
 import raw from './formations.raw.json';
+import surchargesJson from './surcharges.json';
 import { META, MODULES_WORD } from './meta';
-import type { Famille, FicheWord, Formation, Profil, Format } from './types';
+import type { Famille, FicheWord, Formation, Profil, Format, Surcharge } from './types';
+
+/** Valeurs saisies dans le panneau d'administration (synchronisées au build) ; une valeur vide ne remplace rien. */
+export const SURCHARGES = surchargesJson as Record<string, Surcharge>;
 
 export * from './types';
 
@@ -32,6 +36,20 @@ const fiches: FicheWord[] = [
   ...(raw as FicheWord[]).filter((f) => !f.code.startsWith('T')),
 ];
 
+function surcharge(code: string): Partial<Formation> {
+  const x = SURCHARGES[code];
+  if (!x) return {};
+  const o: Partial<Formation> = {};
+  if (x.lieu) o.lieu = x.lieu;
+  if (x.periode) o.periode = x.periode;
+  if (x.cout) o.cout = x.cout;
+  if (Array.isArray(x.sessions)) o.sessions = x.sessions;
+  if (Array.isArray(x.tarifs)) o.tarifs = x.tarifs;
+  if (x.etat) o.etat = x.etat;
+  o.annonce = x.annonce || null;
+  return o;
+}
+
 export const FORMATIONS: Formation[] = fiches.map((f) => {
   const meta = META[f.code];
   if (!meta) throw new Error(`Métadonnées manquantes pour ${f.code}`);
@@ -42,6 +60,8 @@ export const FORMATIONS: Formation[] = fiches.map((f) => {
     famille,
     reference: `CRF-27-${f.code}`,
     surDevis: famille === 'B',
+    etat: 'ouverte' as const,
+    ...surcharge(f.code),
   };
 }).sort((a, b) => ORDRE.indexOf(a.famille) - ORDRE.indexOf(b.famille) || Number(a.code.slice(1)) - Number(b.code.slice(1)));
 

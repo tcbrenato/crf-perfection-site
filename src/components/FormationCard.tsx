@@ -8,6 +8,26 @@ export const lieuFormation = (f: Formation) => f.lieu ?? '—';
 export const periodeFormation = (f: Formation) => f.periode ?? (f.sessions[0] ? formatSession(f.sessions[0]) : '—');
 export const coutFormation = (f: Formation) => f.cout ?? 'Sur demande';
 
+/** Libellés de l'état d'inscription réglé dans le panneau d'administration. */
+export const ETATS = {
+  complet: { fr: 'Complet', en: 'Fully booked' },
+  reportee: { fr: 'Session reportée', en: 'Postponed' },
+  annulee: { fr: 'Session annulée', en: 'Cancelled' },
+} as const;
+export const fermee = (f: Formation) => f.etat === 'complet' || f.etat === 'annulee';
+
+/** Pastille d'état + annonce courte (rien n'est affiché pour une formation ouverte sans annonce). */
+export function EtatFormation({ f, lang = 'fr', annonce }: { f: Formation; lang?: 'fr' | 'en'; annonce?: string | null }) {
+  const a = annonce === undefined ? f.annonce : annonce;
+  if (f.etat === 'ouverte' && !a) return null;
+  return (
+    <p className="etat-formation">
+      {f.etat !== 'ouverte' && <span className={`etat-formation__badge etat-formation__badge--${f.etat}`}>{ETATS[f.etat][lang]}</span>}
+      {a && <span className="etat-formation__txt">{a}</span>}
+    </p>
+  );
+}
+
 export function inscriptionHref(codes: string[]) {
   return `/inscription?code=${codes.join(',')}`;
 }
@@ -23,6 +43,7 @@ export function FormationCard({ f, selected, onToggle }: { f: Formation; selecte
         <span className="fcard__cible">{f.cible}</span>
       </div>
       <h3 className="fcard__title" id={`${id}-t`}>{f.intitule}</h3>
+      <EtatFormation f={f} />
       <ul className="pills" aria-label="Informations clés">
         <li><Clock aria-hidden="true" />{f.duree}</li>
         <li><MapPin aria-hidden="true" />{lieuFormation(f)}</li>
@@ -46,7 +67,9 @@ export function FormationCard({ f, selected, onToggle }: { f: Formation; selecte
       </div>
 
       <div className="fcard__actions">
-        {f.surDevis
+        {fermee(f)
+          ? <Link to="/inscription?formule=conseil" className="btn btn--outline">Être informé·e des prochaines dates</Link>
+          : f.surDevis
           ? <Link to={inscriptionHref([f.code])} className="btn btn--primary">Demander un devis</Link>
           : <Link to={inscriptionHref([f.code])} className="btn btn--primary">S’inscrire</Link>}
         <button type="button" className="btn btn--outline" aria-pressed={selected} onClick={onToggle}>

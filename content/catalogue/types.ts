@@ -65,4 +65,17 @@ export interface Formation extends FicheWord {
   tarifs: Tarif[];
   /** Vrai pour B1–B6 : sur devis, pas d'inscription directe. */
   surDevis: boolean;
+  /** État d'inscription, réglé dans le panneau d'administration. */
+  etat: EtatFormation;
+  /** Annonce courte affichée sur la fiche (ex. « Plus que 3 places »), réglée dans le panneau. */
+  annonce?: string | null;
+}
+
+export type EtatFormation = 'ouverte' | 'complet' | 'reportee' | 'annulee';
+
+/** Champs modifiables depuis le panneau d'administration (content/catalogue/surcharges.json). */
+export interface Surcharge {
+  lieu?: string | null; lieu_en?: string | null; periode?: string | null; periode_en?: string | null;
+  cout?: string | null; cout_en?: string | null; sessions?: Session[] | null; tarifs?: Tarif[] | null;
+  etat?: EtatFormation; annonce?: string | null; annonce_en?: string | null;
 }

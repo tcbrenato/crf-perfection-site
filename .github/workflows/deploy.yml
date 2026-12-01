@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Reprend automatiquement les modifications faites dans le panneau d'administration (formations, dates, états).
+  schedule:
+    - cron: '23 5,11,17 * * *'
 concurrency:
   group: deploiement
   cancel-in-progress: true

@@ -8,10 +8,13 @@ import { sessionCourante, sessionDepuisLien, sessionDepuisJeton, connexion, deco
 import { charger, enRetard, type Demande, type Message, type Evenement, type Participant, type Proforma } from './donnees';
 import { TableauDeBord } from './vues/TableauDeBord';
 import { Demandes } from './vues/Demandes';
-import { Messages, Journal, EnvoyerEmail, Exports, Bientot } from './vues/Autres';
+import { Messages, Journal, EnvoyerEmail, Exports } from './vues/Autres';
 import { Participants } from './vues/Participants';
 import { Proformas } from './vues/Proformas';
 import { Equipe } from './vues/Equipe';
+import { Formations } from './vues/Formations';
+import { Newsletter } from './vues/Newsletter';
+import { Sondages } from './vues/Sondages';
 import './admin.css';
 
 export type Vue = 'tableau' | 'demandes' | 'messages' | 'email' | 'journal' | 'exports' | 'participants' | 'formations' | 'proforma' | 'equipe' | 'newsletter' | 'sondages';
@@ -24,12 +27,12 @@ const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox;
   ] },
   { titre: 'Communication', items: [
     { k: 'email', label: 'Envoyer un e-mail', icon: Mail },
-    { k: 'newsletter', label: 'Newsletter', icon: Newspaper, bientot: true },
-    { k: 'sondages', label: 'Sondages', icon: ClipboardCheck, bientot: true },
+    { k: 'newsletter', label: 'Newsletter', icon: Newspaper },
+    { k: 'sondages', label: 'Sondages', icon: ClipboardCheck },
   ] },
   { titre: 'Gestion', items: [
     { k: 'participants', label: 'Participants', icon: Users },
-    { k: 'formations', label: 'Formations & sessions', icon: CalendarDays, bientot: true },
+    { k: 'formations', label: 'Formations & sessions', icon: CalendarDays },
     { k: 'proforma', label: 'Proformas', icon: Receipt },
   ] },
   { titre: 'Suivi', items: [
@@ -42,7 +45,7 @@ const TITRES: Record<Vue, [string, string]> = {
   tableau: ['Tableau de bord', 'Vue d’ensemble des demandes'], demandes: ['Demandes', 'Inscriptions, devis et pré-inscriptions'],
   messages: ['Messages', 'Formulaire de contact du site'], email: ['Envoyer un e-mail', 'Un ou plusieurs destinataires'],
   journal: ['Journal d’activité', 'Qui a fait quoi, et quand'], exports: ['Exports', 'Fichiers CSV pour Excel'],
-  participants: ['Participants', 'Toutes les personnes inscrites, par demande'], formations: ['Formations & sessions', ''], proforma: ['Proformas', 'Factures proforma envoyées aux clients'], equipe: ['Équipe', 'Qui a accès au panneau, et avec quel rôle'], newsletter: ['Newsletter', ''], sondages: ['Sondages', ''],
+  participants: ['Participants', 'Toutes les personnes inscrites, par demande'], formations: ['Formations & sessions', 'Dates, lieux, coûts et état des inscriptions affichés sur le site'], proforma: ['Proformas', 'Factures proforma envoyées aux clients'], equipe: ['Équipe', 'Qui a accès au panneau, et avec quel rôle'], newsletter: ['Newsletter', 'Abonnés et lettres d’information'], sondages: ['Sondages', 'Évaluations et questionnaires en ligne'],
 };
 
 export interface Donnees { demandes: Demande[]; messages: Message[]; journal: Evenement[]; participants: Participant[]; proformas: Proforma[]; parametres: Record<string, string> }
@@ -166,7 +169,9 @@ export function AdminApp() {
           {vue === 'email' && <EnvoyerEmail data={data} actualiser={actualiser} />}
           {vue === 'journal' && <Journal data={data} aller={aller} />}
           {vue === 'exports' && <Exports data={data} />}
-          {['formations', 'newsletter', 'sondages'].includes(vue) && <Bientot titre={titre} />}
+          {vue === 'formations' && <Formations />}
+          {vue === 'newsletter' && <Newsletter campagneInitiale={ouverte} />}
+          {vue === 'sondages' && <Sondages data={data} aller={aller} />}
         </main>
       </div>
     </div>

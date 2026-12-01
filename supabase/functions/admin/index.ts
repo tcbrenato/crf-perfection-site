@@ -4,11 +4,13 @@
 //   - proforma_pdf   : PDF d'une facture proforma
 //   - email          : e-mail mis en forme (PDF de la demande ou proforma joint en option), inscrit au journal
 //   - equipe_liste / equipe_inviter / equipe_role / equipe_retirer : gestion de l'équipe (rôle « administrateur » requis)
+//   - newsletter_envoyer : envoie une campagne aux abonnés actifs (ou un test à une adresse)
+//   - publier_site   : relance la publication du site (GitHub Actions) si GITHUB_DEPLOY_TOKEN est défini
 //  Publique :
 //   - mdp_oublie     : envoie un lien pour choisir son mot de passe, seulement si l'adresse est celle d'un membre
 // L'authentification est faite ici (jeton de session vérifié auprès de Supabase Auth).
 import { pdf } from './pdf.ts';
-import { mailLibre, mailInvitation } from './emails.ts';
+import { mailLibre, mailInvitation, mailNewsletter } from './emails.ts';
 import { proformaPdf, totaux, type Proforma } from './proforma.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -18,6 +20,8 @@ const RESEND = Deno.env.get('RESEND_API_KEY') ?? '';
 const FROM = Deno.env.get('MAIL_FROM_EQUIPE') ?? 'CRF Perfection <contact@crfperfection.pro>';
 const REPONDRE_A = Deno.env.get('MAIL_REPLY_TO') ?? 'contact@crfperfection.pro';
 const SITE = 'https://crfperfection.pro';
+const GITHUB = Deno.env.get('GITHUB_DEPLOY_TOKEN') ?? '';
+const DEPOT = Deno.env.get('GITHUB_DEPOT') ?? 'tcbrenato/crf-perfection-site';
 const ORIGINES = [SITE, 'https://www.crfperfection.pro', 'http://localhost:4173', 'http://localhost:5173'];
 
 const cors = (o: string | null) => ({
@@ -132,6 +136,53 @@ Deno.serve(async (req) => {
       if (!envoyes) return json({ erreur: 'envoi_echoue' }, 502);
       await journal('email_envoye', body.cible ?? (to.length === 1 ? to[0] : `${envoyes} destinataires`), { sujet, destinataires: envoyes, echecs: echecs.length, piece_jointe: pj?.nom ?? null });
       return json({ ok: true, envoyes, echecs });
+    }
+
+    case 'newsletter_envoyer': {
+      if (!RESEND) return json({ erreur: 'emails_desactives' }, 503);
+      const [c] = await db(`campagnes?id=eq.${Number(body.id)}&select=*`);
+      if (!c) return json({ erreur: 'introuvable' }, 404);
+      if (!c.sujet?.trim() || !c.contenu?.trim()) return json({ erreur: 'champs_invalides' }, 400);
+      const lang = c.langue === 'en' ? 'en' : 'fr';
+      // Envoi test : une seule adresse, sans changer le statut de la campagne
+      if (body.test) {
+        const dest = String(body.test).trim().toLowerCase();
+        if (!emailOk(dest)) return json({ erreur: 'champs_invalides' }, 400);
+        const ok = await envoyer(dest, `[TEST] ${c.sujet}`, mailNewsletter(c.sujet, c.contenu, `${SITE}/newsletter/desinscription/`, lang));
+        return ok ? json({ ok: true, test: true }) : json({ erreur: 'envoi_echoue' }, 502);
+      }
+      if (c.statut === 'envoyee') return json({ erreur: 'deja_envoyee' }, 409);
+      const filtre = c.cible === 'fr' ? '&langue=eq.fr' : c.cible === 'en' ? '&langue=eq.en' : '';
+      const abonnes = await fetch(`${SUPABASE_URL}/rest/v1/abonnes?select=email,jeton&statut=eq.actif${filtre}`, { headers: svc }).then((r) => r.json());
+      if (!Array.isArray(abonnes) || !abonnes.length) return json({ erreur: 'aucun_abonne' }, 400);
+      let echecs = 0;
+      for (let i = 0; i < abonnes.length; i += 100) {
+        const lot = abonnes.slice(i, i + 100).map((a: any) => {
+          const lien = `${SITE}/newsletter/desinscription/?t=${a.jeton}`;
+          return { from: FROM, to: [a.email], subject: c.sujet, html: mailNewsletter(c.sujet, c.contenu, lien, lang), reply_to: REPONDRE_A,
+            headers: { 'List-Unsubscribe': `<${lien}>` } };
+        });
+        const r = await fetch('https://api.resend.com/emails/batch', { method: 'POST', headers: { Authorization: `Bearer ${RESEND}`, 'Content-Type': 'application/json' }, body: JSON.stringify(lot) });
+        if (!r.ok) echecs += lot.length;
+        if (i + 100 < abonnes.length) await new Promise((ok) => setTimeout(ok, 600));
+      }
+      const envoyes = abonnes.length - echecs;
+      if (!envoyes) return json({ erreur: 'envoi_echoue' }, 502);
+      await fetch(`${SUPABASE_URL}/rest/v1/campagnes?id=eq.${c.id}`, { method: 'PATCH', headers: { ...svc, Prefer: 'return=minimal' },
+        body: JSON.stringify({ statut: 'envoyee', envoyee_le: new Date().toISOString(), nb_destinataires: envoyes, nb_echecs: echecs, updated_at: new Date().toISOString() }) });
+      await journal('newsletter_envoyee', c.sujet, { destinataires: envoyes, echecs });
+      return json({ ok: true, envoyes, echecs });
+    }
+
+    case 'publier_site': {
+      if (!GITHUB) return json({ ok: true, mode: 'automatique' });
+      const r = await fetch(`https://api.github.com/repos/${DEPOT}/actions/workflows/deploy.yml/dispatches`, {
+        method: 'POST', headers: { Authorization: `Bearer ${GITHUB}`, Accept: 'application/vnd.github+json', 'User-Agent': 'crf-admin', 'X-GitHub-Api-Version': '2022-11-28' },
+        body: JSON.stringify({ ref: 'main' }),
+      });
+      if (!r.ok) return json({ erreur: 'publication_impossible' }, 502);
+      await journal('site_publie', 'crfperfection.pro', { par: user.email });
+      return json({ ok: true, mode: 'immediat' });
     }
 
     case 'equipe_liste': {

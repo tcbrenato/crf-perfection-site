@@ -1,0 +1,440 @@
+{
+ "B1": {
+  "lieu": "Sur site, dans le port bénéficiaire",
+  "lieu_en": "On site, at the beneficiary port",
+  "periode": "À convenir après le diagnostic préalable",
+  "periode_en": "To be agreed after the preliminary assessment",
+  "cout": "Sur devis, après diagnostic préalable",
+  "cout_en": "Quotation after preliminary assessment",
+  "sessions": [],
+  "tarifs": [],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "B2": {
+  "lieu": "Sur site, dans le port bénéficiaire",
+  "lieu_en": "On site, at the beneficiary port",
+  "periode": "À convenir après le diagnostic préalable",
+  "periode_en": "To be agreed after the preliminary assessment",
+  "cout": "Sur devis, après diagnostic préalable",
+  "cout_en": "Quotation after preliminary assessment",
+  "sessions": [],
+  "tarifs": [],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "B3": {
+  "lieu": "Sur site, dans le port bénéficiaire",
+  "lieu_en": "On site, at the beneficiary port",
+  "periode": "À convenir après le diagnostic préalable",
+  "periode_en": "To be agreed after the preliminary assessment",
+  "cout": "Sur devis, après diagnostic préalable",
+  "cout_en": "Quotation after preliminary assessment",
+  "sessions": [],
+  "tarifs": [],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "B4": {
+  "lieu": "Sur site, dans le port bénéficiaire",
+  "lieu_en": "On site, at the beneficiary port",
+  "periode": "À convenir après le diagnostic préalable",
+  "periode_en": "To be agreed after the preliminary assessment",
+  "cout": "Sur devis, après diagnostic préalable",
+  "cout_en": "Quotation after preliminary assessment",
+  "sessions": [],
+  "tarifs": [],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "B5": {
+  "lieu": "Sur site, dans le port bénéficiaire",
+  "lieu_en": "On site, at the beneficiary port",
+  "periode": "À convenir après le diagnostic préalable",
+  "periode_en": "To be agreed after the preliminary assessment",
+  "cout": "Sur devis, après diagnostic préalable",
+  "cout_en": "Quotation after preliminary assessment",
+  "sessions": [],
+  "tarifs": [],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "B6": {
+  "lieu": "Sur site, dans le port bénéficiaire",
+  "lieu_en": "On site, at the beneficiary port",
+  "periode": "À convenir après le diagnostic préalable",
+  "periode_en": "To be agreed after the preliminary assessment",
+  "cout": "Sur devis, après diagnostic préalable",
+  "cout_en": "Quotation after preliminary assessment",
+  "sessions": [],
+  "tarifs": [],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "C1": {
+  "lieu": "Dar es Salaam (Tanzanie)",
+  "lieu_en": "Dar es Salaam (Tanzania)",
+  "periode": "18–19 octobre 2027",
+  "periode_en": "18–19 October 2027",
+  "cout": null,
+  "cout_en": "On request",
+  "sessions": [
+   {
+    "fin": "2027-10-19",
+    "pays": "Tanzanie",
+    "debut": "2027-10-18",
+    "ville": "Dar es Salaam"
+   }
+  ],
+  "tarifs": [],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "C2": {
+  "lieu": "Dar es Salaam (Tanzanie)",
+  "lieu_en": "Dar es Salaam (Tanzania)",
+  "periode": "20–21 octobre 2027",
+  "periode_en": "20–21 October 2027",
+  "cout": null,
+  "cout_en": "On request",
+  "sessions": [
+   {
+    "fin": "2027-10-21",
+    "pays": "Tanzanie",
+    "debut": "2027-10-20",
+    "ville": "Dar es Salaam"
+   }
+  ],
+  "tarifs": [],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "C3": {
+  "lieu": "Dar es Salaam (Tanzanie)",
+  "lieu_en": "Dar es Salaam (Tanzania)",
+  "periode": "18–19 octobre 2027",
+  "periode_en": "18–19 October 2027",
+  "cout": null,
+  "cout_en": "On request",
+  "sessions": [
+   {
+    "fin": "2027-10-19",
+    "pays": "Tanzanie",
+    "debut": "2027-10-18",
+    "ville": "Dar es Salaam"
+   }
+  ],
+  "tarifs": [],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "C4": {
+  "lieu": "Kenya, Mombasa",
+  "lieu_en": "Mombasa (Kenya)",
+  "periode": "27–29 septembre 2027",
+  "periode_en": "27–29 September 2027",
+  "cout": null,
+  "cout_en": "On request",
+  "sessions": [
+   {
+    "fin": "2027-09-29",
+    "pays": "Kenya",
+    "debut": "2027-09-27",
+    "ville": "Mombasa"
+   }
+  ],
+  "tarifs": [],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "C5": {
+  "lieu": "Kenya, Mombasa",
+  "lieu_en": "Mombasa (Kenya)",
+  "periode": "30 septembre – 1er octobre 2027",
+  "periode_en": "30 September – 1 October 2027",
+  "cout": null,
+  "cout_en": "On request",
+  "sessions": [
+   {
+    "fin": "2027-10-01",
+    "pays": "Kenya",
+    "debut": "2027-09-30",
+    "ville": "Mombasa"
+   }
+  ],
+  "tarifs": [],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "C6": {
+  "lieu": "Kenya, Mombasa",
+  "lieu_en": "Mombasa (Kenya)",
+  "periode": "27–29 septembre 2027",
+  "periode_en": "27–29 September 2027",
+  "cout": null,
+  "cout_en": "On request",
+  "sessions": [
+   {
+    "fin": "2027-09-29",
+    "pays": "Kenya",
+    "debut": "2027-09-27",
+    "ville": "Mombasa"
+   }
+  ],
+  "tarifs": [],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "C7": {
+  "lieu": "Zanzibar (Tanzanie)",
+  "lieu_en": "Zanzibar (Tanzania)",
+  "periode": "6–7 décembre 2027",
+  "periode_en": "6–7 December 2027",
+  "cout": null,
+  "cout_en": "On request",
+  "sessions": [
+   {
+    "fin": "2027-12-07",
+    "pays": "Tanzanie",
+    "debut": "2027-12-06",
+    "ville": "Zanzibar"
+   }
+  ],
+  "tarifs": [],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "C8": {
+  "lieu": "Dar es Salaam (Tanzanie)",
+  "lieu_en": "Dar es Salaam (Tanzania)",
+  "periode": "20–22 octobre 2027",
+  "periode_en": "20–22 October 2027",
+  "cout": null,
+  "cout_en": "On request",
+  "sessions": [
+   {
+    "fin": "2027-10-22",
+    "pays": "Tanzanie",
+    "debut": "2027-10-20",
+    "ville": "Dar es Salaam"
+   }
+  ],
+  "tarifs": [],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "C9": {
+  "lieu": "Dubaï (Émirats arabes unis)",
+  "lieu_en": "Dubai (United Arab Emirates)",
+  "periode": "8–9 novembre 2027",
+  "periode_en": "8–9 November 2027",
+  "cout": null,
+  "cout_en": "On request",
+  "sessions": [
+   {
+    "fin": "2027-11-09",
+    "pays": "Émirats arabes unis",
+    "debut": "2027-11-08",
+    "ville": "Dubaï"
+   }
+  ],
+  "tarifs": [],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "T1": {
+  "lieu": "Dubaï (Émirats arabes unis)",
+  "lieu_en": "Dubai (United Arab Emirates)",
+  "periode": "12–13 avril 2027",
+  "periode_en": "12–13 April 2027",
+  "cout": "DG : 5 000 € · Autres : 4 000 €",
+  "cout_en": "DG: €5,000 · Others: €4,000",
+  "sessions": [
+   {
+    "fin": "2027-04-13",
+    "pays": "Émirats arabes unis",
+    "debut": "2027-04-12",
+    "ville": "Dubaï"
+   }
+  ],
+  "tarifs": [
+   {
+    "libelle": "DG",
+    "montant": 5000
+   },
+   {
+    "libelle": "Autres participants",
+    "montant": 4000
+   }
+  ],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "T2": {
+  "lieu": "Maroc, Casablanca",
+  "lieu_en": "Casablanca (Morocco)",
+  "periode": "22–23 juillet 2027",
+  "periode_en": "22–23 July 2027",
+  "cout": "4 000 € par participant",
+  "cout_en": "€4,000 per participant",
+  "sessions": [
+   {
+    "fin": "2027-07-23",
+    "pays": "Maroc",
+    "debut": "2027-07-22",
+    "ville": "Casablanca"
+   }
+  ],
+  "tarifs": [
+   {
+    "libelle": "par participant",
+    "montant": 4000
+   }
+  ],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "T3": {
+  "lieu": "Dakar (Sénégal)",
+  "lieu_en": "Dakar (Senegal)",
+  "periode": "4–6 mai 2027",
+  "periode_en": "4–6 May 2027",
+  "cout": "4 000 € par participant",
+  "cout_en": "€4,000 per participant",
+  "sessions": [
+   {
+    "fin": "2027-05-06",
+    "pays": "Sénégal",
+    "debut": "2027-05-04",
+    "ville": "Dakar"
+   }
+  ],
+  "tarifs": [
+   {
+    "libelle": "par participant",
+    "montant": 4000
+   }
+  ],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "T4": {
+  "lieu": "Maroc, Casablanca",
+  "lieu_en": "Casablanca (Morocco)",
+  "periode": "20–21 septembre 2027",
+  "periode_en": "20–21 September 2027",
+  "cout": "4 000 € par participant",
+  "cout_en": "€4,000 per participant",
+  "sessions": [
+   {
+    "fin": "2027-09-21",
+    "pays": "Maroc",
+    "debut": "2027-09-20",
+    "ville": "Casablanca"
+   }
+  ],
+  "tarifs": [
+   {
+    "libelle": "par participant",
+    "montant": 4000
+   }
+  ],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "T5": {
+  "lieu": "Maroc, Tanger",
+  "lieu_en": "Tangier (Morocco)",
+  "periode": "13–15 septembre 2027",
+  "periode_en": "13–15 September 2027",
+  "cout": "4 000 € par participant",
+  "cout_en": "€4,000 per participant",
+  "sessions": [
+   {
+    "fin": "2027-09-15",
+    "pays": "Maroc",
+    "debut": "2027-09-13",
+    "ville": "Tanger"
+   }
+  ],
+  "tarifs": [
+   {
+    "libelle": "par participant",
+    "montant": 4000
+   }
+  ],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "W1": {
+  "lieu": "En ligne (webinaire)",
+  "lieu_en": "Online (webinar)",
+  "periode": "25 mars 2027",
+  "periode_en": "25 March 2027",
+  "cout": "2 000 € par participant",
+  "cout_en": "€2,000 per participant",
+  "sessions": [
+   {
+    "fin": "2027-03-25",
+    "pays": "Webinaire",
+    "debut": "2027-03-25",
+    "ville": "En ligne"
+   }
+  ],
+  "tarifs": [
+   {
+    "libelle": "par participant",
+    "montant": 2000
+   }
+  ],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ },
+ "W2": {
+  "lieu": "En ligne (webinaire)",
+  "lieu_en": "Online (webinar)",
+  "periode": "Juin 2027",
+  "periode_en": "June 2027",
+  "cout": "2 000 € par participant",
+  "cout_en": "€2,000 per participant",
+  "sessions": [
+   {
+    "fin": "2027-06-30",
+    "pays": "Webinaire",
+    "debut": "2027-06-01",
+    "ville": "En ligne",
+    "moisSeulement": true
+   }
+  ],
+  "tarifs": [
+   {
+    "libelle": "par participant",
+    "montant": 2000
+   }
+  ],
+  "etat": "ouverte",
+  "annonce": null,
+  "annonce_en": null
+ }
+}

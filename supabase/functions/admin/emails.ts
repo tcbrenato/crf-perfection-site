@@ -67,3 +67,27 @@ export function mailInvitation(nom: string, lien: string, invitePar: string, oub
   </td></tr>`;
   return cadre(contenu, 'Votre accès au panneau d’administration CRF Perfection', 'fr');
 }
+
+/* — Lettre d'information (newsletter) — */
+export function mailNewsletter(sujet: string, contenu: string, desinscription: string, lang: Lang = 'fr') {
+  const t = L[lang];
+  const pied = lang === 'en'
+    ? `You receive this newsletter because you subscribed on crfperfection.pro. <a href="${desinscription}" style="color:${C.muted}">Unsubscribe</a>.`
+    : `Vous recevez cette lettre car vous vous êtes inscrit(e) sur crfperfection.pro. <a href="${desinscription}" style="color:${C.muted}">Se désinscrire</a>.`;
+  const corps = `<tr><td style="padding:34px 32px 8px;${FONT}">
+    <p style="margin:0 0 10px;color:${C.bordeaux};font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase">${lang === 'en' ? 'Newsletter' : 'Lettre d’information'}</p>
+    <h1 style="margin:0;color:${C.navy};font-size:24px;line-height:1.3;font-weight:800">${esc(sujet)}</h1>
+    <div style="margin:18px 0 0;color:${C.navy};font-size:15px;line-height:1.7">${liens(nl2br(contenu))}</div>
+  </td></tr>
+  <tr><td style="padding:22px 32px 8px;${FONT}">
+    ${bouton(SITE + (lang === 'en' ? '/en/' : '/catalogue-2027/'), lang === 'en' ? 'Visit our website' : 'Voir le catalogue 2027')}
+    <p style="margin:22px 0 0;color:${C.navy};font-size:14px;line-height:1.6">${esc(t.cordialement)}<br><strong>${esc(t.signature)}</strong></p>
+  </td></tr>
+  <tr><td style="padding:8px 32px 28px;${FONT}"><p style="margin:0;color:${C.muted};font-size:12px;line-height:1.6">${pied}</p></td></tr>`;
+  return cadre(corps, contenu.slice(0, 120), lang);
+}
+
+/** Rend cliquables les adresses web d'un texte déjà échappé. */
+function liens(html: string) {
+  return html.replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)]/g, (u) => `<a href="${u}" style="color:${C.bordeaux};font-weight:600">${u}</a>`);
+}

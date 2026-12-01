@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Search, Mail, Archive, ArchiveRestore, Download, Send, Construction, Phone } from 'lucide-react';
+import { Search, Mail, Archive, ArchiveRestore, Download, Send, Phone } from 'lucide-react';
 import type { Donnees, Vue } from '../AdminApp';
 import { db, telechargerCsv } from '../session';
 import { STATUTS, ACTIONS, FORMULES, DEVISES, statutInfo, statutParticipant, statutProforma, formuleDe, dateCourte, dateHeure, ilYa, type Message } from '../donnees';
@@ -143,16 +143,6 @@ export function Exports({ data }: { data: Donnees }) {
         </section>
       ))}
       <p className="adm-sous">Les fichiers CSV s’ouvrent directement dans Excel (séparateur point-virgule, accents conservés).</p>
-    </div>
-  );
-}
-
-export function Bientot({ titre }: { titre: string }) {
-  return (
-    <div className="adm-carte adm-bientot-carte">
-      <Construction aria-hidden="true" />
-      <h2>{titre} : prochaine étape</h2>
-      <p className="adm-sous">Ce module fait partie des étapes suivantes du chantier d’administration.</p>
     </div>
   );
 }

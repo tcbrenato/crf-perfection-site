@@ -1,3 +1,4 @@
+import { ETATS, fermee } from '@/components/FormationCard';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Users, Building2, MonitorPlay, Anchor, MessageCircleQuestion, Check, CheckCircle2, Download, ArrowLeft, ArrowRight, Search } from 'lucide-react';
@@ -216,10 +217,11 @@ export function Inscription() {
                           <fieldset key={k} className="ins__liste">
                             <legend>{lang === 'en' ? ({ T: 'Open catalogue', W: 'Webinars', C: 'COPAF series', B: 'Tailored' } as const)[k] : FAMILLES[k].nom}</legend>
                             {items.map((f) => (
-                              <label key={f.code} className={`ins__item${e.codes.includes(f.code) ? ' is-checked' : ''}`}>
-                                <input type="checkbox" checked={e.codes.includes(f.code)} onChange={() => up({ codes: e.codes.includes(f.code) ? e.codes.filter((c) => c !== f.code) : [...e.codes, f.code] })} />
+                              <label key={f.code} className={`ins__item${e.codes.includes(f.code) ? ' is-checked' : ''}${fermee(f) ? ' is-ferme' : ''}`}>
+                                <input type="checkbox" checked={e.codes.includes(f.code)} disabled={fermee(f) && !e.codes.includes(f.code)} onChange={() => up({ codes: e.codes.includes(f.code) ? e.codes.filter((c) => c !== f.code) : [...e.codes, f.code] })} />
                                 <span className="code code--navy">{f.code}</span>
-                                <span className="ins__itext"><strong>{titreDe(f, lang)}</strong><span>{detailDe(f, lang)}</span></span>
+                                <span className="ins__itext"><strong>{titreDe(f, lang)}</strong><span>{detailDe(f, lang)}</span>
+                                  {f.etat !== 'ouverte' && <em className={`etat-formation__badge etat-formation__badge--${f.etat}`}>{ETATS[f.etat][lang]}</em>}</span>
                               </label>
                             ))}
                           </fieldset>

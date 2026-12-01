@@ -162,8 +162,10 @@ button.adm-kpi:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -20p
 /* — Demandes + fiche — */
 .adm-demandes { display: grid; gap: 20px; }
 .adm-demandes.avec-fiche { grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); align-items: start; }
-.adm-demandes.avec-fiche .adm-table td:nth-child(2), .adm-demandes.avec-fiche .adm-table th:nth-child(2),
-.adm-demandes.avec-fiche .adm-table td:nth-child(4), .adm-demandes.avec-fiche .adm-table th:nth-child(4) { display: none; }
+.adm-demandes.avec-fiche:not(.adm-formations) .adm-table td:nth-child(2), .adm-demandes.avec-fiche:not(.adm-formations) .adm-table th:nth-child(2),
+.adm-demandes.avec-fiche:not(.adm-formations) .adm-table td:nth-child(4), .adm-demandes.avec-fiche:not(.adm-formations) .adm-table th:nth-child(4) { display: none; }
+.adm-formations.avec-fiche .adm-table td:nth-child(3), .adm-formations.avec-fiche .adm-table th:nth-child(3) { display: none; }
+.adm-fiche .adm-grille-champs { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 .adm-fiche { position: sticky; top: 88px; max-height: calc(100vh - 108px); overflow-y: auto; background: var(--c-white); border: 1px solid var(--border); border-radius: 18px; }
 .adm-fiche__tete { position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px; background: var(--c-white); border-bottom: 1px solid var(--border); }
 .adm-fiche__tete > div { flex: 1; min-width: 0; }
@@ -321,3 +323,22 @@ button.adm-kpi:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -20p
   .adm-personnes li { flex-wrap: wrap; }
   .adm-totaux dl { min-width: 0; width: 100%; }
 }
+
+/* — Étape 3 : formations, newsletter, sondages — */
+.adm-bandeau { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: var(--c-navy); color: var(--c-white); border-color: var(--c-navy); }
+.adm-bandeau h2 { font-size: 16px; }
+.adm-bandeau .adm-sous { color: #c6cdd8; }
+.adm-bandeau .adm-btn--primaire { background: var(--c-bordeaux); }
+.adm-session .adm-boutons { align-items: center; }
+.adm-tarif { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.adm-tarif input { min-height: 40px; padding: 0 10px; border: 1px solid var(--c-navy-200); border-radius: 9px; font: inherit; }
+.adm-tarif input:first-child { flex: 1; min-width: 0; }
+.adm-tarif input[type=number] { width: 120px; text-align: right; }
+.adm-question { display: grid; gap: 12px; }
+.adm-question__tete { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.adm-question__tete select { min-height: 40px; padding: 0 10px; border: 1px solid var(--c-navy-200); border-radius: 9px; font: inherit; }
+.adm-question__actions { margin-left: auto; display: flex; gap: 4px; }
+.adm-options { display: grid; gap: 4px; padding-left: 12px; border-left: 3px solid var(--c-light); }
+.adm-lien-public { margin: 0 0 12px; padding: 10px 12px; border-radius: 9px; background: var(--c-light); font-size: 13px; word-break: break-all; }
+.adm-moyenne { margin: 0 0 12px; color: var(--text-muted); }
+.adm-moyenne strong { font-size: 28px; color: var(--c-navy); margin-right: 4px; }

@@ -3,6 +3,7 @@ import { Mail, Phone, Globe } from 'lucide-react';
 import { SITE } from '@content/site';
 import { NAV } from '@/lib/nav';
 import { useI18n } from '@/i18n';
+import { NewsletterForm } from '@/components/NewsletterForm';
 
 export function Footer() {
   const { lang, t, l } = useI18n();
@@ -10,6 +11,7 @@ export function Footer() {
   const slogan = lang === 'en' ? 'Train. Advise. Inspire.' : SITE.slogan;
   return (
     <footer className="site-footer section--dark on-dark">
+      <div className="container site-footer__nl"><NewsletterForm /></div>
       <div className="container site-footer__grid">
         <div className="site-footer__brand">
           <img src="/logos/crf-perfection-blanc.png" alt={SITE.nomLong} width="574" height="87" loading="lazy" />
