@@ -7,6 +7,8 @@ import { useI18n, langDe, type Lang } from '@/i18n';
 import { FORMATIONS, FAMILLES, parCode, type Famille, type Formation } from '@content/catalogue';
 import { FORMATIONS_EN } from '@content/en/formations';
 import { SITE } from '@content/site';
+import { nomOffre } from '@content/offres';
+import { PROFILS } from '@content/formateurs';
 
 type Formule = 'inter' | 'sur_mesure' | 'webinaire' | 'copaf' | 'conseil';
 
@@ -15,20 +17,21 @@ const BROUILLON = 'crf-inscription-v2';
 
 const TX = {
   fr: {
-    seoT: 'Inscription aux formations', seoD: 'Choisissez votre formule de formation CRF Perfection : inter-entreprises, sur mesure, webinaire ou COPAF 2027. Notre équipe vous recontacte sous 24 h.',
-    eyebrow: 'Inscription', titre: ['Choisissez votre ', 'formule', ''], chapo: 'Trois étapes, deux minutes. Aucun paiement en ligne : notre équipe vous contacte sous 24 heures pour finaliser votre inscription.',
+    seoT: 'Inscription et demande de proposition', seoD: 'Inscrivez-vous à une formation CRF Perfection (inter-entreprises, sur mesure, webinaire, COPAF 2027) ou demandez une proposition de conseil, d’étude ou de formation. Réponse sous 24 h.',
+    eyebrow: 'Inscription', titre: ['Choisissez votre ', 'formule', ''], chapo: 'Trois étapes, deux minutes. Inscription à une formation ou demande de proposition : aucun paiement en ligne, notre équipe vous contacte sous 24 heures.',
     etapes: ['Formule', 'Précisions', 'Coordonnées'],
     formules: {
-      inter: { t: 'Formation inter-entreprises', d: 'Une formation du catalogue, à une date et un lieu fixés, avec des participants de plusieurs organisations.' },
+      inter: { t: 'Formation inter-entreprises', d: 'Une formation datée du catalogue 2027, à un lieu fixé, avec des participants de plusieurs organisations.' },
       sur_mesure: { t: 'Formation sur mesure', d: 'Un programme conçu pour votre organisation, dans vos locaux ou sur un site de votre choix.' },
-      webinaire: { t: 'Webinaire', d: 'Une journée en ligne sur un sujet précis.' },
+      webinaire: { t: 'Webinaire', d: 'Une journée en ligne sur un sujet précis (W1, W2).' },
       copaf: { t: 'COPAF 2027', d: 'Pré-inscription à la 2ᵉ Conférence des Ports Africains, en partenariat avec la PMAESA.' },
-      conseil: { t: 'Je souhaite être conseillé', d: 'Vous ne savez pas encore quelle formule choisir : décrivez votre besoin, nous vous orientons.' },
+      conseil: { t: 'Demander une proposition', d: 'Conseil et accompagnement, études et recherche, formation ou expert : décrivez votre besoin, nous vous adressons une proposition.' },
     } as Record<Formule, { t: string; d: string }>,
     choisirFormations: 'Choisissez la ou les formations', rechercher: 'Rechercher (code ou mot-clé)', aucune: 'Aucune formation ne correspond.',
     nb: 'Nombre approximatif de participants', theme: 'Thème ou besoin de formation', themePh: 'Ex. : management d’équipe, IA pour les RH, cybersécurité…',
     copafTxt: 'Indiquez simplement vos coordonnées : nous vous tiendrons informé du programme et des dates de la COPAF 2027.',
-    conseilTxt: 'Décrivez en quelques mots votre besoin à l’étape suivante : un conseiller vous recontacte.',
+    conseilTxt: 'Un conseiller vous recontacte sous 24 heures pour préciser votre besoin.', themeConseil: 'Thème ou besoin', themeConseilPh: 'Ex. : diagnostic de maturité numérique de notre port, étude de marché, formation de 15 cadres…',
+    merciProposition: 'Merci. Notre équipe vous contacte sous 24 heures pour préciser votre besoin et vous adresser une proposition adaptée.',
     nom: 'Nom et prénom', fonction: 'Fonction', organisation: 'Entreprise ou organisation', pays: 'Pays', email: 'E-mail professionnel', tel: 'Téléphone', message: 'Message (facultatif)',
     obligatoire: 'champ obligatoire', consent: 'J’accepte que mes données soient utilisées pour traiter ma demande, conformément à la', politique: 'politique de confidentialité',
     continuer: 'Continuer', retour: 'Retour', envoyer: 'Envoyer ma demande', envoi: 'Envoi en cours…',
@@ -40,19 +43,20 @@ const TX = {
   },
   en: {
     seoT: 'Course registration', seoD: 'Choose your CRF Perfection training option: open course, tailored in-house training, webinar or COPAF 2027. Our team will contact you within 24 hours.',
-    eyebrow: 'Registration', titre: ['Choose your ', 'option', ''], chapo: 'Three steps, two minutes. No online payment: our team will contact you within 24 hours to finalise your registration.',
+    eyebrow: 'Registration', titre: ['Choose your ', 'option', ''], chapo: 'Three steps, two minutes. Course registration or request for a proposal: no online payment, our team will contact you within 24 hours.',
     etapes: ['Option', 'Details', 'Contact'],
     formules: {
-      inter: { t: 'Open (multi-company) course', d: 'A catalogue course on a set date and venue, with participants from several organisations.' },
+      inter: { t: 'Open (multi-company) course', d: 'A dated course from the 2027 catalogue, at a set venue, with participants from several organisations.' },
       sur_mesure: { t: 'Tailored in-house training', d: 'A programme designed for your organisation, on your premises or at a venue of your choice.' },
-      webinaire: { t: 'Webinar', d: 'A one-day online session on a specific topic.' },
+      webinaire: { t: 'Webinar', d: 'A one-day online session on a specific topic (W1, W2).' },
       copaf: { t: 'COPAF 2027', d: 'Pre-registration for the 2nd Conference of African Ports, in partnership with PMAESA.' },
-      conseil: { t: 'I would like advice', d: 'Not sure which option to choose yet? Describe your needs and we will guide you.' },
+      conseil: { t: 'Request a proposal', d: 'Advisory and support, studies and research, training or an expert: describe your needs and we will send you a proposal.' },
     },
     choisirFormations: 'Choose one or more courses', rechercher: 'Search (code or keyword)', aucune: 'No course matches.',
     nb: 'Approximate number of participants', theme: 'Training topic or need', themePh: 'E.g. team management, AI for HR, cybersecurity…',
     copafTxt: 'Just leave your contact details: we will keep you informed about the COPAF 2027 programme and dates.',
-    conseilTxt: 'Describe your needs in a few words in the next step: an advisor will get back to you.',
+    conseilTxt: 'An advisor will get back to you within 24 hours to clarify your needs.', themeConseil: 'Topic or need', themeConseilPh: 'E.g. digital maturity assessment of our port, market study, training for 15 managers…',
+    merciProposition: 'Thank you. Our team will contact you within 24 hours to clarify your needs and send you a tailored proposal.',
     nom: 'Full name', fonction: 'Position', organisation: 'Company or organisation', pays: 'Country', email: 'Work email', tel: 'Phone', message: 'Message (optional)',
     obligatoire: 'required', consent: 'I agree that my data may be used to process my request, in accordance with the', politique: 'privacy policy',
     continuer: 'Continue', retour: 'Back', envoyer: 'Send my request', envoi: 'Sending…',
@@ -101,7 +105,13 @@ export function Inscription() {
       const formule: Formule = fam === 'B' ? 'sur_mesure' : fam === 'W' ? 'webinaire' : 'inter';
       base = { ...base, formule, codes: formule === 'sur_mesure' ? [] : codes, theme: formule === 'sur_mesure' ? codes.map((c) => `${c} · ${titreDe(parCode(c)!, langDe(window.location.pathname))}`).join('\n') : base.theme };
       setStep(1);
-    } else if (f && ORDRE.includes(f)) { base = { ...base, formule: f }; setStep(1); }
+    } else if (f && ORDRE.includes(f)) {
+      base = { ...base, formule: f };
+      // ?offre=<slug> : préremplit « Thème ou besoin » avec l'offre concernée (page d'offre, expert…)
+      const nom = params.get('offre') ? nomOffre(params.get('offre')!, PROFILS) : null;
+      if (nom) base = { ...base, formule: 'conseil', theme: `Offre concernée : ${nom}` };
+      setStep(1);
+    }
     setE(base);
   }, [params]);
   useEffect(() => { try { localStorage.setItem(BROUILLON, JSON.stringify({ ...e, consentement: false, site_web: '' })); } catch { /* ignore */ } }, [e]);
@@ -167,7 +177,7 @@ export function Inscription() {
               <CheckCircle2 aria-hidden="true" className="ins__done-icon" />
               <h2 className="h2">{t.recu}</h2>
               {done.numero && <p className="ins__num"><span>{t.numero}</span><strong>{done.numero}</strong></p>}
-              <p className="lead">{done.emails === 'envoyes' ? t.merci(e.email) : t.merciSansMail}</p>
+              <p className="lead">{e.formule === 'conseil' ? t.merciProposition : done.emails === 'envoyes' ? t.merci(e.email) : t.merciSansMail}</p>
               <div className="btn-row" style={{ justifyContent: 'center' }}>
                 {done.pdf && <button type="button" className="btn btn--primary" onClick={telechargerPdf}><Download aria-hidden="true" /> {t.pdf}</button>}
                 <button type="button" className="btn btn--outline" onClick={() => { setDone(null); setE(VIDE); setStep(0); }}>{t.autre}</button>
@@ -240,7 +250,13 @@ export function Inscription() {
                       </>
                     )}
                     {e.formule === 'copaf' && <p className="note">{t.copafTxt} <a href={SITE.copafUrl} target="_blank" rel="noopener">copaf-ports.com</a></p>}
-                    {e.formule === 'conseil' && <p className="note">{t.conseilTxt}</p>}
+                    {e.formule === 'conseil' && (
+                      <>
+                        <label className="field field--block"><span>{t.themeConseil}</span>
+                          <textarea rows={4} placeholder={t.themeConseilPh} value={e.theme} onChange={(x) => up({ theme: x.target.value })} /></label>
+                        <p className="note">{t.conseilTxt}</p>
+                      </>
+                    )}
                   </div>
                 )}
 

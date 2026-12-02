@@ -70,7 +70,7 @@ export function FormationCard({ f, selected, onToggle }: { f: Formation; selecte
         {fermee(f)
           ? <Link to="/inscription?formule=conseil" className="btn btn--outline">Être informé·e des prochaines dates</Link>
           : f.surDevis
-          ? <Link to={inscriptionHref([f.code])} className="btn btn--primary">Demander un devis</Link>
+          ? <Link to={inscriptionHref([f.code])} className="btn btn--primary">Demander une proposition</Link>
           : <Link to={inscriptionHref([f.code])} className="btn btn--primary">S’inscrire</Link>}
         <button type="button" className="btn btn--outline" aria-pressed={selected} onClick={onToggle}>
           {selected ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}

@@ -165,7 +165,7 @@ export function Catalogue() {
                       </div>
                       <h3 className="h3">Comment nous construisons un programme pour un port</h3>
                       <ol className="npanel-list" style={{ width: '100%' }}>{DEMARCHE.map((d, n) => <li key={d.titre} className="npanel"><span className="npanel__icon" aria-hidden="true">{n + 1}</span><div><strong className="npanel__title">{d.titre}</strong><p className="npanel__text">{d.texte}</p></div></li>)}</ol>
-                      <Link to="/contact?type=devis" className="btn btn--primary">Demander un devis <ArrowRight aria-hidden="true" /></Link>
+                      <Link to="/inscription?formule=sur_mesure" className="btn btn--primary">Demander une proposition <ArrowRight aria-hidden="true" /></Link>
                     </div>
                   )}
                 </div>

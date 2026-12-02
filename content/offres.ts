@@ -172,7 +172,8 @@ export const OFFRES: Offre[] = [
 export const sectionsPubliees = (o: Offre) => o.sections.filter((s) => s.publie !== false);
 
 /** Nom lisible d'une offre pour le paramètre ?offre= (préremplissage du formulaire). */
-export function nomOffre(slug: string): string | null {
+export function nomOffre(slug: string, experts: { slug: string; nom: string }[] = []): string | null {
+  if (slug.startsWith('expert-')) { const e = experts.find((x) => `expert-${x.slug}` === slug); return e ? `Expert : ${e.nom}` : null; }
   for (const o of OFFRES) {
     if (slug === o.slug) return o.titre;
     const s = o.sections.find((x) => x.id === slug && x.publie !== false);

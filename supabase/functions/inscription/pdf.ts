@@ -17,7 +17,7 @@ export const T = {
     pays: 'Pays', email: 'E-mail', tel: 'Téléphone', suite: 'Et maintenant ?',
     suiteTxt: 'Notre équipe vous contacte sous 24 heures pour finaliser votre inscription : participants, tarifs et modalités. Aucun paiement n’est demandé à ce stade.',
     pied: 'CRF Perfection · Centre de Recherche et de Formation · contact@crfperfection.pro · +229 01 69 30 30 19 · crfperfection.pro',
-    formules: { inter: 'Formation inter-entreprises', sur_mesure: 'Formation sur mesure', webinaire: 'Webinaire', copaf: 'COPAF 2027 (pré-inscription)', conseil: 'Être conseillé' } as Record<string, string>,
+    formules: { inter: 'Formation inter-entreprises', sur_mesure: 'Formation sur mesure', webinaire: 'Webinaire', copaf: 'COPAF 2027 (pré-inscription)', conseil: 'Demande de proposition' } as Record<string, string>,
     sujetClient: (n: string) => `Votre demande d’inscription ${n} · CRF Perfection`,
     sujetEquipe: (n: string, o: string) => `Nouvelle demande ${n} · ${o}`,
   },
@@ -28,12 +28,26 @@ export const T = {
     pays: 'Country', email: 'Email', tel: 'Phone', suite: 'What happens next?',
     suiteTxt: 'Our team will contact you within 24 hours to finalise your registration: participants, fees and arrangements. No payment is required at this stage.',
     pied: 'CRF Perfection · Centre de Recherche et de Formation · contact@crfperfection.pro · +229 01 69 30 30 19 · crfperfection.pro',
-    formules: { inter: 'Open (multi-company) course', sur_mesure: 'Tailored in-house training', webinaire: 'Webinar', copaf: 'COPAF 2027 (pre-registration)', conseil: 'Get advice' } as Record<string, string>,
+    formules: { inter: 'Open (multi-company) course', sur_mesure: 'Tailored in-house training', webinaire: 'Webinar', copaf: 'COPAF 2027 (pre-registration)', conseil: 'Request for a proposal' } as Record<string, string>,
     sujetClient: (n: string) => `Your registration request ${n} · CRF Perfection`,
     sujetEquipe: (n: string, o: string) => `New request ${n} · ${o}`,
   },
 };
 
+/** Formule « conseil » (bouton « Demander une proposition ») : vocabulaire neutre, sans « inscription ». */
+const PROPOSITION = {
+  fr: {
+    titre: 'Récapitulatif de votre demande de proposition',
+    suiteTxt: 'Notre équipe vous contacte sous 24 heures pour préciser votre besoin et vous adresser une proposition adaptée. Aucun engagement n’est pris à ce stade.',
+    sujetClient: (n: string) => `Votre demande de proposition ${n} · CRF Perfection`,
+  },
+  en: {
+    titre: 'Summary of your request for a proposal',
+    suiteTxt: 'Our team will contact you within 24 hours to clarify your needs and send you a tailored proposal. No commitment is made at this stage.',
+    sujetClient: (n: string) => `Your request for a proposal ${n} · CRF Perfection`,
+  },
+};
+export const textes = (lang: Lang, formule?: string) => (formule === 'conseil' ? { ...T[lang], ...PROPOSITION[lang] } : T[lang]);
 
 /** Garde uniquement les caractères que la police standard du PDF sait écrire. */
 function propre(font: PDFFont, s: string) {
@@ -54,7 +68,7 @@ function lignes(font: PDFFont, size: number, texte: string, largeur: number) {
 }
 
 export async function pdf(d: Record<string, any>, items: any[], numero: string, lang: Lang) {
-  const t = T[lang];
+  const t = textes(lang, d.formule);
   const doc = await PDFDocument.create();
   doc.setTitle(`${t.titre} ${numero}`); doc.setAuthor('CRF Perfection');
   let page: PDFPage = doc.addPage([595.28, 841.89]);

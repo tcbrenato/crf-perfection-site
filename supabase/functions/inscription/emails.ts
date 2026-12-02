@@ -16,8 +16,8 @@ const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '
 const nl2br = (s: unknown) => esc(s).replace(/\n/g, '<br>');
 
 const FORMULES: Record<Lang, Record<string, string>> = {
-  fr: { inter: 'Formation inter-entreprises', sur_mesure: 'Formation sur mesure', webinaire: 'Webinaire', copaf: 'COPAF 2027 (pré-inscription)', conseil: 'Être conseillé' },
-  en: { inter: 'Open (multi-company) course', sur_mesure: 'Tailored in-house training', webinaire: 'Webinar', copaf: 'COPAF 2027 (pre-registration)', conseil: 'Get advice' },
+  fr: { inter: 'Formation inter-entreprises', sur_mesure: 'Formation sur mesure', webinaire: 'Webinaire', copaf: 'COPAF 2027 (pré-inscription)', conseil: 'Demande de proposition' },
+  en: { inter: 'Open (multi-company) course', sur_mesure: 'Tailored in-house training', webinaire: 'Webinar', copaf: 'COPAF 2027 (pre-registration)', conseil: 'Request for a proposal' },
 };
 
 const L = {
@@ -46,6 +46,23 @@ const L = {
     slogan: 'Train. Advise. Inspire.', catalogue: '/en/catalogue-2027/',
   },
 };
+
+/** Formule « conseil » : demande de proposition (vocabulaire neutre, sans « inscription »). */
+const PROPOSITION = {
+  fr: {
+    preClient: (n: string) => `Demande ${n} bien reçue : notre équipe vous contacte sous 24 heures.`,
+    introClient: 'Merci pour votre intérêt. Nous avons bien enregistré votre demande de proposition. Vous trouverez ci-dessous son récapitulatif, également joint en PDF.',
+    etapes: ['Un conseiller vous contacte sous 24 heures.', 'Ensemble, nous précisons votre besoin.', 'Vous recevez ensuite une proposition adaptée.'],
+    paiement: 'Aucun engagement n’est pris à ce stade.',
+  },
+  en: {
+    preClient: (n: string) => `Request ${n} received: our team will contact you within 24 hours.`,
+    introClient: 'Thank you for your interest. We have registered your request for a proposal. Please find its summary below; it is also attached as a PDF.',
+    etapes: ['An advisor will contact you within 24 hours.', 'Together we clarify your needs.', 'You then receive a tailored proposal.'],
+    paiement: 'No commitment is made at this stage.',
+  },
+};
+const textesMail = (lang: Lang, formule: string) => (formule === 'conseil' ? { ...L[lang], ...PROPOSITION[lang] } : L[lang]);
 
 /* — Briques — */
 function cadre(contenu: string, preheader: string, lang: Lang) {
@@ -95,7 +112,7 @@ function badgeNumero(label: string, numero: string) {
 
 /* — E-mail envoyé à la personne qui s'inscrit — */
 export function mailClient(d: Demande) {
-  const t = L[d.lang];
+  const t = textesMail(d.lang, d.formule);
   const recap = [
     rangee(t.formule, esc(FORMULES[d.lang][d.formule] ?? d.formule)),
     d.nb_participants ? rangee(t.part, esc(d.nb_participants)) : '',
@@ -148,7 +165,7 @@ export function mailEquipe(d: Demande) {
   ].join('');
   const sujetReponse = encodeURIComponent(`Votre demande ${d.numero} · CRF Perfection`);
   const contenu = `<tr><td style="padding:30px 32px 8px;${FONT}">
-    <p style="margin:0;display:inline-block;background:#FBE9EA;color:${C.bordeaux};font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;border-radius:999px;padding:6px 12px">Nouvelle demande · à traiter sous 24 h</p>
+    <p style="margin:0;display:inline-block;background:#FBE9EA;color:${C.bordeaux};font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;border-radius:999px;padding:6px 12px">${d.formule === 'conseil' ? 'Demande de proposition' : 'Nouvelle demande'} · à traiter sous 24 h</p>
     <h1 style="margin:16px 0 0;color:${C.navy};font-size:22px;line-height:1.3;font-weight:800">${esc(d.organisation)}</h1>
     <p style="margin:6px 0 0;color:${C.muted};font-size:14px">${esc(d.nom)}${d.fonction ? ` · ${esc(d.fonction)}` : ''}</p>
     ${badgeNumero('Numéro de demande', d.numero)}

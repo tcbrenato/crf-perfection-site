@@ -1,6 +1,6 @@
 // Fonction « inscription » : enregistre la demande, produit le PDF récapitulatif, envoie les e-mails.
 // Les e-mails partent seulement si RESEND_API_KEY est défini (secret de la fonction, réglé dans Supabase).
-import { pdf, T } from './pdf.ts';
+import { pdf, T, textes } from './pdf.ts';
 import { mailClient, mailEquipe } from './emails.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -64,10 +64,10 @@ Deno.serve(async (req) => {
   let emails = 'desactives';
   if (RESEND) {
     try {
-      const t = T[lang];
+      const t = textes(lang, d.formule);
       const demande = { ...d, numero: res.numero, lang, items, nb_participants: d.nb_participants } as any;
       await mail([String(d.email).trim()], t.sujetClient(res.numero), mailClient(demande), pdf64, res.numero, REPONDRE_A);
-      await mail(NOTIFY, T.fr.sujetEquipe(res.numero, String(d.organisation ?? '')), mailEquipe(demande), pdf64, res.numero, String(d.email).trim());
+      await mail(NOTIFY, d.formule === 'conseil' ? `Demande de proposition ${res.numero} · ${String(d.organisation ?? '')}` : T.fr.sujetEquipe(res.numero, String(d.organisation ?? '')), mailEquipe(demande), pdf64, res.numero, String(d.email).trim());
       emails = 'envoyes';
     } catch (e) { console.error(e); emails = 'echec'; }
   }
