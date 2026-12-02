@@ -247,7 +247,7 @@ export function NosOffres() {
       <PageHero id="no-t" eyebrow="Nos offres" lead="Formation, conseil, études et conférences : quatre manières d’accompagner les ports et les institutions dans leur montée en compétences et leur transformation.">Tout ce que nous <span className="accent">proposons</span></PageHero>
       <section className="section section--light" aria-label="Les quatre offres">
         <div className="container">
-          <ul className="grid grid--2 offres-cartes" role="list">
+          <ul className="offres-cartes" role="list">
             {OFFRES.map((o) => {
               const Icon = ICONES[o.cle];
               return (
@@ -256,7 +256,6 @@ export function NosOffres() {
                   <span className="eyebrow">{o.verbe}</span>
                   <h2 className="h3"><Link to={o.chemin}>{o.titre}</Link></h2>
                   <p className="card__text">{o.resume}</p>
-                  <ul className="offre-carte__liens">{sectionsPubliees(o).map((s) => <li key={s.id}><Link to={`${o.chemin}#${s.id}`}>{s.titre.split(' : ')[0]}</Link></li>)}</ul>
                   <Link to={o.chemin} className="card__foot link-arrow">Voir l’offre <ArrowRight aria-hidden="true" /></Link>
                 </li>
               );
@@ -268,18 +267,25 @@ export function NosOffres() {
         <div className="container">
           <div className="section-head"><span className="eyebrow">Plan d’action 2027</span><h2 id="axes-t" className="h2">Nos quatre axes pour <span className="accent">2027</span></h2></div>
         </div>
-        {RUBRIQUES.map((r) => (
-          <div key={r.num} className="container" style={{ marginTop: 'var(--s-5)' }}>
-            <div className="box box--narrow"><div className="prose" style={{ maxWidth: 'none' }}>
-              <span className="code code--navy" aria-hidden="true" style={{ justifySelf: 'start' }}>Axe {r.num}</span>
-              <h3 className="h3">{r.titre}</h3>
-              <p className="lead">{r.intitule}</p>
-              <p>{r.description}</p>
-              <p><strong>Objectif stratégique :</strong> {r.objectif}</p>
-              <Link to={r.lien} className="link-arrow">En savoir plus <ArrowRight aria-hidden="true" /></Link>
-            </div></div>
-          </div>
-        ))}
+        <div className="container">
+          <ol className="axes" role="list">
+            {RUBRIQUES.map((r) => (
+              <li key={r.num} className="axe">
+                <div className="axe__tete">
+                  <span className="axe__num" aria-hidden="true">{String(r.num).padStart(2, '0')}</span>
+                  <h3 className="axe__titre"><span className="sr-only">Axe {r.num} : </span>{r.titre}</h3>
+                </div>
+                <p className="axe__intitule">{r.intitule}</p>
+                <p className="axe__objectif"><span>Objectif</span>{r.objectif}</p>
+                <details className="axe__detail">
+                  <summary>Lire le détail</summary>
+                  <p>{r.description}</p>
+                </details>
+                <Link to={r.lien} className="link-arrow axe__lien">En savoir plus <ArrowRight aria-hidden="true" /></Link>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
       <Cta />
     </>

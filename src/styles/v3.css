@@ -461,3 +461,28 @@ a.npanel:hover { background: var(--c-navy-800); }
 .modale__photo:first-child:nth-last-child(odd) { grid-column: 1 / -1; aspect-ratio: 16 / 8; }
 .modale__photo { margin: 0; border-radius: 14px; overflow: hidden; aspect-ratio: 3 / 2; background: var(--c-light); }
 .modale__photo picture, .modale__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* — Page « Nos offres » : bandeau élargi, 4 cartes compactes, axes 2027 en grille — */
+.page-hero .hero__lead { max-width: 64rem; }
+.offres-cartes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); grid-template-columns: 1fr; align-items: stretch; }
+@media (min-width: 640px) { .offres-cartes { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1080px) { .offres-cartes { grid-template-columns: repeat(4, 1fr); } }
+.offres-cartes .offre-carte { padding: var(--s-4) var(--s-3); }
+.offres-cartes .offre-carte h2 { font-size: clamp(1.15rem, 1rem + 0.4vw, 1.35rem); }
+.offres-cartes .card__text { font-size: var(--fs-sm); }
+
+.axes { list-style: none; margin: var(--s-5) 0 0; padding: 0; display: grid; gap: var(--s-3); grid-template-columns: 1fr; }
+@media (min-width: 860px) { .axes { grid-template-columns: repeat(2, 1fr); } }
+.axe { position: relative; display: flex; flex-direction: column; gap: 12px; padding: var(--s-4); border-radius: 20px; background: var(--c-light); border: 1px solid transparent; transition: border-color .2s, transform .2s, box-shadow .2s; overflow: hidden; }
+.axe::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--c-bordeaux); }
+.axe:hover { border-color: rgba(27, 42, 65, .12); box-shadow: 0 12px 30px -18px rgba(27, 42, 65, .35); }
+@media (prefers-reduced-motion: no-preference) { .axe:hover { transform: translateY(-2px); } }
+.axe__tete { display: flex; align-items: center; gap: 14px; }
+.axe__num { flex: none; font-size: 2.4rem; line-height: 1; font-weight: 800; color: var(--c-bordeaux); letter-spacing: -0.03em; }
+.axe__titre { margin: 0; font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem); line-height: 1.3; color: var(--c-navy); }
+.axe__intitule { margin: 0; color: var(--text-muted); }
+.axe__objectif { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--c-white); font-size: var(--fs-sm); color: var(--c-navy); }
+.axe__objectif span { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--c-bordeaux); margin-bottom: 4px; }
+.axe__detail summary { cursor: pointer; font-weight: 600; font-size: var(--fs-sm); color: var(--c-navy); }
+.axe__detail p { margin: 8px 0 0; font-size: var(--fs-sm); }
+.axe__lien { margin-top: auto; }
