@@ -1,7 +1,7 @@
 /**
  * Carte « Le mot du DG » + fenêtre modale de l'éditorial (ouverte uniquement au clic).
  * Accessibilité : role="dialog", aria-modal, titre relié, focus piégé, Échap et clic extérieur pour fermer,
- * focus rendu au bouton d'ouverture, défilement de la page bloqué pendant l'ouverture. Pas de photo du DG.
+ * focus rendu au bouton d'ouverture, défilement de la page bloqué pendant l'ouverture. Photos validées par le DG.
  */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -64,8 +64,8 @@ export function MotDuDg({ lang, libelles, variante = 'carte' }: { lang: Lang; li
             {lang === 'en' && libelles.note && <p className="muted">{libelles.note}</p>}
             {EDITORIAL.photos.some((p) => imageExiste(p.nom)) && (
               <div className="modale__photos">
-                {EDITORIAL.photos.filter((p) => imageExiste(p.nom)).map((p) => (
-                  <figure key={p.nom} className="modale__photo"><Picture name={p.nom} alt={p.alt} sizes="(max-width: 700px) 92vw, 22rem" position="50% 30%" /></figure>
+                {EDITORIAL.photos.filter((p) => imageExiste(p.nom)).map((p, k) => (
+                  <figure key={p.nom} className="modale__photo"><Picture name={p.nom} alt={p.alt} sizes={k === 0 ? "(max-width: 700px) 92vw, 46rem" : "(max-width: 700px) 46vw, 22rem"} position="50% 30%" /></figure>
                 ))}
               </div>
             )}

@@ -96,5 +96,6 @@ export const EDITORIAL = {
   photos: [
     { nom: 'dg-photo-1', alt: 'Le Directeur Général de CRF Perfection, Dr William Odah, entouré de participants' },
     { nom: 'dg-photo-2', alt: 'Le Directeur Général de CRF Perfection, Dr William Odah, avec des personnalités' },
+    { nom: 'dg-photo-3', alt: 'Intervention en séance lors de la COPAF 2026, journée consacrée à l’intelligence artificielle dans les ports' },
   ],
 };
