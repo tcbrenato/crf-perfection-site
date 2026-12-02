@@ -343,3 +343,23 @@ a.npanel:hover { background: var(--c-navy-800); }
 @media (max-width: 960px) { .offre-grille { grid-template-columns: 1fr; gap: var(--s-4); } }
 .offre-texte > .btn { justify-self: start; }
 .offre-section > .container > .offre-texte, .offre-grille { scroll-margin-top: 90px; }
+
+/* — Carte « Le mot du DG » (bandeau d'accueil) et fenêtre modale — */
+.motdg { display: flex; gap: 14px; align-items: flex-start; width: 100%; max-width: 30rem; margin-top: var(--s-4); padding: 16px 18px; border-radius: var(--radius); border: 1px solid var(--border-on-dark); background: rgba(255, 255, 255, 0.06); color: var(--c-white); text-align: left; font: inherit; cursor: pointer; transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease); }
+.motdg:hover, .motdg:focus-visible { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.45); }
+.motdg__icone { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--c-white); color: var(--c-navy); }
+.motdg__icone svg { width: 18px; height: 18px; }
+.motdg__txt { display: grid; gap: 4px; }
+.motdg__etiquette { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-navy-200); }
+.motdg__titre { font-weight: 700; line-height: 1.35; }
+.motdg__lire { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.motdg__lire svg { width: 16px; height: 16px; }
+.modale { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px; background: rgba(14, 22, 36, 0.72); }
+.modale__boite { position: relative; width: min(46rem, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; background: var(--c-white); color: var(--c-navy); border-radius: var(--radius-lg); padding: clamp(20px, 4vw, 40px); box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.6); display: grid; gap: var(--s-2); }
+.modale__tete { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-2); }
+.modale__tete .eyebrow { margin: 0; }
+.modale__fermer { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--c-navy-100); background: var(--c-white); color: var(--c-navy); display: grid; place-items: center; cursor: pointer; }
+.modale__fermer:hover, .modale__fermer:focus-visible { border-color: var(--c-navy); }
+.modale__texte { max-width: none; font-size: var(--fs-base); line-height: 1.7; }
+.modale__signature { margin-top: var(--s-2); }
+.modale__pied { display: flex; justify-content: flex-end; padding-top: var(--s-1); }

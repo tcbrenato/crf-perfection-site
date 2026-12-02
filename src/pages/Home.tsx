@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Download, Globe2, Target, LineChart, GraduationCap, Compass, Mic2, FlaskConical, Users, Laptop, BrainCircuit, KanbanSquare, Check } from 'lucide-react';
+import { ArrowRight, Download, Globe2, Target, LineChart, GraduationCap, Compass, Mic2, FlaskConical } from 'lucide-react';
+import { MotDuDg } from '@/components/MotDuDg';
 import { Seo } from '@/lib/head';
 import { Picture } from '@/components/Picture';
 import { SITE } from '@content/site';
@@ -10,8 +11,7 @@ import { organisationJsonLd } from '@/lib/jsonld';
 import { useI18n, type Lang } from '@/i18n';
 
 const ICONES_BREF = [Globe2, Target, LineChart];
-const ICONES_SERVICES = [GraduationCap, Compass, Mic2, FlaskConical];
-const ICONES_POLES = [Users, Laptop, BrainCircuit, KanbanSquare];
+const ICONES_OFFRES: Record<string, typeof Globe2> = { formations: GraduationCap, conseil: Compass, evenements: Mic2, etudes: FlaskConical };
 /** Ordre d'apparition en cascade. */
 const rv = (i: number) => ({ 'data-reveal': '', style: { '--i': i } as React.CSSProperties });
 const RECAP = FORMATIONS.filter((f) => f.famille === 'T' || f.famille === 'W');
@@ -35,10 +35,10 @@ export function Home() {
             <h1 id="hero-titre" className="cover__title"><T t={x.titre} /></h1>
             <p className="cover__lead">{x.chapo}</p>
             <div className="btn-row">
-              <a href="#services" className="btn btn--primary">{x.ctaServices} <ArrowRight aria-hidden="true" /></a>
-              <Link to={l('contact')} className="btn btn--white">{x.ctaProjet}</Link>
+              <Link to={l('activites')} className="btn btn--white">{x.ctaServices} <ArrowRight aria-hidden="true" /></Link>
+              <Link to={`${l('inscription')}?formule=conseil`} className="btn btn--primary">{x.ctaProjet}</Link>
             </div>
-            <ul className="cover__themes" aria-label={x.themesLabel}>{x.themes.map((t) => <li key={t}>{t}</li>)}</ul>
+            <MotDuDg lang={lang} libelles={x.motDg} />
           </div>
           <figure className="cover__media">
             <div className="cover__frame">
@@ -72,49 +72,25 @@ export function Home() {
         </div>
       </section>
 
-      {/* Nos services */}
-      <section id="services" className="section section--white" aria-labelledby="serv-t">
+      {/* Ce que nous faisons réellement */}
+      <section id="offres" className="section section--white" aria-labelledby="faisons-t">
         <div className="container">
           <div className="section-head" data-reveal>
-            <span className="eyebrow">{x.services.eyebrow}</span>
-            <h2 id="serv-t" className="h2"><T t={x.services.titre} /></h2>
+            <span className="eyebrow">{x.faisons.eyebrow}</span>
+            <h2 id="faisons-t" className="h2"><T t={x.faisons.titre} /></h2>
           </div>
           <ul className="sgrid" role="list">
-            {x.services.items.map((sv, i) => {
-              const Icon = ICONES_SERVICES[i];
+            {x.faisons.items.map((o, i) => {
+              const Icon = ICONES_OFFRES[o.cle];
               return (
-                <li key={sv.titre} {...rv(i)}>
-                  <Link to={l(sv.cle)} className="scard">
+                <li key={o.cle} {...rv(i)}>
+                  <Link to={l(o.cle)} className="scard">
                     <span className="scard__icon"><Icon aria-hidden="true" /></span>
-                    <h3 className="scard__title">{sv.titre}</h3>
-                    <p className="scard__text">{sv.texte}</p>
-                    <ul className="scard__points">{sv.points.map((p) => <li key={p}><Check aria-hidden="true" />{p}</li>)}</ul>
-                    <span className="link-arrow">{lang === 'en' ? 'Learn more' : 'En savoir plus'} <ArrowRight aria-hidden="true" /></span>
+                    <span className="eyebrow">{o.verbe}</span>
+                    <h3 className="scard__title">{o.titre}</h3>
+                    <p className="scard__text">{o.texte}</p>
+                    <span className="link-arrow">{x.faisons.lien} <ArrowRight aria-hidden="true" /></span>
                   </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
-
-      {/* Domaines d'expertise */}
-      <section className="section section--dark on-dark" aria-labelledby="poles-t">
-        <div className="container">
-          <div className="section-head" data-reveal>
-            <span className="eyebrow">{x.poles.eyebrow}</span>
-            <h2 id="poles-t" className="h2"><T t={x.poles.titre} /></h2>
-            <p className="lead">{x.poles.lead}</p>
-          </div>
-          <ul className="pgrid" role="list">
-            {x.poles.items.map((p, i) => {
-              const Icon = ICONES_POLES[i];
-              return (
-                <li key={p.titre} className="pcard" {...rv(i)}>
-                  <span className="npanel__icon"><Icon aria-hidden="true" /></span>
-                  <h3 className="npanel__title">{p.titre}</h3>
-                  <p className="npanel__text">{p.texte}</p>
-                  <ul className="pcard__points">{p.points.map((q) => <li key={q}>{q}</li>)}</ul>
                 </li>
               );
             })}
@@ -201,31 +177,14 @@ export function Home() {
         </div>
       </section>
 
-      {/* Éditorial, sans photo */}
-      <section className="section section--light" aria-labelledby="edito-t">
-        <div className="container">
-          <div className="section-head" data-reveal>
-            <span className="eyebrow">{x.edito.eyebrow}</span>
-            <h2 id="edito-t" className="h2"><T t={x.edito.titre} /></h2>
-          </div>
-          <div className="box box--narrow" data-reveal>
-            <div className="edito">
-              <blockquote><p>{lang === 'en' ? `“${x.edito.citation}”` : `« ${x.edito.citation} »`}</p></blockquote>
-              <div className="quote__sign"><strong>{x.edito.signature}</strong><span>{x.edito.fonction}</span></div>
-              <Link to={`${l('apropos')}#editorial`} className="link-arrow">{x.edito.lire} <ArrowRight aria-hidden="true" /></Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Appel à l'action */}
       <section className="section section--dark on-dark" aria-labelledby="cta-t">
         <div className="container cta" data-reveal>
           <h2 id="cta-t" className="h2"><T t={x.final.titre} /></h2>
           <p className="lead">{x.final.lead}</p>
           <div className="btn-row">
+            <Link to={`${l('inscription')}?formule=conseil`} className="btn btn--primary">{x.final.devis} <ArrowRight aria-hidden="true" /></Link>
             <Link to={l('contact')} className="btn btn--white">{x.final.projet}</Link>
-            <Link to={`${l('contact')}?type=devis`} className="btn btn--primary">{x.final.devis} <ArrowRight aria-hidden="true" /></Link>
           </div>
         </div>
       </section>

@@ -7,16 +7,26 @@ import type { Lang } from '@/i18n/routes';
 
 const fr = {
   seo: {
-    title: 'CRF Perfection : formation, conseil stratégique et recherche appliquée',
-    description: 'Cabinet international de formation, de conseil stratégique et de recherche appliquée pour les entreprises, les institutions et les autorités portuaires : RH, numérique, IA, management de projets, cybersécurité. Catalogue 2027 et COPAF.',
+    title: 'CRF Perfection : former, conseiller et réunir les acteurs des ports africains',
+    description: 'CRF Perfection accompagne les ports et les institutions dans leur montée en compétences et leur transformation : formation, conseil, études et conférences.',
   },
-  metiers: 'Formation · Conseil stratégique · Recherche appliquée',
-  titre: ['Bâtissons ensemble les ', 'compétences', ' de demain'],
-  chapo: 'Cabinet international basé aux États-Unis, avec des agences en Afrique, CRF Perfection accompagne les entreprises, les institutions et les autorités portuaires dans le développement de leurs compétences et leur transformation.',
-  ctaServices: 'Découvrir nos services',
-  ctaProjet: 'Parlons de votre projet',
-  themes: ['Ressources humaines', 'Numérique', 'Intelligence artificielle', 'Management de projets', 'Cybersécurité'],
-  themesLabel: 'Domaines',
+  metiers: 'Formation · Conseil · Études · Conférences',
+  titre: ['Former, conseiller et réunir les acteurs des ', 'ports africains', '.'],
+  chapo: 'CRF Perfection accompagne les ports et les institutions dans leur montée en compétences et leur transformation : formation, conseil, études et conférences.',
+  ctaServices: 'Voir nos offres',
+  ctaProjet: 'Demander une proposition',
+  motDg: { etiquette: 'Le mot du DG', ouvrir: 'Lire le mot du Directeur Général', fermer: 'Fermer', note: '' },
+  faisons: {
+    eyebrow: 'Nos offres',
+    titre: ['Ce que nous faisons ', 'réellement', ''],
+    items: [
+      { verbe: 'Nous formons', titre: 'Formations', cle: 'formations', texte: '22 formations au catalogue 2027, en inter-entreprises, en ligne ou sur mesure : sûreté, cybersécurité, IA, management, projets et opérations portuaires.' },
+      { verbe: 'Nous conseillons', titre: 'Conseil et accompagnement', cle: 'conseil', texte: 'Stratégie, transformation organisationnelle et numérique, gouvernance et risques, diagnostic de maturité et diagnostic d’entreprise.' },
+      { verbe: 'Nous réunissons', titre: 'Conférences et événements', cle: 'evenements', texte: 'La Conférence des Ports Africains (COPAF) : 1ʳᵉ édition en 2026 à Casablanca, 5 autorités portuaires de 4 pays ; 2ᵉ édition en 2027 en partenariat avec la PMAESA.' },
+      { verbe: 'Nous étudions', titre: 'Études et recherche', cle: 'etudes', texte: 'Études de marché, enquêtes sectorielles, analyses socio-économiques et veille stratégique pour éclairer vos décisions.' },
+    ],
+    lien: 'Voir l’offre',
+  },
   slogan: 'Former. Conseiller. Faire rayonner.',
   heroAlt: 'Séance de travail autour d’une table de réunion lors de la COPAF 2026 à Casablanca',
 
@@ -29,29 +39,6 @@ const fr = {
       { titre: 'Notre expérience', texte: 'Plus de dix ans de formation à grande échelle et de perfectionnement des cadres, dont une première Conférence des Ports Africains (COPAF 2026) tenue à Casablanca.' },
     ],
     photoAlt: "Le port de Casablanca, visité lors de la journée d'immersion de la COPAF 2026",
-  },
-
-  services: {
-    eyebrow: 'Nos services',
-    titre: ['Quatre métiers pour accompagner votre ', 'organisation', ''],
-    items: [
-      { titre: 'Formations professionnelles', texte: 'Des programmes structurés, orientés résultats, pour renforcer durablement les compétences de vos équipes, de vos managers et de vos dirigeants.', cle: 'catalogue', points: ['Catalogue à la carte', 'Formations sur mesure', 'Webinaires'] },
-      { titre: 'Conseil stratégique', texte: 'Des analyses, diagnostics et feuilles de route pour prendre des décisions éclairées et transformer votre organisation.', cle: 'conseil', points: ['Stratégie d’entreprise', 'Transformation organisationnelle', 'Gouvernance & conformité'] },
-      { titre: 'Organisation de conférences', texte: 'Des rencontres qui réunissent décideurs et experts, de la conception à la réalisation, comme la Conférence des Ports Africains (COPAF).', cle: 'copaf', points: ['Programme et thématiques', 'Logistique complète', 'Support multilingue'] },
-      { titre: 'Études et recherches appliquées', texte: 'Des analyses rigoureuses et des données fiables pour éclairer vos décisions stratégiques et sécuriser vos investissements.', cle: 'etudes', points: ['Études de marché', 'Enquêtes sectorielles', 'Veille stratégique'] },
-    ],
-  },
-
-  poles: {
-    eyebrow: 'Domaines d’expertise',
-    titre: ['Des compétences hybrides, du ', 'numérique', ' au leadership'],
-    lead: 'Les compétences techniques doivent se conjuguer aux compétences comportementales. Nos pôles sont pensés pour piloter la transformation de manière éthique, stratégique et performante.',
-    items: [
-      { titre: 'Management des ressources humaines', texte: 'Transformer la fonction RH en un véritable partenaire stratégique de la croissance.', points: ['Digitalisation des processus RH (HR Tech)', 'Acquisition, développement et fidélisation des talents', 'Management social et droit du travail'] },
-      { titre: 'Projets numériques & innovation', texte: 'Maîtriser le marketing digital et la gestion de projets numériques pour faire avancer votre organisation.', points: ['Marketing digital & vente (SEO/SEA, CRM, automatisation)', 'Gestion de projets numériques', 'Plan marketing digital en 9 étapes'] },
-      { titre: 'Intelligence artificielle', texte: 'Intégrer l’IA de manière éthique, stratégique et performante dans votre organisation.', points: ['Introduction à l’IA pour décideurs', 'Outils d’IA générative pour la productivité', 'IA appliquée aux RH et au marketing'] },
-      { titre: 'Gestion de projets & performance', texte: 'Piloter vos projets avec agilité et maximiser la création de valeur.', points: ['Méthodes agiles (Scrum, Kanban)', 'Pilotage de projets d’IA', 'Pilotage de projets par la valeur'] },
-    ],
   },
 
   pourquoi: {
@@ -114,22 +101,32 @@ const fr = {
     titre: ['Investissez dans l’humain, récoltez la ', 'performance', ''],
     lead: 'Formation, conseil ou étude : décrivez-nous votre besoin, nous concevons avec vous une proposition adaptée.',
     projet: 'Parlons de votre projet',
-    devis: 'Demander un devis',
+    devis: 'Demander une proposition',
   },
 };
 
 const en: typeof fr = {
   seo: {
-    title: 'CRF Perfection: training, strategic advisory and applied research',
-    description: 'International training, strategic advisory and applied research firm for companies, institutions and port authorities: HR, digital, AI, project management, cybersecurity. 2027 catalogue and COPAF.',
+    title: 'CRF Perfection: training, advising and bringing together Africa’s port stakeholders',
+    description: 'CRF Perfection supports ports and institutions in building skills and driving transformation: training, advisory, studies and conferences.',
   },
-  metiers: 'Training · Strategic advisory · Applied research',
-  titre: ['Building tomorrow’s ', 'skills', ' together'],
-  chapo: 'An international firm based in the United States with offices in Africa, CRF Perfection supports companies, institutions and port authorities in developing their skills and transforming their organisations.',
-  ctaServices: 'Discover our services',
-  ctaProjet: 'Let’s talk about your project',
-  themes: ['Human resources', 'Digital', 'Artificial intelligence', 'Project management', 'Cybersecurity'],
-  themesLabel: 'Areas',
+  metiers: 'Training · Advisory · Studies · Conferences',
+  titre: ['Training, advising and bringing together ', 'Africa’s port', ' stakeholders.'],
+  chapo: 'CRF Perfection supports ports and institutions in building skills and driving transformation: training, advisory, studies and conferences.',
+  ctaServices: 'See what we offer',
+  ctaProjet: 'Request a proposal',
+  motDg: { etiquette: 'A word from the Director General', ouvrir: 'Read the Director General’s message', fermer: 'Close', note: 'The full editorial is currently available in French.' },
+  faisons: {
+    eyebrow: 'What we offer',
+    titre: ['What we ', 'actually', ' do'],
+    items: [
+      { verbe: 'We train', titre: 'Training', cle: 'formations', texte: '22 courses in the 2027 catalogue, open, online or tailored: security, cybersecurity, AI, management, projects and port operations.' },
+      { verbe: 'We advise', titre: 'Advisory and support', cle: 'conseil', texte: 'Strategy, organisational and digital transformation, governance and risk, maturity assessment and business diagnosis.' },
+      { verbe: 'We convene', titre: 'Conferences and events', cle: 'evenements', texte: 'The Conference of African Ports (COPAF): 1st edition in 2026 in Casablanca, 5 port authorities from 4 countries; 2nd edition in 2027 in partnership with PMAESA.' },
+      { verbe: 'We study', titre: 'Studies and research', cle: 'etudes', texte: 'Market studies, sector surveys, socio-economic analyses and strategic intelligence to inform your decisions.' },
+    ],
+    lien: 'See the offer',
+  },
   slogan: 'Train. Advise. Inspire.',
   heroAlt: 'Working session around a meeting table during COPAF 2026 in Casablanca',
 
@@ -142,29 +139,6 @@ const en: typeof fr = {
       { titre: 'Our experience', texte: 'More than ten years of large-scale training and executive development, including the first Conference of African Ports (COPAF 2026), held in Casablanca.' },
     ],
     photoAlt: 'The port of Casablanca, visited during the COPAF 2026 immersion day',
-  },
-
-  services: {
-    eyebrow: 'Our services',
-    titre: ['Four areas of work to support your ', 'organisation', ''],
-    items: [
-      { titre: 'Professional training', texte: 'Structured, results-oriented programmes that build lasting skills for your teams, managers and executives.', cle: 'catalogue', points: ['Open catalogue', 'Tailored training', 'Webinars'] },
-      { titre: 'Strategic advisory', texte: 'Analyses, assessments and roadmaps to make informed decisions and transform your organisation.', cle: 'conseil', points: ['Corporate strategy', 'Organisational transformation', 'Governance & compliance'] },
-      { titre: 'Conference organisation', texte: 'Events that bring decision-makers and experts together, from design to delivery, such as the Conference of African Ports (COPAF).', cle: 'copaf', points: ['Programme and topics', 'Full logistics', 'Multilingual support'] },
-      { titre: 'Studies and applied research', texte: 'Rigorous analysis and reliable data to inform your strategic decisions and secure your investments.', cle: 'etudes', points: ['Market studies', 'Sector surveys', 'Strategic intelligence'] },
-    ],
-  },
-
-  poles: {
-    eyebrow: 'Areas of expertise',
-    titre: ['Hybrid skills, from ', 'digital', ' to leadership'],
-    lead: 'Technical skills must go hand in hand with soft skills. Our areas of expertise are designed to lead transformation in an ethical, strategic and effective way.',
-    items: [
-      { titre: 'Human resources management', texte: 'Turning HR into a true strategic partner for growth.', points: ['Digitalisation of HR processes (HR Tech)', 'Talent acquisition, development and retention', 'Employee relations and labour law'] },
-      { titre: 'Digital projects & innovation', texte: 'Mastering digital marketing and digital project management to move your organisation forward.', points: ['Digital marketing & sales (SEO/SEA, CRM, automation)', 'Digital project management', 'A 9-step digital marketing plan'] },
-      { titre: 'Artificial intelligence', texte: 'Integrating AI into your organisation in an ethical, strategic and effective way.', points: ['Introduction to AI for decision-makers', 'Generative AI tools for productivity', 'AI applied to HR and marketing'] },
-      { titre: 'Project management & performance', texte: 'Running your projects with agility and maximising value creation.', points: ['Agile methods (Scrum, Kanban)', 'Managing AI projects', 'Value-based project management'] },
-    ],
   },
 
   pourquoi: {
@@ -227,7 +201,7 @@ const en: typeof fr = {
     titre: ['Invest in people, reap ', 'performance', ''],
     lead: 'Training, advisory or research: tell us what you need and we will design a tailored proposal with you.',
     projet: 'Let’s talk about your project',
-    devis: 'Request a quote',
+    devis: 'Request a proposal',
   },
 };
 
