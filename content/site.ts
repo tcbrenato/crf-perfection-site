@@ -57,7 +57,7 @@ export const RUBRIQUES = [
     intitule: 'Accompagnement sur-mesure, audits de maturité digitale et diagnostics organisationnels des écosystèmes portuaires.',
     description: "CRF Perfection déploie en 2027 un pôle d'ingénierie et de conseil dédié aux missions de diagnostic sur site : évaluation de la maturité digitale, audit de cyber-résilience, optimisation des processus logistiques et gouvernance des données. Chaque mission débouche sur une feuille de route opérationnelle et un plan de transformation adaptés au port partenaire.",
     objectif: "Être un cabinet de conseil stratégique de référence, capable d'identifier les vulnérabilités opérationnelles et de recommander des solutions à fort retour sur investissement.",
-    lien: '/nos-activites/diagnostic-conseil',
+    lien: '/conseil-accompagnement#diagnostic-maturite',
   },
   {
     num: 3, cle: 'in-house', titre: 'Formation personnalisée et sur-mesure (in-house)', court: 'Formation sur-mesure (in-house)',

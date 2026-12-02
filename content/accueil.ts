@@ -36,9 +36,9 @@ const fr = {
     titre: ['Quatre métiers pour accompagner votre ', 'organisation', ''],
     items: [
       { titre: 'Formations professionnelles', texte: 'Des programmes structurés, orientés résultats, pour renforcer durablement les compétences de vos équipes, de vos managers et de vos dirigeants.', cle: 'catalogue', points: ['Catalogue à la carte', 'Formations sur mesure', 'Webinaires'] },
-      { titre: 'Conseil stratégique', texte: 'Des analyses, diagnostics et feuilles de route pour prendre des décisions éclairées et transformer votre organisation.', cle: 'diagnostic', points: ['Stratégie d’entreprise', 'Transformation organisationnelle', 'Gouvernance & conformité'] },
+      { titre: 'Conseil stratégique', texte: 'Des analyses, diagnostics et feuilles de route pour prendre des décisions éclairées et transformer votre organisation.', cle: 'conseil', points: ['Stratégie d’entreprise', 'Transformation organisationnelle', 'Gouvernance & conformité'] },
       { titre: 'Organisation de conférences', texte: 'Des rencontres qui réunissent décideurs et experts, de la conception à la réalisation, comme la Conférence des Ports Africains (COPAF).', cle: 'copaf', points: ['Programme et thématiques', 'Logistique complète', 'Support multilingue'] },
-      { titre: 'Études et recherches appliquées', texte: 'Des analyses rigoureuses et des données fiables pour éclairer vos décisions stratégiques et sécuriser vos investissements.', cle: 'recherche', points: ['Études de marché', 'Enquêtes sectorielles', 'Veille stratégique'] },
+      { titre: 'Études et recherches appliquées', texte: 'Des analyses rigoureuses et des données fiables pour éclairer vos décisions stratégiques et sécuriser vos investissements.', cle: 'etudes', points: ['Études de marché', 'Enquêtes sectorielles', 'Veille stratégique'] },
     ],
   },
 
@@ -149,9 +149,9 @@ const en: typeof fr = {
     titre: ['Four areas of work to support your ', 'organisation', ''],
     items: [
       { titre: 'Professional training', texte: 'Structured, results-oriented programmes that build lasting skills for your teams, managers and executives.', cle: 'catalogue', points: ['Open catalogue', 'Tailored training', 'Webinars'] },
-      { titre: 'Strategic advisory', texte: 'Analyses, assessments and roadmaps to make informed decisions and transform your organisation.', cle: 'diagnostic', points: ['Corporate strategy', 'Organisational transformation', 'Governance & compliance'] },
+      { titre: 'Strategic advisory', texte: 'Analyses, assessments and roadmaps to make informed decisions and transform your organisation.', cle: 'conseil', points: ['Corporate strategy', 'Organisational transformation', 'Governance & compliance'] },
       { titre: 'Conference organisation', texte: 'Events that bring decision-makers and experts together, from design to delivery, such as the Conference of African Ports (COPAF).', cle: 'copaf', points: ['Programme and topics', 'Full logistics', 'Multilingual support'] },
-      { titre: 'Studies and applied research', texte: 'Rigorous analysis and reliable data to inform your strategic decisions and secure your investments.', cle: 'recherche', points: ['Market studies', 'Sector surveys', 'Strategic intelligence'] },
+      { titre: 'Studies and applied research', texte: 'Rigorous analysis and reliable data to inform your strategic decisions and secure your investments.', cle: 'etudes', points: ['Market studies', 'Sector surveys', 'Strategic intelligence'] },
     ],
   },
 

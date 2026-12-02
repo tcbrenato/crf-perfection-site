@@ -12,7 +12,7 @@ export function Header() {
   const navRef = useRef<HTMLElement>(null);
   const { lang, t, l } = useI18n();
   const autre = lang === 'fr' ? 'en' : 'fr';
-  const activitesActif = ['activites', 'diagnostic', 'surmesure', 'recherche'].some((k) => pathname.replace(/\/$/, '') === l(k).replace(/\/$/, ''));
+  const actif = (k: string) => pathname.replace(/\/$/, '') === l(k).replace(/\/$/, '');
 
   useEffect(() => { setOpen(false); setSub(null); }, [pathname]);
   useEffect(() => {
@@ -34,26 +34,26 @@ export function Header() {
         <nav ref={navRef} className={`site-nav${open ? ' is-open' : ''}`} aria-label={t.navPrincipale} id="menu-principal">
           <ul className="site-nav__list">
             {NAV.map((item) =>
-              'children' in item ? (
-                <li key={item.cle} className="site-nav__item has-sub">
+              item.children ? (
+                <li key={item.label} className="site-nav__item has-sub">
                   <button
                     type="button"
-                    className={`site-nav__link${activitesActif ? ' is-active' : ''}`}
-                    aria-expanded={sub === item.cle}
-                    aria-controls="sous-menu-activites"
-                    onClick={() => setSub(sub === item.cle ? null : item.cle)}
+                    className={`site-nav__link${item.children.some((c) => actif(c.cle)) ? ' is-active' : ''}`}
+                    aria-expanded={sub === item.label}
+                    aria-controls={`sous-menu-${item.label}`}
+                    onClick={() => setSub(sub === item.label ? null : item.label)}
                   >
-                    {t.nav[item.label]} <ChevronDown aria-hidden="true" />
+                    {t.nav[item.label as keyof typeof t.nav]} <ChevronDown aria-hidden="true" />
                   </button>
-                  <ul id="sous-menu-activites" className="site-nav__sub" hidden={sub !== item.cle}>
+                  <ul id={`sous-menu-${item.label}`} className="site-nav__sub" hidden={sub !== item.label}>
                     {item.children.map((c) => (
-                      <li key={c.label}><NavLink end to={l(c.cle)} className="site-nav__sublink">{t.nav[c.label]}</NavLink></li>
+                      <li key={c.label}><NavLink end to={l(c.cle)} className="site-nav__sublink">{t.nav[c.label as keyof typeof t.nav]}</NavLink></li>
                     ))}
                   </ul>
                 </li>
               ) : (
-                <li key={item.cle} className="site-nav__item">
-                  <NavLink to={l(item.cle)} className={({ isActive }) => `site-nav__link${isActive ? ' is-active' : ''}`}>{t.nav[item.label]}</NavLink>
+                <li key={item.label} className="site-nav__item">
+                  <NavLink end={item.cle === 'accueil'} to={l(item.cle)} className={({ isActive }) => `site-nav__link${isActive ? ' is-active' : ''}`}>{t.nav[item.label as keyof typeof t.nav]}</NavLink>
                 </li>
               ),
             )}
@@ -70,7 +70,7 @@ export function Header() {
                 </span>
               ))}
             </div>
-            <Link to={l('contact')} className="btn btn--primary site-header__cta">{t.cta}</Link>
+            <Link to="/inscription?formule=conseil" className="btn btn--primary site-header__cta">{t.cta}</Link>
           </div>
         </nav>
 

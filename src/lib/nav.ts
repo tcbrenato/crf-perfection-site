@@ -1,16 +1,26 @@
-/** Navigation principale : ≤ 6 entrées (brief). Libellés dans src/i18n/ui.ts, chemins dans src/i18n/routes.ts. */
-export const NAV = [
-  { label: 'apropos', cle: 'apropos' },
+/** Navigation principale : 5 entrées (validées par le DG). Libellés dans src/i18n/ui.ts, chemins dans src/i18n/routes.ts. */
+export interface NavItem { label: string; cle: string; children?: { label: string; cle: string; hash?: string }[] }
+
+export const NAV: NavItem[] = [
+  { label: 'accueil', cle: 'accueil' },
   {
-    label: 'activites', cle: 'activites',
+    label: 'apropos', cle: 'apropos',
     children: [
-      { label: 'rubriques', cle: 'activites' },
-      { label: 'diagnostic', cle: 'diagnostic' },
-      { label: 'surmesure', cle: 'surmesure' },
-      { label: 'recherche', cle: 'recherche' },
+      { label: 'presentation', cle: 'apropos' },
+      // « Nos experts » est ajouté automatiquement quand le seuil de profils publiés est atteint (voir Header).
+      { label: 'devenirFormateur', cle: 'devenirFormateur' },
     ],
   },
-  { label: 'catalogue', cle: 'catalogue' },
-  { label: 'copaf', cle: 'copaf' },
+  {
+    label: 'offres', cle: 'activites',
+    children: [
+      { label: 'vueEnsemble', cle: 'activites' },
+      { label: 'formations', cle: 'formations' },
+      { label: 'conseil', cle: 'conseil' },
+      { label: 'etudes', cle: 'etudes' },
+      { label: 'evenements', cle: 'evenements' },
+    ],
+  },
   { label: 'contact', cle: 'contact' },
-] as const;
+  { label: 'inscription', cle: 'inscription' },
+];

@@ -298,3 +298,48 @@ a.npanel:hover { background: var(--c-navy-800); }
 .sondage__grille .field { display: grid; gap: 4px; font-size: var(--fs-sm); font-weight: 600; }
 .sondage__grille input { min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; font: inherit; font-weight: 400; }
 .sondage .form-error { color: var(--c-bordeaux); font-weight: 600; margin: 0; }
+
+/* — Pages d'offre (formations, conseil, études, événements) — */
+.btn--sm { padding: 0.5em 1em; font-size: var(--fs-sm); min-height: 40px; }
+.offre-section { scroll-margin-top: 90px; }
+.offre-sommaire-zone { padding-block: var(--s-3); }
+.offre-sommaire ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1); justify-content: center; }
+.offre-sommaire a { display: inline-flex; padding: 0.5em 1em; border-radius: var(--radius-pill); border: 1px solid var(--c-navy-100); background: var(--c-white); color: var(--c-navy); font-size: var(--fs-sm); font-weight: 600; text-decoration: none; }
+.offre-sommaire a:hover, .offre-sommaire a:focus-visible { border-color: var(--c-navy); }
+.offre-texte { display: grid; gap: var(--s-2); align-content: start; }
+.offre-texte .btn-row { justify-content: flex-start; }
+.offre-grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--s-6); align-items: start; }
+.offre-blocs { display: grid; gap: var(--s-2); }
+.offre-bloc__t { font-size: var(--fs-base); font-weight: 700; color: var(--c-navy); margin: 0 0 4px; }
+.offre-points { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.offre-points li::marker { color: var(--c-bordeaux); }
+.offre-liens { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); justify-content: center; margin-top: var(--s-3); }
+.offre-associees { display: grid; gap: var(--s-1); margin-top: var(--s-1); }
+.theme-filtres { display: flex; flex-wrap: wrap; gap: var(--s-1); justify-content: center; }
+.theme-filtre { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0.5em 1.1em; border-radius: var(--radius-pill); border: 1px solid var(--c-navy-100); background: var(--c-white); color: var(--c-navy); font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.theme-filtre:hover { border-color: var(--c-navy-200); }
+.theme-filtre[aria-pressed='true'] { background: var(--c-navy); border-color: var(--c-navy); color: var(--c-white); }
+.theme-filtre__n { min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--c-light); color: var(--c-navy); font-size: 12px; text-align: center; }
+.theme-filtre[aria-pressed='true'] .theme-filtre__n { background: rgba(255, 255, 255, 0.18); color: var(--c-white); }
+.mini-f-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.mini-f-liste--3 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.mini-f { padding: var(--s-3); gap: var(--s-1); }
+.mini-f--sec { background: var(--c-light); }
+.mini-f__tete { display: flex; align-items: center; gap: var(--s-1); }
+.mini-f__aussi { font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); }
+.mini-f__t { font-size: var(--fs-base); line-height: 1.35; margin: 0; }
+.mini-f__infos { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: var(--fs-sm); color: var(--text-muted); }
+.mini-f__infos li { display: flex; align-items: center; gap: 6px; }
+.mini-f__infos svg { width: 15px; height: 15px; flex: none; }
+.mini-f .btn-row { align-items: center; gap: var(--s-2); }
+.offres-cartes { align-items: stretch; }
+.offre-carte { gap: var(--s-1); }
+.offre-carte h2 a { color: inherit; text-decoration: none; }
+.offre-carte h2 a:hover { text-decoration: underline; }
+.offre-carte__icone { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--c-navy); color: var(--c-white); }
+.offre-carte__icone svg { width: 24px; height: 24px; }
+.offre-carte__liens { list-style: none; margin: var(--s-1) 0 0; padding: 0; display: grid; gap: 6px; }
+.offre-carte__liens a { color: var(--c-navy); font-weight: 600; font-size: var(--fs-sm); }
+@media (max-width: 960px) { .offre-grille { grid-template-columns: 1fr; gap: var(--s-4); } }
+.offre-texte > .btn { justify-self: start; }
+.offre-section > .container > .offre-texte, .offre-grille { scroll-margin-top: 90px; }

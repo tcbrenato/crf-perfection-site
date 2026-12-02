@@ -8,7 +8,7 @@ import { FORMATIONS } from '@content/catalogue';
 import { PROJETS_PUBLICS, DEMARCHE, PARTIE3 } from '@content/catalogue/contexte';
 import { organisationJsonLd } from '@/lib/jsonld';
 
-function PageHero({ eyebrow, children, lead, id }: { eyebrow: string; children: React.ReactNode; lead?: string; id: string }) {
+export function PageHero({ eyebrow, children, lead, id }: { eyebrow: string; children: React.ReactNode; lead?: string; id: string }) {
   return (
     <section className="section section--dark on-dark page-hero" aria-labelledby={id}>
       <div className="container hero__copy">
@@ -20,7 +20,7 @@ function PageHero({ eyebrow, children, lead, id }: { eyebrow: string; children: 
   );
 }
 
-function Cta() {
+export function Cta() {
   return (
     <section className="section section--dark on-dark">
       <div className="container cta">
@@ -78,91 +78,6 @@ export function About() {
 }
 
 /* — Nos activités — */
-export function Activites() {
-  return (
-    <>
-      <Seo path="/nos-activites" title="Nos activités : quatre rubriques" description="Conférence internationale (COPAF), diagnostic et conseil stratégique, formation sur mesure in-house et catalogue à la carte : le plan d'action 2027 de CRF Perfection." />
-      <PageHero id="ac-t" eyebrow="Structuration de nos activités" lead="Quatre rubriques pour le plan d’action 2027.">Quatre rubriques, un seul <span className="accent">positionnement</span></PageHero>
-      {RUBRIQUES.map((r, i) => (
-        <section key={r.num} className={`section ${i % 2 ? 'section--white' : 'section--light'}`} aria-labelledby={`r${r.num}`}>
-          <div className="container">
-            <div className="box box--narrow"><div className="prose" style={{ maxWidth: 'none' }}>
-            <span className="code code--navy" aria-hidden="true" style={{ justifySelf: 'start' }}>Rubrique {r.num}</span>
-              <h2 id={`r${r.num}`} className="h2">{r.titre}</h2>
-              <p className="lead">{r.intitule}</p>
-              <h3 className="fiche__h">Description</h3><p>{r.description}</p>
-              <h3 className="fiche__h">Objectif stratégique</h3><p>{r.objectif}</p>
-              <Link to={r.lien} className="link-arrow">En savoir plus <ArrowRight aria-hidden="true" /></Link>
-            </div></div>
-          </div>
-        </section>
-      ))}
-      <Cta />
-    </>
-  );
-}
-
-/* — Diagnostic & conseil — */
-export function Diagnostic() {
-  const r = RUBRIQUES[1];
-  const c = FORMATIONS.filter((f) => ['C1', 'C2', 'C3'].includes(f.code));
-  return (
-    <>
-      <Seo path="/nos-activites/diagnostic-conseil" title="Diagnostic et conseil stratégique" description="Audits de maturité digitale, audit de cyber-résilience, optimisation des processus logistiques et gouvernance des données : missions de diagnostic sur site pour les ports africains." />
-      <PageHero id="dg-t" eyebrow="Rubrique 2" lead={r.intitule}>Diagnostic et <span className="accent">conseil</span> stratégique</PageHero>
-      <section className="section section--light">
-        <div className="container split">
-          <div className="prose">
-            <h2 className="h2">Une feuille de route pour chaque port</h2>
-            <p>{r.description}</p>
-            <h3 className="fiche__h">Objectif stratégique</h3><p>{r.objectif}</p>
-            <h3 className="fiche__h">Notre approche</h3>
-            <p>Une collaboration étroite avec vos équipes, alliant une vision des tendances du secteur et une expertise opérationnelle pour des solutions concrètes et durables.</p>
-            <Link to="/contact?type=devis" className="btn btn--primary">Demander un diagnostic</Link>
-          </div>
-          <div className="photo"><Picture name="copaf26-jour3-immersion-244" alt="Lecture de la maquette du port de Casablanca lors de la COPAF 2026" sizes="(max-width: 900px) 90vw, 45vw" /></div>
-        </div>
-      </section>
-      <section className="section section--white">
-        <div className="container">
-          <div className="section-head"><span className="eyebrow">Formations associées</span><h2 className="h2">Faire le diagnostic avec vos <span className="accent">équipes</span></h2></div>
-          <ul className="grid grid--3" role="list">
-            {c.map((f) => <li key={f.code} className="card"><span className="badge">{f.reference}</span><h3 className="h3">{f.intitule}</h3><p className="card__text">{f.objectif}</p><Link to={`/formations/${f.slug}`} className="card__foot link-arrow">Voir la fiche <ArrowRight aria-hidden="true" /></Link></li>)}
-          </ul>
-        </div>
-      </section>
-      <Cta />
-    </>
-  );
-}
-
-/* — Recherche appliquée — (contenu de l'ancien site, sans chiffres non sourcés) */
-export function Recherche() {
-  const services = [
-    ['Études de marché', 'Analyses approfondies des tendances, opportunités et dynamiques de votre secteur pour des décisions éclairées.'],
-    ['Enquêtes sectorielles', 'Collecte de données primaires auprès de vos cibles pour une compréhension fine de leurs besoins et comportements.'],
-    ['Analyses socio-économiques', 'Évaluation des impacts sociaux et économiques pour guider vos projets de développement et investissements.'],
-    ['Veille stratégique', 'Surveillance continue de votre environnement pour anticiper les changements et saisir les opportunités.'],
-  ];
-  return (
-    <>
-      <Seo path="/nos-activites/recherche-appliquee" title="Recherche appliquée" description="Études de marché, enquêtes sectorielles, analyses socio-économiques et veille stratégique pour éclairer les décisions des autorités portuaires." />
-      <PageHero id="rc-t" eyebrow="Recherche appliquée" lead="Des analyses rigoureuses et des données fiables pour éclairer vos décisions stratégiques.">Des données fiables pour <span className="accent">décider</span></PageHero>
-      <section className="section section--light">
-        <div className="container">
-          <ul className="grid grid--4" role="list">{services.map(([t, d]) => <li key={t} className="card"><h2 className="h3">{t}</h2><p className="card__text">{d}</p></li>)}</ul>
-          <div className="prose" style={{ marginTop: 'var(--s-6)' }}>
-            <h2 className="h3">Notre méthodologie</h2>
-            <p><strong>Cadrage et collecte :</strong> définition des objectifs et recueil de données rigoureuses. <strong>Analyse et recommandations :</strong> traitement statistique et recommandations directement applicables.</p>
-            <Link to="/contact?type=devis" className="btn btn--primary">Demander une étude</Link>
-          </div>
-        </div>
-      </section>
-      <Cta />
-    </>
-  );
-}
-
 /* — Formations sur mesure — */
 export function SurMesure() {
   const b = FORMATIONS.filter((f) => f.famille === 'B');
@@ -188,7 +103,7 @@ export function SurMesure() {
           <div className="section-head"><span className="eyebrow">Séries par projet de port</span><h2 className="h2">Six programmes sur <span className="accent">devis</span></h2></div>
           <ul className="grid grid--3" role="list">
             {b.map((f) => <li key={f.code} className="card"><span className="badge">{f.reference}</span><h3 className="h3">{f.intitule}</h3><p className="card__text">{f.objectif}</p><p className="muted"><strong>Livrable :</strong> {f.livrable}</p>
-              <div className="card__foot btn-row"><Link to={`/contact?type=devis&code=${f.code}`} className="btn btn--primary">Demander un devis</Link><Link to={`/formations/${f.slug}`} className="link-arrow">Fiche <ArrowRight aria-hidden="true" /></Link></div></li>)}
+              <div className="card__foot btn-row"><Link to={`/inscription?code=${f.code}`} className="btn btn--primary">Demander une proposition</Link><Link to={`/formations/${f.slug}`} className="link-arrow">Fiche <ArrowRight aria-hidden="true" /></Link></div></li>)}
           </ul>
           <h3 className="h3" style={{ marginTop: 'var(--s-6)' }}>Projets publics concernés</h3>
           <div className="table-wrap"><table className="table">

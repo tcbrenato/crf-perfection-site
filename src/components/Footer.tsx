@@ -1,14 +1,15 @@
 import { Link } from 'react-router-dom';
 import { Mail, Phone, Globe } from 'lucide-react';
 import { SITE } from '@content/site';
-import { NAV } from '@/lib/nav';
+import { POSITIONNEMENT } from '@content/offres';
 import { useI18n } from '@/i18n';
 import { NewsletterForm } from '@/components/NewsletterForm';
 
 export function Footer() {
   const { lang, t, l } = useI18n();
   const annee = new Date().getFullYear();
-  const slogan = lang === 'en' ? 'Train. Advise. Inspire.' : SITE.slogan;
+  const slogan = lang === 'en' ? POSITIONNEMENT.accrocheEn : POSITIONNEMENT.accroche;
+  const sousTitre = lang === 'en' ? POSITIONNEMENT.sousTitreEn : POSITIONNEMENT.sousTitre;
   return (
     <footer className="site-footer section--dark on-dark">
       <div className="container site-footer__nl"><NewsletterForm /></div>
@@ -16,7 +17,7 @@ export function Footer() {
         <div className="site-footer__brand">
           <img src="/logos/crf-perfection-blanc.png" alt={SITE.nomLong} width="574" height="87" loading="lazy" />
           <p className="site-footer__slogan">{slogan}</p>
-          <p className="site-footer__text">{t.pied.metiers}</p>
+          <p className="site-footer__text">{sousTitre}</p>
         </div>
 
         <div>
@@ -33,10 +34,9 @@ export function Footer() {
         <div>
           <h2 className="site-footer__title">{t.pied.plan}</h2>
           <ul className="site-footer__links">
-            <li><Link to={l('accueil')}>{t.nav.accueil}</Link></li>
-            {NAV.map((n) => <li key={n.cle}><Link to={l(n.cle)}>{t.nav[n.label]}</Link></li>)}
-            <li><Link to={l('surmesure')}>{t.nav.surmesure}</Link></li>
-            <li><Link to={l('inscription')}>{t.nav.inscription}</Link></li>
+            {(['accueil', 'apropos', 'activites', 'formations', 'conseil', 'etudes', 'evenements', 'catalogue', 'contact', 'inscription', 'devenirFormateur'] as const).map((k) => (
+              <li key={k}><Link to={l(k)}>{k === 'activites' ? t.nav.offres : t.nav[k]}</Link></li>
+            ))}
           </ul>
         </div>
 

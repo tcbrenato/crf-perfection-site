@@ -11,11 +11,17 @@ RewriteRule ^ https://crfperfection.pro%{REQUEST_URI} [L,R=301]
 # Redirections 301 depuis l'ancien site (voir docs/REDIRECTIONS.md)
 RewriteRule ^about/company-overview/?$ /qui-sommes-nous/ [L,R=301]
 RewriteRule ^about/resources/?$ /qui-sommes-nous/ [L,R=301]
-RewriteRule ^professional-training-services/?$ /catalogue-2027/ [L,R=301]
-RewriteRule ^training-development-hub/?$ /catalogue-2027/ [L,R=301]
-RewriteRule ^strategic-consulting-services/?$ /nos-activites/diagnostic-conseil/ [L,R=301]
-RewriteRule ^research-studies-services/?$ /nos-activites/recherche-appliquee/ [L,R=301]
-RewriteRule ^conference-organization-services/?$ /copaf/ [L,R=301]
+RewriteRule ^professional-training-services/?$ /formations/ [L,R=301]
+RewriteRule ^training-development-hub/?$ /formations/ [L,R=301]
+RewriteRule ^strategic-consulting-services/?$ /conseil-accompagnement/ [L,R=301]
+RewriteRule ^research-studies-services/?$ /etudes-recherche/ [L,R=301]
+RewriteRule ^conference-organization-services/?$ /conferences-evenements/ [L,R=301]
+
+# Réorganisation par offres (décembre 2026)
+RewriteRule ^nos-activites/diagnostic-conseil/?$ /conseil-accompagnement/#diagnostic-maturite [L,R=301,NE]
+RewriteRule ^nos-activites/recherche-appliquee/?$ /etudes-recherche/ [L,R=301]
+RewriteRule ^en/what-we-do/advisory/?$ /en/advisory/ [L,R=301]
+RewriteRule ^en/what-we-do/applied-research/?$ /en/research/ [L,R=301]
 
 # Pages pré-rendues : /chemin → /chemin/index.html ; sinon 404 soignée
 RewriteCond %{REQUEST_FILENAME} !-f

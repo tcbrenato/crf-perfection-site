@@ -6,7 +6,8 @@ import { Inscription } from '@/pages/Inscription';
 import { Contact } from '@/pages/Contact';
 import { AdminApp } from '@/admin/AdminApp';
 import { SecretariatApp } from '@/secretariat/SecretariatApp';
-import { About, Activites, Diagnostic, Recherche, SurMesure, Copaf, Legal } from '@/pages/Content';
+import { About, SurMesure, Copaf, Legal } from '@/pages/Content';
+import { NosOffres, FormationsPage, ConseilPage, EtudesPage, EvenementsPage } from '@/pages/Offres';
 import { FORMATIONS } from '@content/catalogue';
 import { EnAttente } from '@/pages/EnAttente';
 import { Desinscription, Sondage } from '@/pages/Publiques';
@@ -17,9 +18,11 @@ export interface RouteDef { path: string; element: ReactElement }
 export const ROUTES: RouteDef[] = [
   { path: '/', element: <Home /> },
   { path: '/qui-sommes-nous', element: <About /> },
-  { path: '/nos-activites', element: <Activites /> },
-  { path: '/nos-activites/diagnostic-conseil', element: <Diagnostic /> },
-  { path: '/nos-activites/recherche-appliquee', element: <Recherche /> },
+  { path: '/nos-activites', element: <NosOffres /> },
+  { path: '/formations', element: <FormationsPage /> },
+  { path: '/conseil-accompagnement', element: <ConseilPage /> },
+  { path: '/etudes-recherche', element: <EtudesPage /> },
+  { path: '/conferences-evenements', element: <EvenementsPage /> },
   { path: '/formations-sur-mesure', element: <SurMesure /> },
   { path: '/catalogue-2027', element: <Catalogue /> },
   { path: '/copaf', element: <Copaf /> },
