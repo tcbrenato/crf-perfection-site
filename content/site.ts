@@ -92,4 +92,9 @@ export const EDITORIAL = {
   ],
   signature: 'Dr William Odah',
   fonction: 'Directeur Général, CRF Perfection',
+  /** Photos affichées dans la fenêtre « Le mot du DG » (fichiers images/source/<nom>.jpg ; validées par le DG le 02/12/2026). */
+  photos: [
+    { nom: 'dg-photo-1', alt: 'Le Directeur Général de CRF Perfection, Dr William Odah, entouré de participants' },
+    { nom: 'dg-photo-2', alt: 'Le Directeur Général de CRF Perfection, Dr William Odah, avec des personnalités' },
+  ],
 };

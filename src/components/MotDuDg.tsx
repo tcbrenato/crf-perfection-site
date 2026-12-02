@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Quote, ArrowRight } from 'lucide-react';
 import { EDITORIAL } from '@content/site';
+import { Picture, imageExiste } from '@/components/Picture';
 import type { Lang } from '@/i18n/routes';
 
 const FOCUSABLES = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
@@ -61,6 +62,13 @@ export function MotDuDg({ lang, libelles, variante = 'carte' }: { lang: Lang; li
             </div>
             <h2 id="motdg-titre" className="h3">{EDITORIAL.titre[0]}<span className="accent">{EDITORIAL.titre[1]}</span>{EDITORIAL.titre[2]}</h2>
             {lang === 'en' && libelles.note && <p className="muted">{libelles.note}</p>}
+            {EDITORIAL.photos.some((p) => imageExiste(p.nom)) && (
+              <div className="modale__photos">
+                {EDITORIAL.photos.filter((p) => imageExiste(p.nom)).map((p) => (
+                  <figure key={p.nom} className="modale__photo"><Picture name={p.nom} alt={p.alt} sizes="(max-width: 700px) 92vw, 22rem" position="50% 30%" /></figure>
+                ))}
+              </div>
+            )}
             <div id="motdg-texte" className="modale__texte prose" lang="fr">
               <p><em>{EDITORIAL.salutation}</em></p>
               {EDITORIAL.paragraphes.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}

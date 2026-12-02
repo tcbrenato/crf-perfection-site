@@ -2,6 +2,8 @@ import manifest from '@/generated/images.json';
 
 type Entry = { w: number; h: number; widths: number[] };
 const IMAGES = manifest as Record<string, Entry>;
+/** Vrai si la photo existe dans images/source (variantes générées). */
+export const imageExiste = (name: string) => name in IMAGES;
 
 interface Props {
   name: string;
