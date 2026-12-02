@@ -7,6 +7,7 @@ import { COPAF_2026, COPAF_2027 } from '@content/copaf';
 import { FORMATIONS } from '@content/catalogue';
 import { PROJETS_PUBLICS, DEMARCHE, PARTIE3 } from '@content/catalogue/contexte';
 import { organisationJsonLd } from '@/lib/jsonld';
+import { EXPERTS_VISIBLES } from '@content/formateurs';
 
 export function PageHero({ eyebrow, children, lead, id }: { eyebrow: string; children: React.ReactNode; lead?: string; id: string }) {
   return (
@@ -70,6 +71,17 @@ export function About() {
               <li key={t} className="npanel"><span className="npanel__icon" aria-hidden="true">{t[0]}</span><div><h3 className="npanel__title">{t}</h3><p className="npanel__text">{d}</p></div></li>
             ))}
           </ul>
+        </div>
+      </section>
+      <section id="experts" className="section section--white" aria-labelledby="exp-t">
+        <div className="container cta">
+          <span className="eyebrow">Notre réseau d’experts</span>
+          <h2 id="exp-t" className="h2">Des formateurs et consultants de <span className="accent">terrain</span></h2>
+          <p className="lead">Nos formations et nos missions s’appuient sur des consultants actifs, confrontés aux réalités du terrain. Vous êtes expert dans l’un de nos domaines ? Rejoignez notre réseau.</p>
+          <div className="btn-row">
+            {EXPERTS_VISIBLES && <Link to="/formateurs" className="btn btn--primary">Nos experts <ArrowRight aria-hidden="true" /></Link>}
+            <Link to="/devenir-formateur" className="btn btn--outline">Devenir formateur</Link>
+          </div>
         </div>
       </section>
       <Cta />
@@ -162,37 +174,3 @@ export function Copaf() {
 }
 
 /* — Pages légales (modèles à compléter) — */
-export function Legal({ kind }: { kind: 'mentions' | 'confidentialite' | 'conditions' }) {
-  const T = { mentions: 'Mentions légales', confidentialite: 'Politique de confidentialité', conditions: 'Conditions d’inscription' }[kind];
-  const path = { mentions: '/mentions-legales', confidentialite: '/confidentialite', conditions: '/conditions-inscription' }[kind];
-  return (
-    <>
-      <Seo path={path} title={T} description={`${T} du site crfperfection.pro.`} />
-      <section className="section section--light">
-        <div className="container prose legal">
-          <h1 className="h2">{T}</h1>
-          <p className="warn">Modèle à compléter et à valider par CRF Perfection.</p>
-          {kind === 'mentions' && <>
-            <h2 className="h3">Éditeur</h2><p>CRF Perfection. Raison sociale, forme juridique, numéro d’immatriculation et adresse du siège : [À FOURNIR]. Contact : {SITE.contact.email} · {SITE.contact.telephones[0].affiche}.</p>
-            <h2 className="h3">Directeur de la publication</h2><p>[À FOURNIR]</p>
-            <h2 className="h3">Hébergement</h2><p>Hostinger International Ltd. Coordonnées complètes : [À FOURNIR].</p>
-            <h2 className="h3">Propriété intellectuelle</h2><p>Les contenus, logos et photographies du site sont la propriété de CRF Perfection ou utilisés avec autorisation. Toute reproduction sans accord préalable est interdite.</p>
-          </>}
-          {kind === 'confidentialite' && <>
-            <h2 className="h3">Données collectées</h2><p>Les formulaires de contact, de devis et d’inscription collectent les informations que vous saisissez (identité, fonction, organisation, coordonnées, participants, formations choisies) ainsi que la date de votre consentement.</p>
-            <h2 className="h3">Finalités</h2><p>Répondre à votre demande, établir la facture proforma et organiser les formations. Aucune donnée n’est vendue ni cédée.</p>
-            <h2 className="h3">Conservation et hébergement</h2><p>Les données sont stockées chez Supabase (Union européenne, région eu-west-1), avec un accès réservé aux administrateurs de CRF Perfection. Durée de conservation : [À FOURNIR].</p>
-            <h2 className="h3">Vos droits</h2><p>Vous pouvez demander l’accès, la rectification ou la suppression de vos données à {SITE.contact.email}.</p>
-            <h2 className="h3">Stockage local</h2><p>Le site enregistre dans votre navigateur votre sélection de formations et le brouillon du formulaire d’inscription. Aucun cookie publicitaire ni outil de mesure d’audience n’est utilisé.</p>
-          </>}
-          {kind === 'conditions' && <>
-            <h2 className="h3">Nature de la demande</h2><p>Le formulaire en ligne constitue une demande d’inscription. Elle est confirmée après réception de la facture proforma réglée.</p>
-            <h2 className="h3">Tarifs</h2><p>Les coûts de participation sont ceux du catalogue 2027, par participant. L’hébergement n’est pas inclus.</p>
-            <h2 className="h3">Règlement</h2><p>Par virement bancaire sur facture proforma émise par CRF Perfection.</p>
-            <h2 className="h3">Annulation, report, remplacement d’un participant</h2><p>[À FOURNIR]</p>
-          </>}
-        </div>
-      </section>
-    </>
-  );
-}

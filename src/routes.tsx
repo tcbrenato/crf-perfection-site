@@ -6,8 +6,11 @@ import { Inscription } from '@/pages/Inscription';
 import { Contact } from '@/pages/Contact';
 import { AdminApp } from '@/admin/AdminApp';
 import { SecretariatApp } from '@/secretariat/SecretariatApp';
-import { About, SurMesure, Copaf, Legal } from '@/pages/Content';
+import { About, SurMesure, Copaf } from '@/pages/Content';
+import { Legal } from '@/pages/Legal';
 import { NosOffres, FormationsPage, ConseilPage, EtudesPage, EvenementsPage } from '@/pages/Offres';
+import { DevenirFormateur, FormateursPage, FormateurFiche } from '@/pages/Formateurs';
+import { PROFILS, EXPERTS_VISIBLES } from '@content/formateurs';
 import { FORMATIONS } from '@content/catalogue';
 import { EnAttente } from '@/pages/EnAttente';
 import { Desinscription, Sondage } from '@/pages/Publiques';
@@ -23,6 +26,9 @@ export const ROUTES: RouteDef[] = [
   { path: '/conseil-accompagnement', element: <ConseilPage /> },
   { path: '/etudes-recherche', element: <EtudesPage /> },
   { path: '/conferences-evenements', element: <EvenementsPage /> },
+  { path: '/devenir-formateur', element: <DevenirFormateur /> },
+  // Page « Nos experts » et fiches : seulement à partir du seuil de profils publiés
+  ...(EXPERTS_VISIBLES ? [{ path: '/formateurs', element: <FormateursPage /> }, ...PROFILS.map((p) => ({ path: `/formateurs/${p.slug}`, element: <FormateurFiche slug={p.slug} /> }))] : []),
   { path: '/formations-sur-mesure', element: <SurMesure /> },
   { path: '/catalogue-2027', element: <Catalogue /> },
   { path: '/copaf', element: <Copaf /> },

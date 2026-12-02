@@ -7,9 +7,10 @@
     "dev": "vite",
     "build:client": "vite build --outDir dist/client",
     "build:server": "vite build --ssr src/entry-server.tsx --outDir dist/server",
-    "build": "npm run images && npm run catalogue && npm run build:client && npm run build:server && node scripts/prerender.mjs",
+    "build": "npm run images && npm run catalogue && npm run formateurs && npm run build:client && npm run build:server && node scripts/prerender.mjs",
     "images": "node scripts/images.mjs",
     "catalogue": "node scripts/sync-catalogue.mjs",
+    "formateurs": "node scripts/sync-formateurs.mjs",
     "preview": "vite preview --outDir dist/client",
     "typecheck": "tsc --noEmit"
   },

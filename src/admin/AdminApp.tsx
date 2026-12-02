@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   LayoutDashboard, Inbox, Users, CalendarDays, Receipt, Mail, MessageSquare, History, Download, UserCog, Newspaper, ClipboardCheck,
-  Menu, RefreshCw, LogOut, Bell, X, Stamp,
+  Menu, RefreshCw, LogOut, Bell, X, Stamp, GraduationCap,
 } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { sessionCourante, sessionDepuisLien, sessionDepuisJeton, utiliserEspace, connexion, deconnexion, motDePasse, lienMotDePasse, NonConnecte, type Session } from './session';
@@ -15,10 +15,11 @@ import { Equipe } from './vues/Equipe';
 import { Formations } from './vues/Formations';
 import { Newsletter } from './vues/Newsletter';
 import { Sondages } from './vues/Sondages';
+import { Formateurs } from './vues/Formateurs';
 import { EspaceCourrier, VUES_COURRIER, type VueCourrier } from '@/secretariat/EspaceCourrier';
 import './admin.css';
 
-export type Vue = 'courriers' | 'tableau' | 'demandes' | 'messages' | 'email' | 'journal' | 'exports' | 'participants' | 'formations' | 'proforma' | 'equipe' | 'newsletter' | 'sondages';
+export type Vue = 'formateurs' | 'courriers' | 'tableau' | 'demandes' | 'messages' | 'email' | 'journal' | 'exports' | 'participants' | 'formations' | 'proforma' | 'equipe' | 'newsletter' | 'sondages';
 
 const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox; bientot?: boolean }[] }[] = [
   { titre: 'Menu principal', items: [
@@ -36,6 +37,7 @@ const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox;
   ] },
   { titre: 'Gestion', items: [
     { k: 'participants', label: 'Participants', icon: Users },
+    { k: 'formateurs', label: 'Formateurs', icon: GraduationCap },
     { k: 'formations', label: 'Formations & sessions', icon: CalendarDays },
     { k: 'proforma', label: 'Proformas', icon: Receipt },
   ] },
@@ -46,6 +48,7 @@ const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox;
   ] },
 ];
 const TITRES: Record<Vue, [string, string]> = {
+  formateurs: ['Formateurs', 'Réseau d’experts : candidatures, validation et publication'],
   courriers: ['Courrier', 'Arrivée, départ, classement et suivi (même espace que /secretariat)'],
   tableau: ['Tableau de bord', 'Vue d’ensemble des demandes'], demandes: ['Demandes', 'Inscriptions, devis et pré-inscriptions'],
   messages: ['Messages', 'Formulaire de contact du site'], email: ['Envoyer un e-mail', 'Un ou plusieurs destinataires'],
@@ -179,6 +182,7 @@ export function AdminApp() {
           {vue === 'newsletter' && <Newsletter campagneInitiale={ouverte} />}
           {vue === 'sondages' && <Sondages data={data} aller={aller} />}
           {vue === 'courriers' && <CourrierOnglets />}
+          {vue === 'formateurs' && <Formateurs />}
         </main>
       </div>
     </div>

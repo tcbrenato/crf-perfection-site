@@ -9,3 +9,4 @@ src/generated/images.json
 *.log
 .DS_Store
 crf-perfection-site.zip
+public/formateurs-photos/

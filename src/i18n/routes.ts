@@ -3,6 +3,7 @@
  * `pret: true` = la page anglaise est traduite ; sinon /en/... affiche un message d'attente (noindex).
  */
 import { FORMATIONS } from '@content/catalogue';
+import { EXPERTS_VISIBLES } from '@content/formateurs';
 
 export type Lang = 'fr' | 'en';
 
@@ -21,7 +22,7 @@ export const PAGES: PageDef[] = [
   { cle: 'copaf', fr: '/copaf', en: '/en/copaf', pret: false },
   { cle: 'inscription', fr: '/inscription', en: '/en/registration', pret: true },
   { cle: 'devenirFormateur', fr: '/devenir-formateur', en: '/en/become-a-trainer', pret: false },
-  { cle: 'formateurs', fr: '/formateurs', en: '/en/experts', pret: false },
+  ...(EXPERTS_VISIBLES ? [{ cle: 'formateurs', fr: '/formateurs', en: '/en/experts', pret: false }] : []),
   { cle: 'contact', fr: '/contact', en: '/en/contact', pret: false },
   { cle: 'mentions', fr: '/mentions-legales', en: '/en/legal-notice', pret: false },
   { cle: 'confidentialite', fr: '/confidentialite', en: '/en/privacy', pret: false },

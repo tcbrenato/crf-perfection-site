@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { NAV } from '@/lib/nav';
+import { EXPERTS_VISIBLES } from '@content/formateurs';
+
+/** « Nos experts » n'apparaît sous « Qui sommes-nous » qu'à partir du seuil de profils publiés. */
+const MENU = NAV.map((n) => (n.label === 'apropos' && EXPERTS_VISIBLES && n.children ? { ...n, children: [n.children[0], { label: 'experts', cle: 'formateurs' }, ...n.children.slice(1)] } : n));
 import { SITE } from '@content/site';
 import { useI18n, equivalent } from '@/i18n';
 
@@ -33,7 +37,7 @@ export function Header() {
 
         <nav ref={navRef} className={`site-nav${open ? ' is-open' : ''}`} aria-label={t.navPrincipale} id="menu-principal">
           <ul className="site-nav__list">
-            {NAV.map((item) =>
+            {MENU.map((item) =>
               item.children ? (
                 <li key={item.label} className="site-nav__item has-sub">
                   <button

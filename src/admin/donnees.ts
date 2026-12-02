@@ -73,6 +73,7 @@ export const ACTIONS: Record<string, string> = {
   demande_recue: 'Nouvelle demande reçue', statut_modifie: 'Statut modifié', note_ajoutee: 'Note ajoutée', archivee: 'Demande archivée',
   desarchivee: 'Demande désarchivée', participant_ajoute: 'Participant ajouté', participant_retire: 'Participant retiré', participant_statut: 'Statut d’un participant',
   proforma_creee: 'Proforma créée', proforma_statut: 'Statut de proforma', proforma_supprimee: 'Proforma supprimée',
+  formateur_candidature: 'Candidature formateur', formateur_statut: 'Statut d’un formateur', formateur_supprime: 'Formateur supprimé',
   courrier_cree: 'Courrier créé', courrier_statut: 'Statut d’un courrier', courrier_supprime: 'Courrier supprimé',
   formation_modifiee: 'Formation modifiée', site_publie: 'Publication du site', newsletter_envoyee: 'Newsletter envoyée',
   sondage_cree: 'Sondage créé', sondage_statut: 'Statut de sondage', sondage_supprime: 'Sondage supprimé',

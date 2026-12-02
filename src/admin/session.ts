@@ -147,18 +147,24 @@ export async function rpc<T = unknown>(nom: string, args: object): Promise<T> {
   return r.json();
 }
 
+/** Accès au stockage Supabase avec la session courante (espaces privés ou publics). */
+export function stockage(bucket: string) {
+  return {
+    async envoyer(chemin: string, f: Blob, type?: string) {
+      const r = await fetch(`${URL_}/storage/v1/object/${bucket}/${chemin}`, { method: 'POST', headers: await entetes({ 'Content-Type': type || f.type || 'application/octet-stream', 'x-upsert': 'true' }), body: f });
+      if (!r.ok) throw new Error(r.status === 413 ? 'Fichier trop lourd.' : 'Envoi du fichier refusé (type ou taille).');
+    },
+    async lire(chemin: string): Promise<Blob> {
+      const r = await fetch(`${URL_}/storage/v1/object/authenticated/${bucket}/${chemin}`, { headers: await entetes() });
+      if (!r.ok) throw new Error('Fichier introuvable.');
+      return r.blob();
+    },
+    async supprimer(chemin: string) {
+      await fetch(`${URL_}/storage/v1/object/${bucket}/${chemin}`, { method: 'DELETE', headers: await entetes() });
+    },
+    urlPublique: (chemin: string) => `${URL_}/storage/v1/object/public/${bucket}/${chemin}`,
+  };
+}
+
 /** Pièces scannées du courrier (stockage privé « courriers »). */
-export const fichiers = {
-  async envoyer(chemin: string, f: File) {
-    const r = await fetch(`${URL_}/storage/v1/object/courriers/${chemin}`, { method: 'POST', headers: await entetes({ 'Content-Type': f.type || 'application/octet-stream', 'x-upsert': 'true' }), body: f });
-    if (!r.ok) throw new Error(r.status === 413 ? 'Fichier trop lourd (15 Mo maximum).' : 'Envoi du fichier refusé (PDF, image ou Word uniquement).');
-  },
-  async lire(chemin: string): Promise<Blob> {
-    const r = await fetch(`${URL_}/storage/v1/object/authenticated/courriers/${chemin}`, { headers: await entetes() });
-    if (!r.ok) throw new Error('Fichier introuvable.');
-    return r.blob();
-  },
-  async supprimer(chemin: string) {
-    await fetch(`${URL_}/storage/v1/object/courriers/${chemin}`, { method: 'DELETE', headers: await entetes() });
-  },
-};
+export const fichiers = stockage('courriers');

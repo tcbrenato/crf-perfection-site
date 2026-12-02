@@ -362,3 +362,6 @@ button.adm-kpi:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -20p
   .adm-courrier__cadre iframe { display: none; }
   .adm-courrier__ouvrir { display: inline-flex; width: 100%; }
 }
+.formateur-adm__tete { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.formateur-adm__photo { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; background: var(--c-light); display: grid; place-items: center; color: var(--c-navy-200); flex: none; }
+.formateur-adm__photo svg { width: 34px; height: 34px; }
