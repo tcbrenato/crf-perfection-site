@@ -34,6 +34,6 @@ for (const route of routes) {
 const today = new Date().toISOString().slice(0, 10);
 await writeFile(path.join(CLIENT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexables
-    .map((r) => `  <url><loc>${SITE_URL}${r === '/' ? '/' : r + '/'}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-await writeFile(path.join(CLIENT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /secretariat/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+    .map((r) => `  <url><loc>${SITE_URL}${r === '/' ? '/' : r.replace(/\/+$/, '') + '/'}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+await writeFile(path.join(CLIENT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /secretariat/\nDisallow: /sondage/\nDisallow: /newsletter/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 console.log(`pré-rendu : ${routes.length} pages (${indexables.length} indexables)`);

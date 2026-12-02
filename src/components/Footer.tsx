@@ -59,7 +59,7 @@ export function Footer() {
         <ul className="site-footer__legal">
           <li><Link to={l('mentions')}>{t.pied.mentions}</Link></li>
           <li><Link to={l('confidentialite')}>{t.pied.confidentialite}</Link></li>
-          <li><Link to={`${l('confidentialite')}#cookies`}>Cookies</Link></li>
+          <li><Link to="/confidentialite#cookies" hrefLang="fr">Cookies</Link></li>
         </ul>
       </div>
     </footer>

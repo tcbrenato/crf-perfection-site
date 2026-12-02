@@ -1,0 +1,7 @@
+-- Appliquée le 02/12/2026 via l'outil de migration Supabase (nom : vivier_formateurs).
+-- Vivier de formateurs : table privée, fonction publique formateurs_publies(), journal, espaces de stockage.
+-- Voir le contenu exact dans l'historique des migrations Supabase du projet ; résumé :
+--   table formateurs (statut candidat → valide → publie / retire ; champs publics et privés séparés, RLS admin)
+--   parametres.formateurs_seuil = 8
+--   formateurs_publies() : profils publiés, champs publics uniquement + seuil (lecture anonyme)
+--   buckets : formateurs (privé : CV et photos d'origine), formateurs-public (photos des profils publiés)
