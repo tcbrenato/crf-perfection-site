@@ -390,3 +390,33 @@ a.npanel:hover { background: var(--c-navy-800); }
 .expert__meta svg { width: 15px; height: 15px; }
 .expert__bio { margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .experts { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+
+/* — Bandeau d'accueil allégé : tient dans le premier écran — */
+.cover--split { min-height: calc(100svh - var(--header-h)); display: flex; align-items: center; padding-block: clamp(2rem, 1rem + 4vh, 4.5rem); }
+.cover--split > .container { width: 100%; }
+.cover--split .cover__inner { gap: clamp(1rem, 0.6rem + 1.4vh, 1.75rem); max-width: 38rem; }
+.cover--split .cover__title { font-size: clamp(2.3rem, 1.1rem + 3.4vw, 4.1rem); line-height: 1.04; letter-spacing: -0.025em; }
+.cover--split .cover__lead { font-size: clamp(1.02rem, 0.95rem + 0.3vw, 1.2rem); max-width: 34rem; }
+.cover__boutons { gap: 12px; margin-top: 4px; }
+.cover__boutons .btn { min-height: 50px; }
+.motdg-bouton svg { width: 18px; height: 18px; }
+.cover--split .cover__frame { aspect-ratio: 1 / 0.82; max-height: calc(100svh - var(--header-h) - 7rem); margin-inline: auto; }
+.cover--split .cover__frame::after { background: none; }
+@media (max-width: 960px) {
+  .cover--split { min-height: 0; }
+  .cover--split .cover__frame { aspect-ratio: 16 / 10; max-height: none; }
+}
+@media (max-width: 520px) { .cover__boutons .btn { width: 100%; justify-content: center; } }
+
+/* Pays de la COPAF : drapeaux (et logos des ports quand ils sont fournis) */
+.countries li { justify-items: center; gap: 6px; }
+.drapeau { width: 54px; height: 36px; border-radius: 5px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 6px 14px -8px rgba(0, 0, 0, 0.6); margin-bottom: 6px; }
+.countries__logos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+.countries__logos img { height: 34px; width: auto; max-width: 96px; object-fit: contain; background: #fff; border-radius: 6px; padding: 3px 6px; }
+@media (min-width: 961px) {
+  .cover--split .cover__grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.9fr); gap: clamp(2rem, 1rem + 3vw, 4rem); }
+  .cover--split .cover__inner { max-width: 46rem; }
+  .cover--split .cover__title { font-size: clamp(2.4rem, 0.9rem + 2.9vw, 3.7rem); }
+  .cover__boutons { flex-wrap: nowrap; }
+  .cover__boutons .btn { padding-inline: 1.15em; white-space: nowrap; }
+}

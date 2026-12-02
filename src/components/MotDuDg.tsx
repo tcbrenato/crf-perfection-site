@@ -11,7 +11,7 @@ import type { Lang } from '@/i18n/routes';
 
 const FOCUSABLES = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
-export function MotDuDg({ lang, libelles }: { lang: Lang; libelles: { etiquette: string; ouvrir: string; fermer: string; note: string } }) {
+export function MotDuDg({ lang, libelles, variante = 'carte' }: { lang: Lang; libelles: { etiquette: string; ouvrir: string; fermer: string; note: string; bouton?: string }; variante?: 'carte' | 'bouton' }) {
   const [ouvert, setOuvert] = useState(false);
   const declencheur = useRef<HTMLButtonElement>(null);
   const boite = useRef<HTMLDivElement>(null);
@@ -37,6 +37,11 @@ export function MotDuDg({ lang, libelles }: { lang: Lang; libelles: { etiquette:
 
   return (
     <>
+      {variante === 'bouton' ? (
+        <button ref={declencheur} type="button" className="btn btn--outline motdg-bouton" onClick={() => setOuvert(true)} aria-haspopup="dialog">
+          <Quote aria-hidden="true" /> {libelles.bouton ?? libelles.ouvrir}
+        </button>
+      ) : (
       <button ref={declencheur} type="button" className="motdg" onClick={() => setOuvert(true)} aria-haspopup="dialog">
         <span className="motdg__icone" aria-hidden="true"><Quote /></span>
         <span className="motdg__txt">
@@ -45,6 +50,7 @@ export function MotDuDg({ lang, libelles }: { lang: Lang; libelles: { etiquette:
           <span className="motdg__lire">{libelles.ouvrir} <ArrowRight aria-hidden="true" /></span>
         </span>
       </button>
+      )}
 
       {ouvert && createPortal(
         <div className="modale" onMouseDown={(e) => { if (e.target === e.currentTarget) setOuvert(false); }}>

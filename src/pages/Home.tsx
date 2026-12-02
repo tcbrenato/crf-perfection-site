@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Download, Globe2, Target, LineChart, GraduationCap, Compass, Mic2, FlaskConical } from 'lucide-react';
 import { MotDuDg } from '@/components/MotDuDg';
+import { Drapeau, logoPort } from '@/components/Drapeau';
 import { Seo } from '@/lib/head';
 import { Picture } from '@/components/Picture';
 import { SITE } from '@content/site';
@@ -31,20 +32,18 @@ export function Home() {
       <section className="section section--dark on-dark cover cover--split" aria-labelledby="hero-titre">
         <div className="container cover__grid">
           <div className="cover__inner">
-            <span className="eyebrow">{x.metiers}</span>
             <h1 id="hero-titre" className="cover__title"><T t={x.titre} /></h1>
             <p className="cover__lead">{x.chapo}</p>
-            <div className="btn-row">
+            <div className="btn-row cover__boutons">
               <Link to={l('activites')} className="btn btn--white">{x.ctaServices} <ArrowRight aria-hidden="true" /></Link>
               <Link to={`${l('inscription')}?formule=conseil`} className="btn btn--primary">{x.ctaProjet}</Link>
+              <MotDuDg lang={lang} libelles={x.motDg} variante="bouton" />
             </div>
-            <MotDuDg lang={lang} libelles={x.motDg} />
           </div>
           <figure className="cover__media">
             <div className="cover__frame">
               <Picture name="copaf26-jour3-immersion-049" alt={x.heroAlt} priority sizes="(max-width: 960px) 92vw, 44vw" position="50% 40%" />
             </div>
-            <figcaption className="cover__badge"><span className="cover__badge-dot" aria-hidden="true" />{x.slogan}</figcaption>
           </figure>
         </div>
       </section>
@@ -164,7 +163,16 @@ export function Home() {
             <Picture name="copaf26-jour3-immersion-142" alt={x.copaf.photoAlt} sizes="(max-width: 960px) 100vw, 56rem" />
           </div>
           <ul className="countries box--narrow" style={{ marginTop: 'var(--s-3)' }} aria-label={x.copaf.paysLabel}>
-            {x.copaf.pays.map((p, i) => <li key={p.pays} {...rv(i)}><strong>{p.pays}</strong><span>{p.detail}</span></li>)}
+            {x.copaf.pays.map((p, i) => {
+              const logos = p.ports.map(logoPort).filter(Boolean) as string[];
+              return (
+                <li key={p.pays} {...rv(i)}>
+                  <Drapeau code={p.code} nom={p.pays} />
+                  <strong>{p.pays}</strong><span>{p.detail}</span>
+                  {logos.length > 0 && <span className="countries__logos">{logos.map((src) => <img key={src} src={src} alt="" loading="lazy" />)}</span>}
+                </li>
+              );
+            })}
           </ul>
           <div className="cta" style={{ marginTop: 'var(--s-4)' }} data-reveal>
             <span className="pill-solid">{x.copaf.bilan}</span>

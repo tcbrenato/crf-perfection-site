@@ -15,7 +15,7 @@ const fr = {
   chapo: 'CRF Perfection accompagne les ports et les institutions dans leur montée en compétences et leur transformation : formation, conseil, études et conférences.',
   ctaServices: 'Voir nos offres',
   ctaProjet: 'Demander une proposition',
-  motDg: { etiquette: 'Le mot du DG', ouvrir: 'Lire le mot du Directeur Général', fermer: 'Fermer', note: '' },
+  motDg: { etiquette: 'Le mot du DG', ouvrir: 'Lire le mot du Directeur Général', bouton: 'Lire le mot du DG', fermer: 'Fermer', note: '' },
   faisons: {
     eyebrow: 'Nos offres',
     titre: ['Ce que nous faisons ', 'réellement', ''],
@@ -79,8 +79,9 @@ const fr = {
     photoAlt: 'Les participants de la COPAF 2026 sur la terrasse surplombant le port de Casablanca',
     paysLabel: 'Pays et autorités portuaires participants',
     pays: [
-      { pays: 'Nigéria', detail: 'NPA' }, { pays: 'Sierra Leone', detail: 'Autorité portuaire' },
-      { pays: 'Côte d’Ivoire', detail: 'Abidjan · San Pedro' }, { pays: 'Togo', detail: 'Lomé' }, { pays: 'Maroc', detail: 'Pays hôte' },
+      { code: 'ng', pays: 'Nigéria', detail: 'NPA', ports: ['npa'] }, { code: 'sl', pays: 'Sierra Leone', detail: 'Autorité portuaire', ports: ['slpa'] },
+      { code: 'ci', pays: 'Côte d’Ivoire', detail: 'Abidjan · San Pedro', ports: ['abidjan', 'san-pedro'] }, { code: 'tg', pays: 'Togo', detail: 'Lomé', ports: ['lome'] },
+      { code: 'ma', pays: 'Maroc', detail: 'Pays hôte', ports: ['casablanca'] },
     ],
     bilan: '5 autorités portuaires, 4 pays',
     annonce: 'Rendez-vous à la COPAF 2027, 2ᵉ édition, en partenariat avec la PMAESA : panels exécutifs et immersion technique.',
@@ -115,7 +116,7 @@ const en: typeof fr = {
   chapo: 'CRF Perfection supports ports and institutions in building skills and driving transformation: training, advisory, studies and conferences.',
   ctaServices: 'See what we offer',
   ctaProjet: 'Request a proposal',
-  motDg: { etiquette: 'A word from the Director General', ouvrir: 'Read the Director General’s message', fermer: 'Close', note: 'The full editorial is currently available in French.' },
+  motDg: { etiquette: 'A word from the Director General', ouvrir: 'Read the Director General’s message', bouton: 'A word from the DG', fermer: 'Close', note: 'The full editorial is currently available in French.' },
   faisons: {
     eyebrow: 'What we offer',
     titre: ['What we ', 'actually', ' do'],
@@ -179,8 +180,9 @@ const en: typeof fr = {
     photoAlt: 'COPAF 2026 participants on the terrace overlooking the port of Casablanca',
     paysLabel: 'Participating countries and port authorities',
     pays: [
-      { pays: 'Nigeria', detail: 'NPA' }, { pays: 'Sierra Leone', detail: 'Port authority' },
-      { pays: 'Côte d’Ivoire', detail: 'Abidjan · San Pedro' }, { pays: 'Togo', detail: 'Lomé' }, { pays: 'Morocco', detail: 'Host country' },
+      { code: 'ng', pays: 'Nigeria', detail: 'NPA', ports: ['npa'] }, { code: 'sl', pays: 'Sierra Leone', detail: 'Port authority', ports: ['slpa'] },
+      { code: 'ci', pays: 'Côte d’Ivoire', detail: 'Abidjan · San Pedro', ports: ['abidjan', 'san-pedro'] }, { code: 'tg', pays: 'Togo', detail: 'Lomé', ports: ['lome'] },
+      { code: 'ma', pays: 'Morocco', detail: 'Host country', ports: ['casablanca'] },
     ],
     bilan: '5 port authorities, 4 countries',
     annonce: 'See you at COPAF 2027, the 2nd edition, in partnership with PMAESA: executive panels and technical immersion.',
