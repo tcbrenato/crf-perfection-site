@@ -7,7 +7,7 @@ import { EXPERTS_VISIBLES } from '@content/formateurs';
 /** « Nos experts » n'apparaît sous « Qui sommes-nous » qu'à partir du seuil de profils publiés. */
 const MENU = NAV.map((n) => (n.label === 'apropos' && EXPERTS_VISIBLES && n.children ? { ...n, children: [n.children[0], { label: 'experts', cle: 'formateurs' }, ...n.children.slice(1)] } : n));
 import { SITE } from '@content/site';
-import { useI18n, equivalent } from '@/i18n';
+import { useI18n, equivalent, localiser } from '@/i18n';
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -74,7 +74,7 @@ export function Header() {
                 </span>
               ))}
             </div>
-            <Link to="/inscription?formule=conseil" className="btn btn--primary site-header__cta">{t.cta}</Link>
+            <Link to={localiser("/inscription?formule=conseil", lang)} className="btn btn--primary site-header__cta">{t.cta}</Link>
           </div>
         </nav>
 

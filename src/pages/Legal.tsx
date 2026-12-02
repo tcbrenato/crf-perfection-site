@@ -6,28 +6,38 @@
 import { Link } from 'react-router-dom';
 import { Seo } from '@/lib/head';
 import { SITE } from '@content/site';
+import { useI18n } from '@/i18n';
 
 const AF = '[À FOURNIR]';
 const MAJ = 'décembre 2026';
+const MAJ_EN = 'December 2026';
+const TBP = '[TO BE PROVIDED]';
 
 export function Legal({ kind }: { kind: 'mentions' | 'confidentialite' | 'conditions' }) {
-  const T = { mentions: 'Mentions légales', confidentialite: 'Politique de confidentialité et protection des données', conditions: 'Conditions d’inscription' }[kind];
-  const path = { mentions: '/mentions-legales', confidentialite: '/confidentialite', conditions: '/conditions-inscription' }[kind];
-  const desc = {
+  const { en, L, lang } = useI18n();
+  const T = en
+    ? { mentions: 'Legal notice', confidentialite: 'Privacy and data protection policy', conditions: 'Registration terms' }[kind]
+    : { mentions: 'Mentions légales', confidentialite: 'Politique de confidentialité et protection des données', conditions: 'Conditions d’inscription' }[kind];
+  const path = L({ mentions: '/mentions-legales', confidentialite: '/confidentialite', conditions: '/conditions-inscription' }[kind]);
+  const desc = en ? {
+    mentions: 'Legal notice of the crfperfection.pro website: publisher, identification, hosting, intellectual property.',
+    confidentialite: 'How CRF Perfection processes your personal data: purposes, legal bases, retention periods, recipients, security, your rights (GDPR), cookies and local storage.',
+    conditions: 'Terms of registration for CRF Perfection courses: nature of the request, fees, payment, cancellation.',
+  }[kind] : {
     mentions: 'Mentions légales du site crfperfection.pro : éditeur, identification, hébergement, propriété intellectuelle.',
     confidentialite: 'Comment CRF Perfection traite vos données personnelles : finalités, bases légales, durées de conservation, destinataires, sécurité, vos droits (RGPD), cookies et stockage local.',
     conditions: 'Conditions d’inscription aux formations CRF Perfection : nature de la demande, tarifs, règlement, annulation.',
   }[kind];
   return (
     <>
-      <Seo path={path} title={T} description={desc} />
+      <Seo path={path} lang={lang} title={T} description={desc} />
       <section className="section section--light">
         <div className="container prose legal">
           <h1 className="h2">{T}</h1>
-          <p className="muted">Dernière mise à jour : {MAJ}.</p>
-          {kind === 'mentions' && <Mentions />}
-          {kind === 'confidentialite' && <Confidentialite />}
-          {kind === 'conditions' && <Conditions />}
+          <p className="muted">{en ? `Last updated: ${MAJ_EN}.` : `Dernière mise à jour : ${MAJ}.`}</p>
+          {kind === 'mentions' && (en ? <MentionsEn /> : <Mentions />)}
+          {kind === 'confidentialite' && (en ? <ConfidentialiteEn /> : <Confidentialite />)}
+          {kind === 'conditions' && (en ? <ConditionsEn /> : <Conditions />)}
         </div>
       </section>
     </>
@@ -113,5 +123,88 @@ function Conditions() {
     <h2 className="h3">Règlement</h2><p>Par virement bancaire sur facture proforma émise par CRF Perfection.</p>
     <h2 className="h3">Annulation, report, remplacement d’un participant</h2><p>{AF}</p>
     <h2 className="h3">Données personnelles</h2><p>Voir la <Link to="/confidentialite">politique de confidentialité</Link>.</p>
+  </>;
+}
+
+/* — English versions (translation of the French texts above) — */
+function MentionsEn() {
+  return <>
+    <h2 className="h3">Website publisher</h2>
+    <p>CRF Perfection, Research and Training Centre (Centre de Recherche et de Formation).<br />
+      Identifiers: Tax ID 87015034851 · RCCM RB COT/15-B-13727.<br />
+      Legal form and registered office address: {TBP}.<br />
+      Contact: <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a> · {SITE.contact.telephones.map((t) => t.affiche).join(' · ')}.</p>
+    <h2 className="h3">Publication director</h2><p>{TBP}</p>
+    <h2 className="h3">Hosting</h2><p>Website: Hostinger International Ltd. Full contact details: {TBP}.<br />Database, files and forms: Supabase (European Union, eu-west-1 region).</p>
+    <h2 className="h3">Intellectual property</h2><p>The content, logos and photographs on this website are the property of CRF Perfection or are used with permission. Any reproduction without prior consent is prohibited.</p>
+    <h2 className="h3">Personal data</h2><p>See the <Link to="/en/privacy">privacy and data protection policy</Link>.</p>
+  </>;
+}
+
+function ConfidentialiteEn() {
+  const traitements: [string, string, string, string][] = [
+    ['Registration and proposal requests (“Registration” form)', 'Identity, position, organisation, country, e-mail, phone, courses or offer concerned, stated need, message, date of consent', 'Pre-contractual measures taken at your request', TBP],
+    ['Messages sent through the contact form', 'Identity, position, organisation, country, contact details, message', 'Pre-contractual measures or legitimate interest in responding to requests', TBP],
+    ['Newsletter', 'E-mail, language, date of consent', 'Consent', 'Until you unsubscribe (link included in every mailing)'],
+    ['Surveys and evaluations', 'Answers; name, organisation and e-mail if you choose to provide them', 'Consent', TBP],
+    ['Applications to the network of experts (trainers)', 'See the dedicated section below', 'Consent', 'See the dedicated section below'],
+    ['Organisation of courses and invoicing', 'Registered participants, contact details, invoicing information', 'Performance of the contract; legal accounting obligations', TBP],
+  ];
+  return <>
+    <h2 className="h3">Data controller</h2>
+    <p>CRF Perfection (Tax ID 87015034851 · RCCM RB COT/15-B-13727), registered office address: {TBP}. For any question about your data: <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>. Data protection contact: {TBP}.</p>
+
+    <h2 className="h3">Data processed, purposes, legal bases and retention periods</h2>
+    <p>We only collect the data needed for each purpose. No data is sold or transferred to third parties for commercial purposes.</p>
+    <div className="table-wrap"><table className="table">
+      <thead><tr><th scope="col">Purpose</th><th scope="col">Data</th><th scope="col">Legal basis</th><th scope="col">Retention period</th></tr></thead>
+      <tbody>{traitements.map((t) => <tr key={t[0]}>{t.map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody>
+    </table></div>
+
+    <h2 className="h3">Recipients and processors</h2>
+    <p>Your data is accessible only to authorised members of the CRF Perfection team (named accounts). It is hosted and processed by service providers acting on our behalf:</p>
+    <ul>
+      <li><strong>Supabase</strong>: database, files and forms, hosted in the European Union (eu-west-1 region);</li>
+      <li><strong>Resend</strong>: sending of confirmation and notification e-mails and of the newsletter;</li>
+      <li><strong>Hostinger</strong>: website hosting.</li>
+    </ul>
+    <h2 className="h3">Transfers outside the European Union</h2>
+    <p>CRF Perfection is headquartered in the United States, with offices in Africa; some service providers are based outside the European Union. Where data is accessed or transferred outside the European Union, these transfers are covered by appropriate safeguards: {TBP}.</p>
+
+    <h2 className="h3">Security</h2>
+    <p>The website is served over HTTPS. Data is protected by strict access rules: only authorised accounts can view it. CVs and attached documents are kept in private storage spaces and are never accessible through a public link. Forms are protected against automated submissions.</p>
+
+    <h2 className="h3">Your rights</h2>
+    <p>In accordance with the General Data Protection Regulation (GDPR) and applicable laws, you have the right to access, rectify and erase your data, to restrict its processing, to object to it and to data portability. Where processing is based on your consent, you may withdraw it at any time, without affecting the lawfulness of processing carried out before the withdrawal.</p>
+    <p>To exercise your rights, write to <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>, specifying your request. You will receive a reply within one month. If you consider that your rights have not been respected, you may lodge a complaint with the competent data protection authority: {TBP}.</p>
+
+    <h2 id="formateurs" className="h3">Applications to the network of experts (trainers)</h2>
+    <p><strong>Purposes.</strong> To review your application, offer you training or advisory missions and, only if your profile is approved, publish on the website a profile including your name, photo, title, biography, fields, languages and country.</p>
+    <p><strong>Private data.</strong> Your CV, e-mail, phone number, degrees, availability and any agreed fee are never published. Your CV is stored in a private space, accessible only to the CRF Perfection team.</p>
+    <p><strong>Legal basis.</strong> Your consent, collected when you apply (two separate boxes: data processing, profile publication).</p>
+    <p><strong>Retention.</strong> {TBP}</p>
+    <p><strong>Right of withdrawal.</strong> You may at any time request the modification or removal of your published profile, or the complete deletion of your application (including your CV and photo), by writing to <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>. The removal of a profile takes effect on the website at the next publication, within a maximum of {TBP}.</p>
+
+    <h2 id="cookies" className="h3">Cookies and local storage</h2>
+    <p>The website uses <strong>no advertising cookies, no audience measurement tools and no third-party trackers</strong>. No consent banner is therefore required.</p>
+    <p>It only stores in your browser (local storage), for the operation of the service you request:</p>
+    <ul>
+      <li>your selection of courses and the draft of the registration form, so that you do not lose what you have entered;</li>
+      <li>for the areas reserved for the team (administration, secretariat): the login session.</li>
+    </ul>
+    <p>You can delete this information at any time from your browser settings.</p>
+
+    <h2 className="h3">Changes</h2>
+    <p>This policy may be updated, in particular when a new processing operation is introduced. The date of the last update appears at the top of the page.</p>
+  </>;
+}
+
+function ConditionsEn() {
+  return <>
+    <h2 className="h3">Nature of the request</h2><p>The online form constitutes a registration or proposal request. A registration is confirmed once the pro forma invoice has been paid.</p>
+    <h2 className="h3">Fees</h2><p>Participation fees are those of the 2027 catalogue, per participant. Accommodation is not included.</p>
+    <h2 className="h3">Payment</h2><p>By bank transfer against a pro forma invoice issued by CRF Perfection.</p>
+    <h2 className="h3">Cancellation, postponement, replacement of a participant</h2><p>{TBP}</p>
+    <h2 className="h3">Personal data</h2><p>See the <Link to="/en/privacy">privacy policy</Link>.</p>
   </>;
 }

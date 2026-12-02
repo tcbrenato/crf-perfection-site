@@ -15,13 +15,13 @@ export const organisationJsonLd = () => ({
   ...(SITE.reseaux.length ? { sameAs: SITE.reseaux.map((r) => r.url) } : {}),
 });
 
-export const courseJsonLd = (f: Formation) => ({
+export const courseJsonLd = (f: Formation, chemin = `/formations/${f.slug}`) => ({
   '@context': 'https://schema.org',
   '@type': 'Course',
   name: f.intitule,
   courseCode: f.reference,
   description: f.objectif ?? f.intitule,
-  url: `${SITE.url}/formations/${f.slug}`,
+  url: `${SITE.url}${chemin}`,
   provider: { '@type': 'Organization', name: SITE.nom, sameAs: SITE.url },
   inLanguage: 'fr',
   ...(f.sessions.length ? {

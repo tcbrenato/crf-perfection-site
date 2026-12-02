@@ -6,7 +6,7 @@ import { useI18n } from '@/i18n';
 import { NewsletterForm } from '@/components/NewsletterForm';
 
 export function Footer() {
-  const { lang, t, l } = useI18n();
+  const { lang, t, l, L } = useI18n();
   const annee = new Date().getFullYear();
   const slogan = lang === 'en' ? POSITIONNEMENT.accrocheEn : POSITIONNEMENT.accroche;
   const sousTitre = lang === 'en' ? POSITIONNEMENT.sousTitreEn : POSITIONNEMENT.sousTitre;
@@ -43,8 +43,8 @@ export function Footer() {
         <div>
           <h2 className="site-footer__title">{t.pied.implantation}</h2>
           <p className="site-footer__text">
-            {t.pied.siege} : {t.pays[SITE.implantation.siege]}.<br />
-            {t.pied.agences} : {SITE.implantation.agences.map((a) => t.pays[a] ?? a).join(', ')}.
+            {t.pied.siege}{lang === 'en' ? ': ' : ' : '}{t.pays[SITE.implantation.siege]}.<br />
+            {t.pied.agences}{lang === 'en' ? ': ' : ' : '}{SITE.implantation.agences.map((a) => t.pays[a] ?? a).join(', ')}.
           </p>
           {SITE.reseaux.length > 0 && (
             <ul className="site-footer__links">
@@ -59,7 +59,7 @@ export function Footer() {
         <ul className="site-footer__legal">
           <li><Link to={l('mentions')}>{t.pied.mentions}</Link></li>
           <li><Link to={l('confidentialite')}>{t.pied.confidentialite}</Link></li>
-          <li><Link to="/confidentialite#cookies" hrefLang="fr">Cookies</Link></li>
+          <li><Link to={L("/confidentialite#cookies")}>Cookies</Link></li>
         </ul>
       </div>
     </footer>

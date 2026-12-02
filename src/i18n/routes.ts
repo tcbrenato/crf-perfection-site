@@ -11,23 +11,23 @@ export interface PageDef { cle: string; fr: string; en: string; pret: boolean }
 
 export const PAGES: PageDef[] = [
   { cle: 'accueil', fr: '/', en: '/en/', pret: true },
-  { cle: 'apropos', fr: '/qui-sommes-nous', en: '/en/about', pret: false },
-  { cle: 'activites', fr: '/nos-activites', en: '/en/what-we-do', pret: false },
-  { cle: 'formations', fr: '/formations', en: '/en/training', pret: false },
-  { cle: 'conseil', fr: '/conseil-accompagnement', en: '/en/advisory', pret: false },
-  { cle: 'etudes', fr: '/etudes-recherche', en: '/en/research', pret: false },
-  { cle: 'evenements', fr: '/conferences-evenements', en: '/en/events', pret: false },
-  { cle: 'surmesure', fr: '/formations-sur-mesure', en: '/en/in-house-training', pret: false },
-  { cle: 'catalogue', fr: '/catalogue-2027', en: '/en/catalogue-2027', pret: false },
-  { cle: 'copaf', fr: '/copaf', en: '/en/copaf', pret: false },
+  { cle: 'apropos', fr: '/qui-sommes-nous', en: '/en/about', pret: true },
+  { cle: 'activites', fr: '/nos-activites', en: '/en/what-we-do', pret: true },
+  { cle: 'formations', fr: '/formations', en: '/en/training', pret: true },
+  { cle: 'conseil', fr: '/conseil-accompagnement', en: '/en/advisory', pret: true },
+  { cle: 'etudes', fr: '/etudes-recherche', en: '/en/research', pret: true },
+  { cle: 'evenements', fr: '/conferences-evenements', en: '/en/events', pret: true },
+  { cle: 'surmesure', fr: '/formations-sur-mesure', en: '/en/in-house-training', pret: true },
+  { cle: 'catalogue', fr: '/catalogue-2027', en: '/en/catalogue-2027', pret: true },
+  { cle: 'copaf', fr: '/copaf', en: '/en/copaf', pret: true },
   { cle: 'inscription', fr: '/inscription', en: '/en/registration', pret: true },
-  { cle: 'devenirFormateur', fr: '/devenir-formateur', en: '/en/become-a-trainer', pret: false },
-  ...(EXPERTS_VISIBLES ? [{ cle: 'formateurs', fr: '/formateurs', en: '/en/experts', pret: false }] : []),
-  { cle: 'contact', fr: '/contact', en: '/en/contact', pret: false },
-  { cle: 'mentions', fr: '/mentions-legales', en: '/en/legal-notice', pret: false },
-  { cle: 'confidentialite', fr: '/confidentialite', en: '/en/privacy', pret: false },
-  { cle: 'conditions', fr: '/conditions-inscription', en: '/en/registration-terms', pret: false },
-  ...FORMATIONS.map((f) => ({ cle: `formation:${f.code}`, fr: `/formations/${f.slug}`, en: `/en/courses/${f.slug}`, pret: false })),
+  { cle: 'devenirFormateur', fr: '/devenir-formateur', en: '/en/become-a-trainer', pret: true },
+  ...(EXPERTS_VISIBLES ? [{ cle: 'formateurs', fr: '/formateurs', en: '/en/experts', pret: true }] : []),
+  { cle: 'contact', fr: '/contact', en: '/en/contact', pret: true },
+  { cle: 'mentions', fr: '/mentions-legales', en: '/en/legal-notice', pret: true },
+  { cle: 'confidentialite', fr: '/confidentialite', en: '/en/privacy', pret: true },
+  { cle: 'conditions', fr: '/conditions-inscription', en: '/en/registration-terms', pret: true },
+  ...FORMATIONS.map((f) => ({ cle: `formation:${f.code}`, fr: `/formations/${f.slug}`, en: `/en/courses/${f.slug}`, pret: true })),
 ];
 
 const sans = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p);
@@ -48,3 +48,13 @@ export function equivalent(pathname: string, cible: Lang): string {
 }
 
 export const pageDe = (pathname: string) => PAGES.find((x) => sans(x.fr) === sans(pathname) || sans(x.en) === sans(pathname));
+
+/** Chemin français (avec ?requête et #ancre éventuelles) converti dans la langue demandée. */
+export function localiser(chemin: string, lang: Lang): string {
+  if (lang === 'fr') return chemin;
+  const i = chemin.search(/[?#]/);
+  const base = i < 0 ? chemin : chemin.slice(0, i);
+  const reste = i < 0 ? '' : chemin.slice(i);
+  const p = PAGES.find((x) => sans(x.fr) === sans(base));
+  return p ? p.en + reste : chemin;
+}

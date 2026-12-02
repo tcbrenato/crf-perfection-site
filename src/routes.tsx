@@ -42,8 +42,10 @@ export const ROUTES: RouteDef[] = [
   { path: '/newsletter/desinscription', element: <Desinscription /> },
   { path: '/sondage', element: <Sondage /> },
   ...FORMATIONS.map((f) => ({ path: `/formations/${f.slug}`, element: <FormationPage slug={f.slug} /> })),
-  // Versions anglaises : traduites (pret) ou page d'attente
-  { path: '/en/', element: <Home /> },
-  { path: '/en/registration', element: <Inscription /> },
-  ...PAGES.filter((p) => !p.pret).map((p) => ({ path: p.en, element: <EnAttente fr={p.fr} en={p.en} /> })),
 ];
+
+// Versions anglaises : mêmes composants (la langue est lue dans l'URL) ; page d'attente si une page n'est pas encore traduite.
+ROUTES.push(...PAGES.map((p) => {
+  const fr = ROUTES.find((r) => r.path === p.fr);
+  return { path: p.en, element: p.pret && fr ? fr.element : <EnAttente fr={p.fr} en={p.en} /> };
+}));
