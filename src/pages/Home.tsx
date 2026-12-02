@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Download, Globe2, Target, LineChart, GraduationCap, Compass, Mic2, FlaskConical } from 'lucide-react';
 import { MotDuDg } from '@/components/MotDuDg';
+import { TitreMachine, CarrouselHero } from '@/components/HeroAnime';
 import { Drapeau, logoPort } from '@/components/Drapeau';
 import { Seo } from '@/lib/head';
 import { Picture } from '@/components/Picture';
@@ -32,7 +33,7 @@ export function Home() {
       <section className="section section--dark on-dark cover cover--split" aria-labelledby="hero-titre">
         <div className="container cover__grid">
           <div className="cover__inner">
-            <h1 id="hero-titre" className="cover__title"><T t={x.titre} /></h1>
+            <TitreMachine id="hero-titre" parties={x.titre} />
             <p className="cover__lead">{x.chapo}</p>
             <div className="btn-row cover__boutons">
               <Link to={l('activites')} className="btn btn--white">{x.ctaServices} <ArrowRight aria-hidden="true" /></Link>
@@ -40,11 +41,9 @@ export function Home() {
               <MotDuDg lang={lang} libelles={x.motDg} variante="bouton" />
             </div>
           </div>
-          <figure className="cover__media">
-            <div className="cover__frame">
-              <Picture name="copaf26-jour3-immersion-049" alt={x.heroAlt} priority sizes="(max-width: 960px) 92vw, 44vw" position="50% 40%" />
-            </div>
-          </figure>
+          <div className="cover__media">
+            <CarrouselHero photos={x.heroPhotos} />
+          </div>
         </div>
       </section>
 

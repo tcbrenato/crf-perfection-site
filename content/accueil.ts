@@ -29,6 +29,11 @@ const fr = {
   },
   slogan: 'Former. Conseiller. Faire rayonner.',
   heroAlt: 'Séance de travail autour d’une table de réunion lors de la COPAF 2026 à Casablanca',
+  heroPhotos: [
+    { nom: 'copaf26-jour3-immersion-049', alt: 'Séance de travail autour d’une table de réunion lors de la COPAF 2026 à Casablanca' },
+    { nom: 'copaf26-jour1-078', alt: 'Salle de conférence de la COPAF 2026 pendant une présentation' },
+    { nom: 'copaf26-jour3-immersion-097', alt: 'Le port de Casablanca, visité lors de la journée d’immersion de la COPAF 2026' },
+  ],
 
   bref: {
     eyebrow: 'Présentation',
@@ -130,6 +135,11 @@ const en: typeof fr = {
   },
   slogan: 'Train. Advise. Inspire.',
   heroAlt: 'Working session around a meeting table during COPAF 2026 in Casablanca',
+  heroPhotos: [
+    { nom: 'copaf26-jour3-immersion-049', alt: 'Working session around a meeting table at COPAF 2026 in Casablanca' },
+    { nom: 'copaf26-jour1-078', alt: 'COPAF 2026 conference room during a presentation' },
+    { nom: 'copaf26-jour3-immersion-097', alt: 'The port of Casablanca, visited during the COPAF 2026 immersion day' },
+  ],
 
   bref: {
     eyebrow: 'Overview',
