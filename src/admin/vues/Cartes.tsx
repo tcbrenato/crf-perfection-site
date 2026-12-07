@@ -4,8 +4,8 @@ import { db, stockage } from '../session';
 import { SLUGS_RESERVES, FORMAT_SLUG, initiales, type Membre } from '@/cartes/membres';
 
 const photos = stockage('cartes');
-type Brouillon = Omit<Membre, 'id' | 'activites'> & { id?: string; activitesTexte: string };
-const VIDE: Brouillon = { slug: '', nom: '', fonction: '', presentation: '', activitesTexte: '', telephone: '', whatsapp: '', email: '', linkedin: '', facebook: '', localisation: '', photo_url: null, publie: false, ordre: 0 };
+type Brouillon = Omit<Membre, 'id' | 'activites' | 'activites_en'> & { id?: string; activitesTexte: string; activitesEnTexte: string };
+const VIDE: Brouillon = { slug: '', nom: '', fonction: '', presentation: '', activitesTexte: '', telephone: '', whatsapp: '', email: '', linkedin: '', facebook: '', localisation: '', photo_url: null, publie: false, ordre: 0, fonction_en: '', presentation_en: '', activitesEnTexte: '', localisation_en: '' };
 const CHAMPS: [keyof Brouillon, string, string?][] = [
   ['telephone', 'Téléphone', '+229 …'], ['whatsapp', 'WhatsApp', '+229 …'], ['email', 'E-mail'],
   ['linkedin', 'LinkedIn (adresse complète)', 'https://www.linkedin.com/in/…'], ['facebook', 'Facebook (adresse complète)', 'https://www.facebook.com/…'], ['localisation', 'Localisation', 'Ville, pays'],
@@ -54,7 +54,9 @@ export function Cartes() {
       nom: b.nom.trim(), fonction: nul(b.fonction), presentation: nul(b.presentation),
       activites: b.activitesTexte.split('\n').map((s) => s.trim()).filter(Boolean),
       telephone: nul(b.telephone), whatsapp: nul(b.whatsapp), email: nul(b.email), linkedin: nul(b.linkedin), facebook: nul(b.facebook),
-      localisation: nul(b.localisation), photo_url: b.photo_url, publie: b.publie, ordre: Number(b.ordre) || 0,
+      localisation: nul(b.localisation), photo_url: b.photo_url,
+      fonction_en: nul(b.fonction_en), presentation_en: nul(b.presentation_en), localisation_en: nul(b.localisation_en),
+      activites_en: b.activitesEnTexte.split('\n').map((s) => s.trim()).filter(Boolean), publie: b.publie, ordre: Number(b.ordre) || 0,
     };
     const ok = await faire(() => (b.id ? db.patch(`members?id=eq.${b.id}`, corps) : db.post('members', { ...corps, slug })), b.id ? 'Carte enregistrée.' : `Carte « ${slug} » créée.`);
     if (ok) setB(null);
@@ -81,7 +83,7 @@ export function Cartes() {
     }, `Carte de ${m.nom} supprimée.`);
   };
 
-  const editer = (m: Membre) => { setMsg(''); setB({ ...m, activitesTexte: m.activites.join('\n') }); window.scrollTo(0, 0); };
+  const editer = (m: Membre) => { setMsg(''); setB({ ...m, activitesTexte: m.activites.join('\n'), activitesEnTexte: (m.activites_en ?? []).join('\n') }); window.scrollTo(0, 0); };
 
   if (b) {
     const champ = (k: keyof Brouillon) => ({ value: (b[k] as string | null) ?? '', onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setB({ ...b, [k]: e.target.value }) });
@@ -102,6 +104,16 @@ export function Cartes() {
           <div className="adm-grille-champs">
             {CHAMPS.map(([k, label, ph]) => <label key={k} className="adm-champ"><span>{label}</span><input {...champ(k)} placeholder={ph} type={k === 'email' ? 'email' : 'text'} /></label>)}
           </div>
+          <fieldset className="adm-carte-en">
+            <legend>Version anglaise (bouton FR / EN de la carte)</legend>
+            <p className="adm-sous">Si un champ reste vide, la carte en anglais affiche le texte français.</p>
+            <div className="adm-grille-champs">
+              <label className="adm-champ"><span>Fonction (anglais)</span><input {...champ('fonction_en')} /></label>
+              <label className="adm-champ"><span>Localisation (anglais)</span><input {...champ('localisation_en')} /></label>
+            </div>
+            <label className="adm-champ"><span>Phrase de présentation (anglais)</span><textarea rows={3} {...champ('presentation_en')} /></label>
+            <label className="adm-champ"><span>What I actually do (une ligne par élément)</span><textarea rows={5} {...champ('activitesEnTexte')} /></label>
+          </fieldset>
           <div className="adm-champ"><span>Photo</span>
             <div className="adm-carte-photo">
               {b.photo_url ? <img src={b.photo_url} alt="" width="72" height="72" /> : <div className="adm-carte-mono">{initiales(b.nom || '?')}</div>}

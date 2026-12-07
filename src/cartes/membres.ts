@@ -6,7 +6,14 @@ export interface Membre {
   id: string; slug: string; nom: string; fonction: string | null; presentation: string | null; activites: string[];
   telephone: string | null; whatsapp: string | null; email: string | null; linkedin: string | null; facebook: string | null;
   localisation: string | null; photo_url: string | null; publie: boolean; ordre: number;
+  fonction_en: string | null; presentation_en: string | null; activites_en: string[]; localisation_en: string | null;
 }
+
+export type LangCarte = 'fr' | 'en';
+/** Textes dans la langue demandée (repli sur le français si la version anglaise n'est pas saisie). */
+export const textes = (m: Membre, lang: LangCarte) => lang === 'en'
+  ? { fonction: m.fonction_en || m.fonction, presentation: m.presentation_en || m.presentation, activites: m.activites_en?.length ? m.activites_en : m.activites, localisation: m.localisation_en || m.localisation }
+  : { fonction: m.fonction, presentation: m.presentation, activites: m.activites, localisation: m.localisation };
 
 export const SITE_CARTES = 'https://crfperfection.pro';
 
@@ -36,7 +43,7 @@ export const initiales = (nom: string) => {
 };
 export const chiffres = (t: string) => t.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
 export const lienWhatsApp = (t: string) => `https://wa.me/${chiffres(t).replace(/^\+/, '')}`;
-export const urlCarte = (slug: string) => `${SITE_CARTES}/${slug}`;
+export const urlCarte = (slug: string, lang: LangCarte = 'fr') => `${SITE_CARTES}/${slug}${lang === 'en' ? '?lang=en' : ''}`;
 
 const echap = (s: string) => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
 
@@ -54,7 +61,8 @@ function plier(ligne: string): string {
 }
 
 /** vCard 3.0 (lue par iPhone et Android), en UTF-8. */
-export async function vcard(m: Membre): Promise<string> {
+export async function vcard(m: Membre, lang: LangCarte = 'fr'): Promise<string> {
+  const t = textes(m, lang);
   const mots = m.nom.replace(/^(Dr|Pr)\.?\s+/i, '').trim().split(/\s+/);
   const prefixe = /^(Dr|Pr)\.?\s/i.test(m.nom) ? m.nom.split(/\s+/)[0] : '';
   const nomFamille = mots.filter((w) => w === w.toUpperCase() && /[A-Z]/.test(w)).join(' ') || mots[mots.length - 1];
@@ -65,15 +73,15 @@ export async function vcard(m: Membre): Promise<string> {
     `FN;CHARSET=UTF-8:${echap(m.nom)}`,
     'ORG;CHARSET=UTF-8:CRF Perfection',
   ];
-  if (m.fonction) l.push(`TITLE;CHARSET=UTF-8:${echap(m.fonction)}`);
+  if (t.fonction) l.push(`TITLE;CHARSET=UTF-8:${echap(t.fonction)}`);
   if (m.telephone) l.push(`TEL;TYPE=WORK,VOICE:${chiffres(m.telephone)}`);
   if (m.whatsapp && chiffres(m.whatsapp) !== chiffres(m.telephone ?? '')) l.push(`TEL;TYPE=CELL:${chiffres(m.whatsapp)}`);
   if (m.email) l.push(`EMAIL;TYPE=INTERNET,WORK:${m.email}`);
-  if (m.localisation) l.push(`ADR;TYPE=WORK;CHARSET=UTF-8:;;${echap(m.localisation)};;;;`);
-  l.push(`URL:${urlCarte(m.slug)}`);
+  if (t.localisation) l.push(`ADR;TYPE=WORK;CHARSET=UTF-8:;;${echap(t.localisation)};;;;`);
+  l.push(`URL:${urlCarte(m.slug, lang)}`);
   if (m.linkedin) l.push(`X-SOCIALPROFILE;TYPE=linkedin:${m.linkedin}`);
   if (m.facebook) l.push(`X-SOCIALPROFILE;TYPE=facebook:${m.facebook}`);
-  if (m.presentation) l.push(`NOTE;CHARSET=UTF-8:${echap(m.presentation)}`);
+  if (t.presentation) l.push(`NOTE;CHARSET=UTF-8:${echap(t.presentation)}`);
   if (m.photo_url) {
     try {
       const b = await (await fetch(m.photo_url)).blob();
