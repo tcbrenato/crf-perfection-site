@@ -48,9 +48,10 @@ function Carte({ m }: { m: Membre }) {
     const QR = await import('qrcode');
     setQr(await QR.toDataURL(url, { width: 1024, margin: 2, errorCorrectionLevel: 'M', color: { dark: '#1B2A41', light: '#FFFFFF' } }));
   };
-  const telechargerQr = async () => {
+  const telechargerQr = () => {
     if (!qr) return;
-    telecharger(await (await fetch(qr)).blob(), `qr-${fichier}.png`);
+    const octets = Uint8Array.from(atob(qr.split(',')[1]), (c) => c.charCodeAt(0));
+    telecharger(new Blob([octets], { type: 'image/png' }), `qr-${fichier}.png`);
   };
 
   const actions = [
