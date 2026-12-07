@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   LayoutDashboard, Inbox, Users, CalendarDays, Receipt, Mail, MessageSquare, History, Download, UserCog, Newspaper, ClipboardCheck,
-  Menu, RefreshCw, LogOut, Bell, X, Stamp, GraduationCap,
+  Menu, RefreshCw, LogOut, Bell, X, Stamp, GraduationCap, IdCard,
 } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { sessionCourante, sessionDepuisLien, sessionDepuisJeton, utiliserEspace, connexion, deconnexion, motDePasse, lienMotDePasse, NonConnecte, type Session } from './session';
@@ -16,10 +16,11 @@ import { Formations } from './vues/Formations';
 import { Newsletter } from './vues/Newsletter';
 import { Sondages } from './vues/Sondages';
 import { Formateurs } from './vues/Formateurs';
+import { Cartes } from './vues/Cartes';
 import { EspaceCourrier, VUES_COURRIER, type VueCourrier } from '@/secretariat/EspaceCourrier';
 import './admin.css';
 
-export type Vue = 'formateurs' | 'courriers' | 'tableau' | 'demandes' | 'messages' | 'email' | 'journal' | 'exports' | 'participants' | 'formations' | 'proforma' | 'equipe' | 'newsletter' | 'sondages';
+export type Vue = 'formateurs' | 'courriers' | 'tableau' | 'demandes' | 'messages' | 'email' | 'journal' | 'exports' | 'participants' | 'formations' | 'proforma' | 'equipe' | 'newsletter' | 'sondages' | 'cartes';
 
 const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox; bientot?: boolean }[] }[] = [
   { titre: 'Menu principal', items: [
@@ -38,6 +39,7 @@ const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox;
   { titre: 'Gestion', items: [
     { k: 'participants', label: 'Participants', icon: Users },
     { k: 'formateurs', label: 'Formateurs', icon: GraduationCap },
+    { k: 'cartes', label: 'Cartes de visite', icon: IdCard },
     { k: 'formations', label: 'Formations & sessions', icon: CalendarDays },
     { k: 'proforma', label: 'Proformas', icon: Receipt },
   ] },
@@ -48,6 +50,7 @@ const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox;
   ] },
 ];
 const TITRES: Record<Vue, [string, string]> = {
+  cartes: ['Cartes de visite', 'Cartes digitales de l’équipe : crfperfection.pro/nom'],
   formateurs: ['Formateurs', 'Réseau d’experts : candidatures, validation et publication'],
   courriers: ['Courrier', 'Arrivée, départ, classement et suivi (même espace que /secretariat)'],
   tableau: ['Tableau de bord', 'Vue d’ensemble des demandes'], demandes: ['Demandes', 'Inscriptions, devis et pré-inscriptions'],
@@ -183,6 +186,7 @@ export function AdminApp() {
           {vue === 'sondages' && <Sondages data={data} aller={aller} />}
           {vue === 'courriers' && <CourrierOnglets />}
           {vue === 'formateurs' && <Formateurs />}
+          {vue === 'cartes' && <Cartes />}
         </main>
       </div>
     </div>

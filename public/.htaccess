@@ -28,6 +28,12 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI}/index.html -f
 RewriteRule ^(.*)$ /$1/index.html [L]
+
+# Cartes de visite digitales : /odah, /renato… (un seul segment, ni fichier ni dossier existant).
+# La page est rendue dans le navigateur ; une carte inconnue ou masquée affiche la page 404.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([a-z0-9]+(-[a-z0-9]+)*)/?$ /404.html [L]
 ErrorDocument 404 /404.html
 
 <IfModule mod_headers.c>
@@ -36,7 +42,7 @@ ErrorDocument 404 /404.html
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ivgxquhehuxqdxgnbmvf.supabase.co; frame-src 'self' blob:; object-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://ivgxquhehuxqdxgnbmvf.supabase.co; font-src 'self'; connect-src 'self' https://ivgxquhehuxqdxgnbmvf.supabase.co; frame-src 'self' blob:; object-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
   <FilesMatch "\.(js|css|woff2?|avif|webp|png|jpg|svg)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation, matchRoutes } from 'react-router-dom';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
@@ -16,6 +16,10 @@ import { ROUTES } from '@/routes';
 import { AdminApp } from '@/admin/AdminApp';
 import { SecretariatApp } from '@/secretariat/SecretariatApp';
 import { useReveal } from '@/lib/reveal';
+import { CartePage } from '@/cartes/CartePage';
+import { estSlugCarte } from '@/cartes/membres';
+
+const TOUTES = ROUTES.map((r) => ({ path: r.path }));
 
 function ScrollReset() {
   const { pathname, hash } = useLocation();
@@ -32,6 +36,9 @@ export function App() {
   // L'administration occupe tout l'écran (sans en-tête ni pied de page du site).
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return <><ScrollReset /><AdminApp /></>;
   if (pathname === '/secretariat' || pathname.startsWith('/secretariat/')) return <><ScrollReset /><SecretariatApp /></>;
+  // Cartes de visite digitales : /:slug, seulement si aucune page du site ne correspond (les pages restent prioritaires).
+  const seg = pathname.replace(/^\/+|\/+$/g, '');
+  if (estSlugCarte(seg) && !matchRoutes(TOUTES, pathname)) return <><ScrollReset /><CartePage slug={seg} /></>;
   return (
     <>
       <ScrollReset />

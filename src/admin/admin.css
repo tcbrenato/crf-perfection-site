@@ -365,3 +365,10 @@ button.adm-kpi:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -20p
 .formateur-adm__tete { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
 .formateur-adm__photo { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; background: var(--c-light); display: grid; place-items: center; color: var(--c-navy-200); flex: none; }
 .formateur-adm__photo svg { width: 34px; height: 34px; }
+
+/* Cartes de visite digitales */
+.adm-carte-photo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.adm-carte-photo img, .adm-carte-mono { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+.adm-carte-mono { display: grid; place-items: center; background: #24375a; color: #fff; font-weight: 700; font-size: 24px; }
+.adm-champ small { font-weight: 400; color: var(--text-muted); }
+.adm-champ input:disabled { background: var(--c-light); color: var(--text-muted); }
