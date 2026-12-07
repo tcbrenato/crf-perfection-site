@@ -4,7 +4,7 @@ import { Seo } from '@/lib/head';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { NotFound } from '@/pages/NotFound';
-import { chargerCarte, initiales, lienWhatsApp, chiffres, urlCarte, vcard, telecharger, textes, type Membre, type LangCarte } from './membres';
+import { chargerCarte, initiales, lienWhatsApp, chiffres, numeros, urlCarte, vcard, telecharger, textes, type Membre, type LangCarte } from './membres';
 
 const UI = {
   fr: { charge: 'Chargement de la carte…', erreur: 'La carte n’a pas pu être chargée. Vérifiez votre connexion puis rechargez la page.', contacter: 'Contacter',
@@ -82,9 +82,11 @@ function Carte({ m, lang, changer }: { m: Membre; lang: LangCarte; changer: () =
     telecharger(new Blob([octets], { type: 'image/png' }), `qr-${fichier}.png`);
   };
 
+  const tels = numeros(m.telephone);
+  const wa = numeros(m.whatsapp)[0];
   const actions = [
-    m.telephone && { href: `tel:${chiffres(m.telephone)}`, label: u.appeler, icon: Phone },
-    m.whatsapp && { href: lienWhatsApp(m.whatsapp), label: 'WhatsApp', icon: MessageCircle, ext: true },
+    tels[0] && { href: `tel:${chiffres(tels[0])}`, label: u.appeler, icon: Phone },
+    wa && { href: lienWhatsApp(wa), label: 'WhatsApp', icon: MessageCircle, ext: true },
     m.email && { href: `mailto:${m.email}`, label: u.email, icon: Mail },
   ].filter(Boolean) as { href: string; label: string; icon: typeof Phone; ext?: boolean }[];
   const reseaux = [
@@ -142,7 +144,7 @@ function Carte({ m, lang, changer }: { m: Membre; lang: LangCarte; changer: () =
         <ul className="vc__infos">
           {t.localisation && <li><MapPin size={18} aria-hidden="true" /><span>{t.localisation}</span></li>}
           {m.email && <li><Mail size={18} aria-hidden="true" /><a href={`mailto:${m.email}`}>{m.email}</a></li>}
-          {m.telephone && <li><Phone size={18} aria-hidden="true" /><a href={`tel:${chiffres(m.telephone)}`}>{m.telephone}</a></li>}
+          {tels.map((t) => <li key={t}><Phone size={18} aria-hidden="true" /><a href={`tel:${chiffres(t)}`}>{t}</a></li>)}
           <li><Globe size={18} aria-hidden="true" /><a href={lang === 'en' ? '/en/' : '/'}>crfperfection.pro</a></li>
         </ul>
 

@@ -7,7 +7,7 @@ const photos = stockage('cartes');
 type Brouillon = Omit<Membre, 'id' | 'activites' | 'activites_en'> & { id?: string; activitesTexte: string; activitesEnTexte: string };
 const VIDE: Brouillon = { slug: '', nom: '', fonction: '', presentation: '', activitesTexte: '', telephone: '', whatsapp: '', email: '', linkedin: '', facebook: '', localisation: '', photo_url: null, publie: false, ordre: 0, fonction_en: '', presentation_en: '', activitesEnTexte: '', localisation_en: '' };
 const CHAMPS: [keyof Brouillon, string, string?][] = [
-  ['telephone', 'Téléphone', '+229 …'], ['whatsapp', 'WhatsApp', '+229 …'], ['email', 'E-mail'],
+  ['telephone', 'Téléphone (plusieurs : séparez par |)', '+229 … | +212 …'], ['whatsapp', 'WhatsApp (le premier numéro est utilisé)', '+229 …'], ['email', 'E-mail'],
   ['linkedin', 'LinkedIn (adresse complète)', 'https://www.linkedin.com/in/…'], ['facebook', 'Facebook (adresse complète)', 'https://www.facebook.com/…'], ['localisation', 'Localisation', 'Ville, pays'],
 ];
 const nul = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);

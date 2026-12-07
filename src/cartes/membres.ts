@@ -42,6 +42,8 @@ export const initiales = (nom: string) => {
   return ((mots[0]?.[0] ?? '') + (mots.length > 1 ? mots[mots.length - 1][0] : '')).toUpperCase();
 };
 export const chiffres = (t: string) => t.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
+/** Un champ peut contenir plusieurs numéros séparés par « | », « ; » ou un retour à la ligne. */
+export const numeros = (t: string | null | undefined) => (t ?? '').split(/[|;\n]+/).map((x) => x.trim()).filter((x) => chiffres(x).replace('+', '').length >= 6);
 export const lienWhatsApp = (t: string) => `https://wa.me/${chiffres(t).replace(/^\+/, '')}`;
 export const urlCarte = (slug: string, lang: LangCarte = 'fr') => `${SITE_CARTES}/${slug}${lang === 'en' ? '?lang=en' : ''}`;
 
@@ -74,8 +76,9 @@ export async function vcard(m: Membre, lang: LangCarte = 'fr'): Promise<string> 
     'ORG;CHARSET=UTF-8:CRF Perfection',
   ];
   if (t.fonction) l.push(`TITLE;CHARSET=UTF-8:${echap(t.fonction)}`);
-  if (m.telephone) l.push(`TEL;TYPE=WORK,VOICE:${chiffres(m.telephone)}`);
-  if (m.whatsapp && chiffres(m.whatsapp) !== chiffres(m.telephone ?? '')) l.push(`TEL;TYPE=CELL:${chiffres(m.whatsapp)}`);
+  const tels = numeros(m.telephone).map(chiffres);
+  tels.forEach((t, i) => l.push(`TEL;TYPE=${i === 0 ? 'WORK,VOICE,PREF' : 'WORK,VOICE'}:${t}`));
+  numeros(m.whatsapp).map(chiffres).filter((t) => !tels.includes(t)).forEach((t) => l.push(`TEL;TYPE=CELL:${t}`));
   if (m.email) l.push(`EMAIL;TYPE=INTERNET,WORK:${m.email}`);
   if (t.localisation) l.push(`ADR;TYPE=WORK;CHARSET=UTF-8:;;${echap(t.localisation)};;;;`);
   l.push(`URL:${urlCarte(m.slug, lang)}`);
