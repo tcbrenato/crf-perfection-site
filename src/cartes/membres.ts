@@ -24,6 +24,7 @@ export const SLUGS_RESERVES = [
   'catalogue', 'catalogue-2027', 'copaf', 'mentions-legales', 'confidentialite', 'conditions-inscription', 'newsletter', 'sondage',
   'en', 'fr', 'assets', 'img', 'images', 'logos', 'og', 'papier', 'formateurs-photos', 'carte', 'cartes', '404', 'api', 'sitemap', 'robots',
   'login', 'connexion', 'index', 'offres', 'conseil', 'etudes', 'evenements', 'webinaires', 'publications', 'cookies',
+  'espace', 'portail', 'agenda', 'commercial', 'personnel', 'finances', 'rh',
 ];
 export const FORMAT_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** Adresse qui peut être une carte : un seul segment au bon format, non réservé. */

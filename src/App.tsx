@@ -15,6 +15,7 @@ import { NotFound } from '@/pages/NotFound';
 import { ROUTES } from '@/routes';
 import { AdminApp } from '@/admin/AdminApp';
 import { SecretariatApp } from '@/secretariat/SecretariatApp';
+import { PortailApp } from '@/portail/PortailApp';
 import { useReveal } from '@/lib/reveal';
 import { CartePage } from '@/cartes/CartePage';
 import { estSlugCarte } from '@/cartes/membres';
@@ -36,6 +37,7 @@ export function App() {
   // L'administration occupe tout l'écran (sans en-tête ni pied de page du site).
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return <><ScrollReset /><AdminApp /></>;
   if (pathname === '/secretariat' || pathname.startsWith('/secretariat/')) return <><ScrollReset /><SecretariatApp /></>;
+  if (pathname === '/espace' || pathname.startsWith('/espace/')) return <><ScrollReset /><PortailApp /></>;
   // Cartes de visite digitales : /:slug, seulement si aucune page du site ne correspond (les pages restent prioritaires).
   const seg = pathname.replace(/^\/+|\/+$/g, '');
   if (estSlugCarte(seg) && !matchRoutes(TOUTES, pathname)) return <><ScrollReset /><CartePage slug={seg} /></>;

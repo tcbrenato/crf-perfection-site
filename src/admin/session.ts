@@ -15,12 +15,25 @@ let enCours: Promise<Session | null> | null = null;
 
 export const sessionCourante = () => courante;
 
-/** Choisit l'espace (administration ou secrétariat) avant toute lecture de session. */
-export function utiliserEspace(nom: 'admin' | 'secretariat') {
-  const cle = nom === 'admin' ? 'crf-admin-session' : 'crf-secretariat-session';
+/** Clés de session : les comptes personnels (portail, administration, services) partagent la même connexion ;
+ *  le compte partagé du secrétariat garde la sienne. */
+const CLE_PERSONNELLE = 'crf-admin-session';
+const CLE_SECRETARIAT = 'crf-secretariat-session';
+const existe = (cle: string) => { try { return !!localStorage.getItem(cle); } catch { return false; } };
+
+/** Choisit l'espace avant toute lecture de session.
+ *  - « portail » et « admin » : connexion personnelle ;
+ *  - « secretariat » : compte partagé du secrétariat s'il est connecté, sinon la connexion personnelle (une seule connexion pour tout) ;
+ *  - « secretariat-partage » : force le compte partagé (écran de mot de passe du secrétariat). */
+export function utiliserEspace(nom: 'admin' | 'portail' | 'secretariat' | 'secretariat-partage') {
+  const cle = nom === 'secretariat-partage' ? CLE_SECRETARIAT
+    : nom === 'secretariat' ? (typeof window !== 'undefined' && !existe(CLE_SECRETARIAT) && existe(CLE_PERSONNELLE) ? CLE_PERSONNELLE : CLE_SECRETARIAT)
+    : CLE_PERSONNELLE;
   if (cle === STOCKAGE) return;
   STOCKAGE = cle; courante = typeof window === 'undefined' ? null : lire();
 }
+/** Vrai si la session en cours est le compte partagé du secrétariat. */
+export const comptePartage = () => STOCKAGE === CLE_SECRETARIAT;
 
 export async function connexion(email: string, password: string) {
   const r = await fetch(`${URL_}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });

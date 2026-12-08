@@ -1,0 +1,31 @@
+/* Portail CRF Perfection */
+.ptl { min-height: 100vh; background: #eef1f5; color: var(--c-navy); }
+.ptl-tete { background: var(--c-navy); }
+.ptl-tete__in { max-width: 1180px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 14px; }
+.ptl-tete img { height: 30px; width: auto; display: block; }
+.ptl-tete__nom { color: rgba(255, 255, 255, .7); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; padding-left: 14px; border-left: 1px solid rgba(255, 255, 255, .2); }
+.ptl-tete__actions { margin-left: auto; display: flex; gap: 8px; }
+@media (max-width: 640px) { .ptl-tete__actions span { display: none; } .ptl-tete__nom { display: none; } }
+.ptl-corps { max-width: 1180px; margin: 0 auto; padding: 36px 20px 60px; }
+.ptl-bienvenue h1, .ptl-h1 { font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 800; letter-spacing: -.01em; margin: 0; }
+.ptl-bienvenue p { margin: 6px 0 26px; color: var(--text-muted); }
+.ptl-tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.ptl-tuile { position: relative; display: grid; align-content: start; gap: 6px; padding: 22px 22px 24px; background: #fff; border: 1px solid var(--border); border-radius: 18px; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s, box-shadow .15s; min-height: 170px; }
+a.ptl-tuile:hover, a.ptl-tuile:focus-visible { border-color: var(--c-navy); transform: translateY(-2px); box-shadow: 0 14px 30px -18px rgba(27, 42, 65, .45); }
+.ptl-tuile__icone { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; background: var(--c-navy); color: #fff; margin-bottom: 8px; }
+.ptl-tuile strong { font-size: 17px; }
+.ptl-tuile > span:not(.ptl-tuile__icone) { color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+.ptl-tuile small { color: var(--text-muted); font-size: 12px; font-style: italic; }
+.ptl-tuile__fleche { position: absolute; top: 22px; right: 22px; color: var(--c-navy-300); }
+.ptl-tuile.is-bientot { opacity: .6; background: transparent; border-style: dashed; }
+.ptl-tuile.is-bientot .ptl-tuile__icone { background: var(--c-navy-300); }
+.ptl-tuile__bientot { justify-self: start; margin-top: 4px; font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: var(--c-light); color: var(--text-muted); }
+.ptl-gestion { margin-top: 24px; width: 100%; display: flex; align-items: center; gap: 14px; padding: 18px 22px; background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--c-bordeaux); border-radius: 14px; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.ptl-gestion:hover { border-color: var(--c-navy); }
+.ptl-gestion span { display: grid; gap: 2px; flex: 1; }
+.ptl-gestion small { color: var(--text-muted); }
+.ptl-moi { margin-top: 26px; font-size: 13px; color: var(--text-muted); }
+.ptl-retour { justify-self: start; }
+.ptl-cases { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; }
+.ptl-cases legend { font-weight: 600; font-size: 13.5px; margin-bottom: 8px; }
+.ptl-cases--ligne { gap: 6px 16px; }

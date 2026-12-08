@@ -6,6 +6,7 @@ import { Inscription } from '@/pages/Inscription';
 import { Contact } from '@/pages/Contact';
 import { AdminApp } from '@/admin/AdminApp';
 import { SecretariatApp } from '@/secretariat/SecretariatApp';
+import { PortailApp } from '@/portail/PortailApp';
 import { About, SurMesure, Copaf } from '@/pages/Content';
 import { Legal } from '@/pages/Legal';
 import { NosOffres, FormationsPage, ConseilPage, EtudesPage, EvenementsPage } from '@/pages/Offres';
@@ -39,6 +40,7 @@ export const ROUTES: RouteDef[] = [
   { path: '/conditions-inscription', element: <Legal kind="conditions" /> },
   { path: '/admin', element: <AdminApp /> },
   { path: '/secretariat', element: <SecretariatApp /> },
+  { path: '/espace', element: <PortailApp /> },
   { path: '/newsletter/desinscription', element: <Desinscription /> },
   { path: '/sondage', element: <Sondage /> },
   ...FORMATIONS.map((f) => ({ path: `/formations/${f.slug}`, element: <FormationPage slug={f.slug} /> })),

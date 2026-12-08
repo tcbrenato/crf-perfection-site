@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LayoutDashboard, Inbox, Send, FolderOpen, Settings, Menu, X, LogOut, KeyRound, Lock, Eye, EyeOff, BarChart3, Handshake } from 'lucide-react';
+import { LayoutDashboard, Inbox, Send, FolderOpen, Settings, Menu, X, LogOut, KeyRound, Lock, Eye, EyeOff, BarChart3, Handshake, LayoutGrid } from 'lucide-react';
 import { Seo } from '@/lib/head';
-import { utiliserEspace, sessionCourante, connexion, deconnexion, motDePasse, type Session } from '@/admin/session';
+import { utiliserEspace, sessionCourante, connexion, deconnexion, motDePasse, rpc, comptePartage, type Session } from '@/admin/session';
 import { EspaceCourrier, type VueCourrier } from './EspaceCourrier';
 import { EspaceCommercial, type VueCommerciale } from '@/commercial/EspaceCommercial';
 import '@/admin/admin.css';
@@ -40,6 +40,7 @@ export function SecretariatApp() {
   const [menu, setMenu] = useState(false);
   const [compte, setCompte] = useState({ aTraiter: 0, retard: 0 });
   const [mdp, setMdp] = useState(false);
+  const [droits, setDroits] = useState<{ secretariat: boolean; commercial: boolean; nom?: string | null; email?: string } | null>(null);
 
   useEffect(() => {
     setSession(sessionCourante());
@@ -47,11 +48,24 @@ export function SecretariatApp() {
     if (v && v in TITRES) setVue(v);
     setPret(true);
   }, []);
+  // Ce que ce compte peut ouvrir (compte partagé : courrier et commercial ; compte personnel : selon le portail).
+  useEffect(() => {
+    if (!session) { setDroits(null); return; }
+    rpc<{ secretariat: boolean; commercial: boolean; nom: string | null; email: string }>('mes_espaces', {})
+      .then((d) => {
+        setDroits(d);
+        if (!d.secretariat && d.commercial) setVue((v) => (v.startsWith('com-') ? v : 'com-tableau'));
+      })
+      .catch(() => setDroits({ secretariat: true, commercial: true }));
+  }, [session]);
   const aller = useCallback((v: Vue) => { setVue(v); setMenu(false); history.replaceState(null, '', `/secretariat/?vue=${v}`); window.scrollTo({ top: 0 }); }, []);
 
   if (!pret) return <Seo path="/secretariat" title="Secrétariat" description="Espace réservé." noindex />;
   if (!session) return <Connexion onOk={setSession} />;
+  if (droits && !droits.secretariat && !droits.commercial) return <SansAcces quitter={() => { deconnexion(); utiliserEspace('secretariat'); setSession(null); }} />;
   const [titre, sous] = TITRES[vue];
+  const voirCourrier = !droits || droits.secretariat;
+  const voirCommercial = !droits || droits.commercial;
 
   return (
     <div className="adm sec">
@@ -59,23 +73,24 @@ export function SecretariatApp() {
       <aside className={`adm-side${menu ? ' is-open' : ''}`} aria-label="Menu du secrétariat">
         <div className="adm-brand"><img src="/logos/crf-perfection-blanc.png" alt="CRF Perfection" width="574" height="87" /><span>Secrétariat</span></div>
         <nav className="adm-nav">
-          <p className="adm-nav__titre">Courrier</p>
-          {MENU.map(({ k, label, icon: Icon }) => (
+          {voirCourrier && <p className="adm-nav__titre">Courrier</p>}
+          {voirCourrier && MENU.map(({ k, label, icon: Icon }) => (
             <button key={k} type="button" className={`adm-nav__item${vue === k ? ' is-active' : ''}`} onClick={() => aller(k)} aria-current={vue === k ? 'page' : undefined}>
               <Icon aria-hidden="true" /><span>{label}</span>
               {k === 'arrivee' && compte.aTraiter > 0 && <em className="adm-pastille">{compte.aTraiter}</em>}
             </button>
           ))}
-          <p className="adm-nav__titre">Service commercial</p>
-          {MENU_COMMERCIAL.map(({ k, label, icon: Icon }) => (
+          {voirCommercial && <p className="adm-nav__titre">Service commercial</p>}
+          {voirCommercial && MENU_COMMERCIAL.map(({ k, label, icon: Icon }) => (
             <button key={k} type="button" className={`adm-nav__item${vue === k ? ' is-active' : ''}`} onClick={() => aller(k)} aria-current={vue === k ? 'page' : undefined}>
               <Icon aria-hidden="true" /><span>{label}</span>
             </button>
           ))}
         </nav>
         <div className="adm-side__pied">
-          <button type="button" className="adm-btn adm-btn--sombre" onClick={() => setMdp(true)}><KeyRound aria-hidden="true" /> Changer le mot de passe</button>
-          <button type="button" className="adm-btn adm-btn--sombre" onClick={() => { deconnexion(); setSession(null); }}><LogOut aria-hidden="true" /> Se déconnecter</button>
+          {!comptePartage() && <a className="adm-btn adm-btn--sombre" href="/espace/"><LayoutGrid aria-hidden="true" /> Portail</a>}
+          {comptePartage() && <button type="button" className="adm-btn adm-btn--sombre" onClick={() => setMdp(true)}><KeyRound aria-hidden="true" /> Changer le mot de passe</button>}
+          <button type="button" className="adm-btn adm-btn--sombre" onClick={() => { deconnexion(); utiliserEspace('secretariat'); setSession(null); }}><LogOut aria-hidden="true" /> Se déconnecter</button>
         </div>
       </aside>
       {menu && <button type="button" className="adm-voile" aria-label="Fermer le menu" onClick={() => setMenu(false)} />}
@@ -86,13 +101,24 @@ export function SecretariatApp() {
           {compte.retard > 0 && <button type="button" className="adm-badge adm-badge--alerte sec-alerte" onClick={() => aller('tableau')}>{compte.retard} échéance{compte.retard > 1 ? 's' : ''} dépassée{compte.retard > 1 ? 's' : ''}</button>}
         </header>
         <main className="adm-contenu" id="contenu">
-          {vue.startsWith('com-')
+          {(vue.startsWith('com-') ? !voirCommercial : !voirCourrier) ? <p className="adm-info">Cet espace ne fait pas partie de vos accès.</p> : vue.startsWith('com-')
             ? <EspaceCommercial vue={vue.slice(4) as VueCommerciale} aller={(v) => aller(`com-${v}`)} />
             : <EspaceCourrier vue={vue as VueCourrier} aller={aller} onCompte={setCompte} />}
         </main>
       </div>
       {mdp && <ChangerMdp fermer={() => setMdp(false)} />}
     </div>
+  );
+}
+
+function SansAcces({ quitter }: { quitter: () => void }) {
+  return (
+    <div className="adm-login"><div className="adm-login__carte"><div className="adm-login__corps">
+      <h1>Accès non autorisé</h1>
+      <p className="adm-sous">Votre compte n’a pas accès au secrétariat ni au service commercial. Demandez l’accès à un administrateur.</p>
+      <a className="adm-btn adm-btn--primaire adm-btn--large" href="/espace/">Retour au portail</a>
+      <button type="button" className="adm-btn adm-btn--clair adm-btn--large" onClick={quitter}>Se déconnecter</button>
+    </div></div></div>
   );
 }
 
@@ -105,7 +131,7 @@ function Connexion({ onOk }: { onOk: (s: Session) => void }) {
     e.preventDefault(); setErr('');
     if (!pw) return setErr('Saisissez le mot de passe du secrétariat.');
     setEnvoi(true);
-    try { onOk(await connexion(COMPTE, pw)); } catch { setErr('Mot de passe incorrect.'); } finally { setEnvoi(false); }
+    try { utiliserEspace('secretariat-partage'); onOk(await connexion(COMPTE, pw)); } catch { setErr('Mot de passe incorrect.'); } finally { setEnvoi(false); }
   };
   return (
     <div className="adm-login">
@@ -124,6 +150,7 @@ function Connexion({ onOk }: { onOk: (s: Session) => void }) {
           {err && <p className="adm-erreur" role="alert">{err}</p>}
           <button type="submit" className="adm-btn adm-btn--primaire adm-btn--large" disabled={envoi}>{envoi ? 'Connexion…' : 'Entrer'}</button>
           <p className="adm-sous">Mot de passe oublié : contactez la Direction générale.</p>
+          <p className="adm-sous">Vous avez un compte personnel ? <a href="/espace/">Connectez-vous au portail CRF Perfection</a>.</p>
         </div>
       </form>
     </div>

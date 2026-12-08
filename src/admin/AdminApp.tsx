@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   LayoutDashboard, Inbox, Users, CalendarDays, Receipt, Mail, MessageSquare, History, Download, UserCog, Newspaper, ClipboardCheck,
-  Menu, RefreshCw, LogOut, Bell, X, Stamp, GraduationCap, IdCard, Handshake,
+  Menu, RefreshCw, LogOut, Bell, X, Stamp, GraduationCap, IdCard, Handshake, LayoutGrid,
 } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { sessionCourante, sessionDepuisLien, sessionDepuisJeton, utiliserEspace, connexion, deconnexion, motDePasse, lienMotDePasse, NonConnecte, type Session } from './session';
@@ -155,6 +155,7 @@ export function AdminApp() {
         </nav>
         <div className="adm-side__pied">
           <p>Dernière actualisation<br /><strong>{maj ? maj.toLocaleTimeString('fr-FR') : '—'}</strong></p>
+          <a className="adm-btn adm-btn--sombre" href="/espace/"><LayoutGrid aria-hidden="true" /> Portail</a>
           <button type="button" className="adm-btn adm-btn--sombre" onClick={() => { deconnexion(); setSession(null); }}><LogOut aria-hidden="true" /> Se déconnecter</button>
         </div>
       </aside>
