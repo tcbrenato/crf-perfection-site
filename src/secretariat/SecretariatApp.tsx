@@ -1,22 +1,30 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LayoutDashboard, Inbox, Send, FolderOpen, Settings, Menu, X, LogOut, KeyRound, Lock, Eye, EyeOff } from 'lucide-react';
+import { LayoutDashboard, Inbox, Send, FolderOpen, Settings, Menu, X, LogOut, KeyRound, Lock, Eye, EyeOff, BarChart3, Handshake } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { utiliserEspace, sessionCourante, connexion, deconnexion, motDePasse, type Session } from '@/admin/session';
 import { EspaceCourrier, type VueCourrier } from './EspaceCourrier';
+import { EspaceCommercial, type VueCommerciale } from '@/commercial/EspaceCommercial';
 import '@/admin/admin.css';
 import './secretariat.css';
 
 /** Compte partagé du secrétariat : seul le mot de passe est demandé (il est vérifié et stocké chiffré par Supabase). */
 const COMPTE = 'secretariat@crfperfection.pro';
 
-const MENU: { k: VueCourrier; label: string; icon: typeof Inbox }[] = [
+type Vue = VueCourrier | `com-${VueCommerciale}`;
+const MENU_COMMERCIAL: { k: Vue; label: string; icon: typeof Inbox }[] = [
+  { k: 'com-tableau', label: 'Tableau de bord', icon: BarChart3 },
+  { k: 'com-suivi', label: 'Suivi des contacts', icon: Handshake },
+];
+const MENU: { k: Vue; label: string; icon: typeof Inbox }[] = [
   { k: 'tableau', label: 'Tableau de bord', icon: LayoutDashboard },
   { k: 'arrivee', label: 'Courrier arrivée', icon: Inbox },
   { k: 'depart', label: 'Courrier départ', icon: Send },
   { k: 'classement', label: 'Classement', icon: FolderOpen },
   { k: 'parametres', label: 'Paramètres', icon: Settings },
 ];
-const TITRES: Record<VueCourrier, [string, string]> = {
+const TITRES: Record<Vue, [string, string]> = {
+  'com-tableau': ['Service commercial', 'Ports et partenaires : relances, offres et statuts'],
+  'com-suivi': ['Suivi des contacts', 'Ports et partenaires : fiche, relances et historique des échanges'],
   tableau: ['Tableau de bord', 'Courrier à traiter, échéances et derniers mouvements'],
   arrivee: ['Courrier arrivée', 'Enregistrement, affectation, échéances et scans'],
   depart: ['Courrier départ', 'Lettres sur papier à en-tête, PDF et Word'],
@@ -28,18 +36,18 @@ export function SecretariatApp() {
   useState(() => utiliserEspace('secretariat'));
   const [session, setSession] = useState<Session | null>(null);
   const [pret, setPret] = useState(false);
-  const [vue, setVue] = useState<VueCourrier>('tableau');
+  const [vue, setVue] = useState<Vue>('tableau');
   const [menu, setMenu] = useState(false);
   const [compte, setCompte] = useState({ aTraiter: 0, retard: 0 });
   const [mdp, setMdp] = useState(false);
 
   useEffect(() => {
     setSession(sessionCourante());
-    const v = new URLSearchParams(window.location.search).get('vue') as VueCourrier | null;
+    const v = new URLSearchParams(window.location.search).get('vue') as Vue | null;
     if (v && v in TITRES) setVue(v);
     setPret(true);
   }, []);
-  const aller = useCallback((v: VueCourrier) => { setVue(v); setMenu(false); history.replaceState(null, '', `/secretariat/?vue=${v}`); window.scrollTo({ top: 0 }); }, []);
+  const aller = useCallback((v: Vue) => { setVue(v); setMenu(false); history.replaceState(null, '', `/secretariat/?vue=${v}`); window.scrollTo({ top: 0 }); }, []);
 
   if (!pret) return <Seo path="/secretariat" title="Secrétariat" description="Espace réservé." noindex />;
   if (!session) return <Connexion onOk={setSession} />;
@@ -58,6 +66,12 @@ export function SecretariatApp() {
               {k === 'arrivee' && compte.aTraiter > 0 && <em className="adm-pastille">{compte.aTraiter}</em>}
             </button>
           ))}
+          <p className="adm-nav__titre">Service commercial</p>
+          {MENU_COMMERCIAL.map(({ k, label, icon: Icon }) => (
+            <button key={k} type="button" className={`adm-nav__item${vue === k ? ' is-active' : ''}`} onClick={() => aller(k)} aria-current={vue === k ? 'page' : undefined}>
+              <Icon aria-hidden="true" /><span>{label}</span>
+            </button>
+          ))}
         </nav>
         <div className="adm-side__pied">
           <button type="button" className="adm-btn adm-btn--sombre" onClick={() => setMdp(true)}><KeyRound aria-hidden="true" /> Changer le mot de passe</button>
@@ -72,7 +86,9 @@ export function SecretariatApp() {
           {compte.retard > 0 && <button type="button" className="adm-badge adm-badge--alerte sec-alerte" onClick={() => aller('tableau')}>{compte.retard} échéance{compte.retard > 1 ? 's' : ''} dépassée{compte.retard > 1 ? 's' : ''}</button>}
         </header>
         <main className="adm-contenu" id="contenu">
-          <EspaceCourrier vue={vue} aller={aller} onCompte={setCompte} />
+          {vue.startsWith('com-')
+            ? <EspaceCommercial vue={vue.slice(4) as VueCommerciale} aller={(v) => aller(`com-${v}`)} />
+            : <EspaceCourrier vue={vue as VueCourrier} aller={aller} onCompte={setCompte} />}
         </main>
       </div>
       {mdp && <ChangerMdp fermer={() => setMdp(false)} />}
@@ -98,7 +114,7 @@ function Connexion({ onOk }: { onOk: (s: Session) => void }) {
         <div className="adm-login__haut"><img src="/logos/crf-perfection-blanc.png" alt="CRF Perfection" width="574" height="87" /><span>Secrétariat</span></div>
         <div className="adm-login__corps">
           <h1><Lock aria-hidden="true" className="sec-cadenas" /> Espace secrétariat</h1>
-          <p className="adm-sous">Gestion du courrier arrivée et départ, classement et suivi.</p>
+          <p className="adm-sous">Courrier arrivée et départ, classement, et suivi commercial des ports et partenaires.</p>
           <label className="adm-champ"><span>Mot de passe</span>
             <span className="sec-mdp">
               <input type={voir ? 'text' : 'password'} autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus />

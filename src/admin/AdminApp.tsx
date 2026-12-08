@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   LayoutDashboard, Inbox, Users, CalendarDays, Receipt, Mail, MessageSquare, History, Download, UserCog, Newspaper, ClipboardCheck,
-  Menu, RefreshCw, LogOut, Bell, X, Stamp, GraduationCap, IdCard,
+  Menu, RefreshCw, LogOut, Bell, X, Stamp, GraduationCap, IdCard, Handshake,
 } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { sessionCourante, sessionDepuisLien, sessionDepuisJeton, utiliserEspace, connexion, deconnexion, motDePasse, lienMotDePasse, NonConnecte, type Session } from './session';
@@ -17,10 +17,11 @@ import { Newsletter } from './vues/Newsletter';
 import { Sondages } from './vues/Sondages';
 import { Formateurs } from './vues/Formateurs';
 import { Cartes } from './vues/Cartes';
+import { EspaceCommercial, VUES_COMMERCIAL, type VueCommerciale } from '@/commercial/EspaceCommercial';
 import { EspaceCourrier, VUES_COURRIER, type VueCourrier } from '@/secretariat/EspaceCourrier';
 import './admin.css';
 
-export type Vue = 'formateurs' | 'courriers' | 'tableau' | 'demandes' | 'messages' | 'email' | 'journal' | 'exports' | 'participants' | 'formations' | 'proforma' | 'equipe' | 'newsletter' | 'sondages' | 'cartes';
+export type Vue = 'formateurs' | 'courriers' | 'tableau' | 'demandes' | 'messages' | 'email' | 'journal' | 'exports' | 'participants' | 'formations' | 'proforma' | 'equipe' | 'newsletter' | 'sondages' | 'cartes' | 'commercial';
 
 const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox; bientot?: boolean }[] }[] = [
   { titre: 'Menu principal', items: [
@@ -35,6 +36,7 @@ const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox;
   ] },
   { titre: 'Secrétariat', items: [
     { k: 'courriers', label: 'Courrier', icon: Stamp },
+    { k: 'commercial', label: 'Suivi commercial', icon: Handshake },
   ] },
   { titre: 'Gestion', items: [
     { k: 'participants', label: 'Participants', icon: Users },
@@ -50,6 +52,7 @@ const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox;
   ] },
 ];
 const TITRES: Record<Vue, [string, string]> = {
+  commercial: ['Suivi commercial', 'Ports et partenaires (même espace que le service commercial dans /secretariat)'],
   cartes: ['Cartes de visite', 'Cartes digitales de l’équipe : crfperfection.pro/nom'],
   formateurs: ['Formateurs', 'Réseau d’experts : candidatures, validation et publication'],
   courriers: ['Courrier', 'Arrivée, départ, classement et suivi (même espace que /secretariat)'],
@@ -187,6 +190,7 @@ export function AdminApp() {
           {vue === 'courriers' && <CourrierOnglets />}
           {vue === 'formateurs' && <Formateurs />}
           {vue === 'cartes' && <Cartes />}
+          {vue === 'commercial' && <CommercialOnglets />}
         </main>
       </div>
     </div>
@@ -251,6 +255,18 @@ function Connexion({ lien, onOk, erreurLien = '' }: { lien: boolean; onOk: (s: S
 }
 
 /* — Onglet « Courrier » : même espace que /secretariat — */
+function CommercialOnglets() {
+  const [v, setV] = useState<VueCommerciale>('tableau');
+  return (
+    <div className="adm-pile">
+      <div className="adm-onglets" role="tablist" aria-label="Suivi commercial">
+        {VUES_COMMERCIAL.map((x) => <button key={x.k} type="button" role="tab" aria-selected={v === x.k} aria-pressed={v === x.k} onClick={() => setV(x.k)}>{x.label}</button>)}
+      </div>
+      <EspaceCommercial vue={v} aller={setV} />
+    </div>
+  );
+}
+
 function CourrierOnglets() {
   const [v, setV] = useState<VueCourrier>('tableau');
   return (
