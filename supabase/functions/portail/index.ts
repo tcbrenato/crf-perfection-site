@@ -91,6 +91,12 @@ Deno.serve(async (req) => {
       if (a.length || p.length) {
         const l = await lienAcces(email, 'recovery');
         if ('lien' in l) await envoyer(email, 'Choisir votre mot de passe · CRF Perfection', mail(a[0]?.nom ?? p[0]?.nom ?? '', l.lien!, [], null));
+      } else {
+        // Compte personnel rattaché seulement à une direction (ex. le DG)
+        const l = await lienAcces(email, 'recovery');
+        if ('lien' in l && l.id && (await lire(`rattachements?select=user_id&partage=eq.false&user_id=eq.${encodeURIComponent(l.id)}`)).length) {
+          await envoyer(email, 'Choisir votre mot de passe · CRF Perfection', mail('', l.lien!, [], null));
+        }
       }
     }
     return json({ ok: true });
@@ -128,7 +134,7 @@ Deno.serve(async (req) => {
         p.espaces.push(a.espace); p.nom ||= a.nom; p.email ||= a.email; par.set(a.user_id, p);
       }
       for (const id of partages) par.delete(id);
-      for (const [id, d] of dir) if (!par.has(id) && !partages.has(id)) par.set(id, { user_id: id, email: null, nom: null, admin: null, espaces: [] });
+      for (const [id] of dir) if (!par.has(id) && !partages.has(id)) par.set(id, { user_id: id, email: null, nom: null, admin: null, espaces: [] });
       const personnes = await Promise.all([...par.values()].map(async (p) => {
         const r = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${p.user_id}`, { headers: svc });
         const d = r.ok ? await r.json() : {};
@@ -140,18 +146,21 @@ Deno.serve(async (req) => {
       const email = String(body.email ?? '').trim().toLowerCase();
       const nom = String(body.nom ?? '').trim().slice(0, 120);
       const espaces = espacesValides(body.espaces);
-      if (!emailOk(email) || !espaces.length) return json({ erreur: 'champs_invalides' }, 400);
-      if (estCompteDirection(email)) return json({ erreur: 'compte_partage' }, 400);
       const direction = DIRECTIONS[String(body.direction ?? '')] ? String(body.direction) : null;
+      if (!emailOk(email) || (!espaces.length && !direction)) return json({ erreur: 'champs_invalides' }, 400);
+      if (estCompteDirection(email)) return json({ erreur: 'compte_partage' }, 400);
       if ((await lire(`admins?select=user_id&email=eq.${encodeURIComponent(email)}`)).length) return json({ erreur: 'deja_admin' }, 409);
       if ((await lire(`acces_espaces?select=user_id&email=eq.${encodeURIComponent(email)}`)).length) return json({ erreur: 'deja_membre' }, 409);
       let l = await lienAcces(email, 'invite');
       if ('erreur' in l) l = await lienAcces(email, 'recovery');
       if ('erreur' in l || !l.id) return json({ erreur: 'invitation_impossible' }, 502);
-      const ins = await rest('acces_espaces', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(espaces.map((e) => ({ user_id: l.id, espace: e, email, nom: nom || null, accorde_par: user.email }))) });
-      if (!ins.ok) return json({ erreur: 'invitation_impossible' }, 502);
+      if (espaces.length) {
+        const ins = await rest('acces_espaces', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(espaces.map((e) => ({ user_id: l.id, espace: e, email, nom: nom || null, accorde_par: user.email }))) });
+        if (!ins.ok) return json({ erreur: 'invitation_impossible' }, 502);
+      }
+      if (nom) await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${l.id}`, { method: 'PUT', headers: svc, body: JSON.stringify({ user_metadata: { nom_complet: nom } }) });
       if (direction) await rest('rattachements', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: l.id, direction, partage: false, modifie_par: user.email }) });
-      const ok = await envoyer(email, 'Votre accès au portail · CRF Perfection', mail(nom, l.lien!, espaces, moi.nom || user.email));
+      const ok = await envoyer(email, 'Votre accès au portail · CRF Perfection', mail(nom, l.lien!, direction ? [DIRECTIONS[direction], ...espaces] : espaces, moi.nom || user.email));
       await journal('portail_invite', email, { espaces, direction, email_envoye: ok });
       return json({ ok: true, email_envoye: ok });
     }
@@ -199,7 +208,7 @@ Deno.serve(async (req) => {
       const nom = DIRECTIONS[cle];
       const email = identifiant(cle);
       // Compte déjà connu ?
-      let [r] = await lire(`rattachements?select=user_id&partage=eq.true&direction=eq.${cle}`);
+      const [r] = await lire(`rattachements?select=user_id&partage=eq.true&direction=eq.${cle}`);
       let id: string | null = r?.user_id ?? null;
       if (!id) {
         for (let page = 1; page <= 20 && !id; page++) {
