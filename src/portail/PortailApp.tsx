@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Settings, Stamp, Handshake, IdCard, CalendarCheck, Users, Wallet, Globe, ShieldCheck, LogOut, KeyRound, ArrowRight, UserPlus, Send, Trash2, X, ArrowLeft,
-  Landmark, Calculator, Briefcase, MonitorCog, UserRound, Building2,
+  Landmark, Calculator, Briefcase, MonitorCog, UserRound, Building2, LayoutDashboard,
 } from 'lucide-react';
 import { Seo } from '@/lib/head';
+import { TableauDirection } from './TableauDirection';
 import { utiliserEspace, sessionCourante, sessionDepuisJeton, connexion, deconnexion, motDePasse, rpc, NonConnecte, type Session } from '@/admin/session';
 import '@/admin/admin.css';
 import './portail.css';
@@ -11,7 +12,7 @@ import './portail.css';
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
 
-interface Droits { email: string; nom: string | null; admin: boolean; chef: boolean; secretariat: boolean; commercial: boolean; direction?: string | null; partage?: boolean; agenda?: boolean }
+interface Droits { email: string; nom: string | null; admin: boolean; chef: boolean; secretariat: boolean; commercial: boolean; direction?: string | null; partage?: boolean; tableau?: boolean; agenda?: boolean }
 
 /* Directions (services). Chacune a un compte commun, dont la DN choisit le mot de passe dans Gestion des accès.
    L'identifiant de connexion est technique (aucune boîte mail derrière), sauf le secrétariat qui garde son compte partagé. */
@@ -40,6 +41,7 @@ function marqueAgenda(): boolean {
 
 interface Tuile { cle: string; titre: string; texte: string; href?: string; icon: typeof Settings; externe?: boolean; bientot?: boolean; note?: string; visible: (d: Droits) => boolean }
 const TUILES: Tuile[] = [
+  { cle: 'tableau', titre: 'Tableau de bord', texte: 'Vue d’ensemble : demandes, courrier, partenaires, tâches', href: '/espace/?vue=tableau', icon: LayoutDashboard, visible: (d) => !!d.tableau },
   { cle: 'admin', titre: 'Administration', texte: 'Demandes, inscriptions, formations, proformas, newsletter, équipe', href: '/admin/', icon: Settings, visible: (d) => d.admin },
   { cle: 'courrier', titre: 'Secrétariat', texte: 'Courrier arrivée et départ, classement, échéances', href: '/secretariat/?vue=tableau', icon: Stamp, visible: (d) => d.secretariat },
   { cle: 'commercial', titre: 'Service commercial', texte: 'Ports et partenaires : relances, offres, historique des échanges', href: '/secretariat/?vue=com-tableau', icon: Handshake, visible: (d) => d.commercial },
@@ -85,7 +87,7 @@ export function PortailApp() {
   const [choisirMdp, setChoisirMdp] = useState(false);
   const [erreurLien, setErreurLien] = useState('');
   const [droits, setDroits] = useState<Droits | null>(null);
-  const [vue, setVue] = useState<'accueil' | 'acces'>('accueil');
+  const [vue, setVue] = useState<'accueil' | 'acces' | 'tableau'>('accueil');
   const [mdp, setMdp] = useState(false);
 
   useEffect(() => {
@@ -96,7 +98,8 @@ export function PortailApp() {
       return;
     }
     setSession(sessionCourante());
-    if (new URLSearchParams(window.location.search).get('vue') === 'acces') setVue('acces');
+    const v = new URLSearchParams(window.location.search).get('vue');
+    if (v === 'acces' || v === 'tableau') setVue(v);
     setPret(true);
   }, []);
 
@@ -106,7 +109,13 @@ export function PortailApp() {
   }, [session, choisirMdp]);
 
   const quitter = () => { deconnexion(); setSession(null); setDroits(null); };
-  const aller = (v: 'accueil' | 'acces') => { setVue(v); history.replaceState(null, '', v === 'acces' ? '/espace/?vue=acces' : '/espace/'); window.scrollTo({ top: 0 }); };
+  const aller = (v: 'accueil' | 'acces' | 'tableau') => { setVue(v); history.replaceState(null, '', v === 'accueil' ? '/espace/' : `/espace/?vue=${v}`); window.scrollTo({ top: 0 }); };
+  // La Direction Générale arrive directement sur son tableau de bord (une fois par session de navigation)
+  useEffect(() => {
+    if (droits?.direction !== 'dg' || !droits.tableau || vue !== 'accueil' || window.location.search) return;
+    try { if (sessionStorage.getItem('crf-tdb-vu')) return; sessionStorage.setItem('crf-tdb-vu', '1'); } catch { /* navigation privée */ }
+    aller('tableau');
+  }, [droits]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!pret) return <Seo path="/espace" title="Portail" description="Espace réservé." noindex />;
   if (!session) return <Connexion onOk={setSession} erreurLien={erreurLien} />;
@@ -129,7 +138,12 @@ export function PortailApp() {
         </div>
       </header>
       <main className="ptl-corps" id="contenu">
-        {vue === 'acces' && droits?.chef ? <GestionAcces retour={() => aller('accueil')} /> : (
+        {vue === 'acces' && droits?.chef ? <GestionAcces retour={() => aller('accueil')} /> : vue === 'tableau' && droits?.tableau ? (
+          <>
+            <button type="button" className="adm-btn adm-btn--clair ptl-retour" onClick={() => aller('accueil')}><ArrowLeft aria-hidden="true" /> Tous les espaces</button>
+            <TableauDirection ouvrirAgenda={ouvrirAgenda} admin={droits.admin} />
+          </>
+        ) : (
           <>
             <div className="ptl-bienvenue">
               <h1>{droits?.partage ? direction || 'Bonjour' : `Bonjour${prenom ? ` ${prenom}` : ''}`}</h1>
@@ -147,7 +161,8 @@ export function PortailApp() {
                 return t.bientot
                   ? <div key={t.cle} className="ptl-tuile is-bientot" aria-disabled="true">{contenu}</div>
                   : <a key={t.cle} className="ptl-tuile" href={t.href} {...(t.externe ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                      {...(t.cle === 'agenda' ? { onClick: (e: React.MouseEvent) => { e.preventDefault(); ouvrirAgenda(t.href!); } } : {})}>{contenu}</a>;
+                      {...(t.cle === 'agenda' ? { onClick: (e: React.MouseEvent) => { e.preventDefault(); ouvrirAgenda(t.href!); } } : {})}
+                      {...(t.cle === 'tableau' ? { onClick: (e: React.MouseEvent) => { e.preventDefault(); aller('tableau'); } } : {})}>{contenu}</a>;
               })}
             </div>
             {droits?.chef && (
