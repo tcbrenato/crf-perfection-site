@@ -73,7 +73,7 @@ export function PortailApp() {
   if (choisirMdp) return <ChoisirMdp ok={() => setChoisirMdp(false)} />;
 
   const tuiles = droits ? TUILES.filter((t) => t.visible(droits)) : [];
-  const prenom = (droits?.nom || droits?.email || '').split(/[\s@]/)[0];
+  const prenom = (droits?.nom || '').replace(/^(dr|pr|m|mme)\.?\s+/i, '').split(/\s+/)[0];
   return (
     <div className="ptl">
       <Seo path="/espace" title="Portail" description="Espace réservé." noindex />
