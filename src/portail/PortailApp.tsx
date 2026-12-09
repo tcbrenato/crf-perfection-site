@@ -10,14 +10,22 @@ import './portail.css';
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
 
-interface Droits { email: string; nom: string | null; admin: boolean; chef: boolean; secretariat: boolean; commercial: boolean }
+interface Droits { email: string; nom: string | null; admin: boolean; chef: boolean; secretariat: boolean; commercial: boolean; agenda?: boolean }
+
+/** Compte invité dans l'agenda : marque « agenda » posée côté serveur (app_metadata du jeton). */
+function marqueAgenda(): boolean {
+  try {
+    const p = sessionCourante()?.access_token.split('.')[1] ?? '';
+    return JSON.parse(atob(p.replace(/-/g, '+').replace(/_/g, '/')))?.app_metadata?.agenda === true;
+  } catch { return false; }
+}
 
 interface Tuile { cle: string; titre: string; texte: string; href?: string; icon: typeof Settings; externe?: boolean; bientot?: boolean; note?: string; visible: (d: Droits) => boolean }
 const TUILES: Tuile[] = [
   { cle: 'admin', titre: 'Administration', texte: 'Demandes, inscriptions, formations, proformas, newsletter, équipe', href: '/admin/', icon: Settings, visible: (d) => d.admin },
   { cle: 'courrier', titre: 'Secrétariat', texte: 'Courrier arrivée et départ, classement, échéances', href: '/secretariat/?vue=tableau', icon: Stamp, visible: (d) => d.secretariat },
   { cle: 'commercial', titre: 'Service commercial', texte: 'Ports et partenaires : relances, offres, historique des échanges', href: '/secretariat/?vue=com-tableau', icon: Handshake, visible: (d) => d.commercial },
-  { cle: 'agenda', titre: 'Agenda', texte: 'Tâches, échéances, réunions de l’équipe', href: 'https://agenda.crfperfection.pro', icon: CalendarCheck, externe: true, note: 'Connexion séparée pour l’instant', visible: () => true },
+  { cle: 'agenda', titre: 'Agenda', texte: 'Tâches, échéances, réunions de l’équipe', href: 'https://agenda.crfperfection.pro', icon: CalendarCheck, externe: true, note: 'Mêmes e-mail et mot de passe que le portail', visible: (d) => d.admin || !!d.agenda },
   { cle: 'cartes', titre: 'Cartes de visite', texte: 'Cartes digitales de l’équipe : crfperfection.pro/nom', href: '/admin/?vue=cartes', icon: IdCard, visible: (d) => d.admin },
   { cle: 'personnel', titre: 'Personnel', texte: 'Dossiers, congés, contrats', icon: Users, bientot: true, visible: () => true },
   { cle: 'finances', titre: 'Finances', texte: 'Factures, encaissements, dépenses, trésorerie', icon: Wallet, bientot: true, visible: () => true },
@@ -62,7 +70,7 @@ export function PortailApp() {
 
   useEffect(() => {
     if (!session || choisirMdp) return;
-    rpc<Droits>('mes_espaces', {}).then(setDroits).catch((e) => { if (e instanceof NonConnecte) { deconnexion(); setSession(null); } else setDroits(null); });
+    rpc<Droits>('mes_espaces', {}).then((d) => setDroits({ ...d, agenda: marqueAgenda() })).catch((e) => { if (e instanceof NonConnecte) { deconnexion(); setSession(null); } else setDroits(null); });
   }, [session, choisirMdp]);
 
   const quitter = () => { deconnexion(); setSession(null); setDroits(null); };
