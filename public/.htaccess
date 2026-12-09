@@ -42,7 +42,7 @@ ErrorDocument 404 /404.html
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://ivgxquhehuxqdxgnbmvf.supabase.co; font-src 'self'; connect-src 'self' https://ivgxquhehuxqdxgnbmvf.supabase.co; frame-src 'self' blob:; object-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://ivgxquhehuxqdxgnbmvf.supabase.co; font-src 'self'; connect-src 'self' https://ivgxquhehuxqdxgnbmvf.supabase.co; frame-src 'self' blob: https://agenda.crfperfection.pro; object-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
   <FilesMatch "\.(js|css|woff2?|avif|webp|png|jpg|svg)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>

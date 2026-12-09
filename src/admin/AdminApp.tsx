@@ -23,7 +23,7 @@ import './admin.css';
 
 export type Vue = 'formateurs' | 'courriers' | 'tableau' | 'demandes' | 'messages' | 'email' | 'journal' | 'exports' | 'participants' | 'formations' | 'proforma' | 'equipe' | 'newsletter' | 'sondages' | 'cartes' | 'commercial';
 
-const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox; bientot?: boolean }[] }[] = [
+export const MENU_ADMIN: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox; bientot?: boolean }[] }[] = [
   { titre: 'Menu principal', items: [
     { k: 'tableau', label: 'Tableau de bord', icon: LayoutDashboard },
     { k: 'demandes', label: 'Demandes', icon: Inbox },
@@ -51,7 +51,7 @@ const MENU: { titre: string; items: { k: Vue; label: string; icon: typeof Inbox;
     { k: 'equipe', label: 'Équipe', icon: UserCog },
   ] },
 ];
-const TITRES: Record<Vue, [string, string]> = {
+export const TITRES_ADMIN: Record<Vue, [string, string]> = {
   commercial: ['Suivi commercial', 'Ports et partenaires (même espace que le service commercial dans /secretariat)'],
   cartes: ['Cartes de visite', 'Cartes digitales de l’équipe : crfperfection.pro/nom'],
   formateurs: ['Formateurs', 'Réseau d’experts : candidatures, validation et publication'],
@@ -74,10 +74,6 @@ export function AdminApp() {
   const [depuis, setDepuis] = useState<number | null>(null); // demande servant de base à une nouvelle proforma
   const [role, setRole] = useState<{ role: string; nom: string | null } | null>(null);
   const [menu, setMenu] = useState(false);
-  const [data, setData] = useState<Donnees>({ demandes: [], messages: [], journal: [], participants: [], proformas: [], parametres: {} });
-  const [maj, setMaj] = useState<Date | null>(null);
-  const [chargement, setChargement] = useState(false);
-  const [erreur, setErreur] = useState('');
   const [erreurLien, setErreurLien] = useState('');
 
   // Session : lien e-mail (#access_token…) ou session mémorisée
@@ -94,7 +90,9 @@ export function AdminApp() {
       setSession(s); setLienMdp(/type=(recovery|invite|signup|magiclink)/.test(h));
     } else setSession(sessionCourante());
     const v = new URLSearchParams(window.location.search).get('vue') as Vue | null;
-    if (v && v in TITRES) setVue(v);
+    if (v && v in TITRES_ADMIN) setVue(v);
+    // Un seul logiciel : l'administration s'ouvre dans le portail (/espace), sauf pour choisir un mot de passe depuis un lien
+    if (!/type=(recovery|invite|signup|magiclink)/.test(h)) { window.location.replace(`/espace/?vue=adm-${v && v in TITRES_ADMIN ? v : 'tableau'}`); return; }
     setPret(true);
   }, []);
 
@@ -104,28 +102,15 @@ export function AdminApp() {
     window.scrollTo({ top: 0 });
   };
 
-  const actualiser = useCallback(async () => {
-    setChargement(true); setErreur('');
-    try {
-      const [demandes, messages, journal, participants, proformas, parametres] = await Promise.all([
-        charger.demandes(), charger.messages(), charger.journal(300), charger.participants(), charger.proformas(), charger.parametres(),
-      ]);
-      setData({ demandes, messages, journal, participants, proformas, parametres }); setMaj(new Date());
-    } catch (e) {
-      if (e instanceof NonConnecte) { deconnexion(); setSession(null); }
-      setErreur((e as Error).message);
-    } finally { setChargement(false); }
-  }, []);
-  useEffect(() => { if (session && !lienMdp) actualiser(); }, [session, lienMdp, actualiser]);
+  const { data, maj, chargement, erreur, actualiser } = useDonneesAdmin(!!session && !lienMdp, () => setSession(null));
   useEffect(() => { if (session?.email && !lienMdp) charger.moi(session.email).then((r) => setRole(r[0] ?? null)).catch(() => setRole(null)); }, [session, lienMdp]);
-  useEffect(() => { if (!session || lienMdp) return; const t = window.setInterval(actualiser, 120_000); return () => window.clearInterval(t); }, [session, lienMdp, actualiser]);
 
   if (!pret) return <Seo path="/admin" title="Administration" description="Espace réservé." noindex />;
-  if (!session || lienMdp) return <Connexion lien={lienMdp} erreurLien={erreurLien} onOk={(s) => { setSession(s); setLienMdp(false); setErreurLien(''); }} />;
+  if (!session || lienMdp) return <Connexion lien={lienMdp} erreurLien={erreurLien} onOk={(s) => { setSession(s); setLienMdp(false); setErreurLien(''); window.location.replace('/espace/'); }} />;
 
   const aTraiter = data.demandes.filter((d) => d.statut === 'nouvelle' && !d.archivee).length;
   const retard = data.demandes.filter(enRetard).length;
-  const [titre, sousTitre] = TITRES[vue];
+  const [titre, sousTitre] = TITRES_ADMIN[vue];
 
   return (
     <div className="adm">
@@ -140,7 +125,7 @@ export function AdminApp() {
           <span className="adm-user__txt"><strong title={session.email}>{role?.nom || session.email}</strong><small>{role?.role === 'equipe' ? 'Équipe' : 'Administrateur'}</small></span>
         </div>
         <nav className="adm-nav">
-          {MENU.map((g) => (
+          {MENU_ADMIN.map((g) => (
             <div key={g.titre}>
               <p className="adm-nav__titre">{g.titre}</p>
               {g.items.map(({ k, label, icon: Icon, bientot }) => (
@@ -176,22 +161,7 @@ export function AdminApp() {
 
         <main className="adm-contenu" id="contenu">
           {erreur && <p className="adm-erreur" role="alert">{erreur}</p>}
-          {vue === 'tableau' && <TableauDeBord data={data} aller={aller} charge={!!maj} />}
-          {vue === 'demandes' && <Demandes data={data} ouverte={ouverte} setOuverte={setOuverte} actualiser={actualiser} aller={aller} />}
-          {vue === 'participants' && <Participants data={data} actualiser={actualiser} aller={aller} />}
-          {vue === 'proforma' && <Proformas data={data} ouverte={ouverte} depuis={depuis} actualiser={actualiser} aller={aller} />}
-          {vue === 'equipe' && <Equipe chef={role?.role !== 'equipe'} />}
-          {vue === 'messages' && <Messages data={data} actualiser={actualiser} />}
-          {vue === 'email' && <EnvoyerEmail data={data} actualiser={actualiser} />}
-          {vue === 'journal' && <Journal data={data} aller={aller} />}
-          {vue === 'exports' && <Exports data={data} />}
-          {vue === 'formations' && <Formations />}
-          {vue === 'newsletter' && <Newsletter campagneInitiale={ouverte} />}
-          {vue === 'sondages' && <Sondages data={data} aller={aller} />}
-          {vue === 'courriers' && <CourrierOnglets />}
-          {vue === 'formateurs' && <Formateurs />}
-          {vue === 'cartes' && <Cartes />}
-          {vue === 'commercial' && <CommercialOnglets />}
+          <ContenuAdmin vue={vue} data={data} maj={maj} actualiser={actualiser} aller={aller} ouverte={ouverte} setOuverte={setOuverte} depuis={depuis} chef={role?.role !== 'equipe'} />
         </main>
       </div>
     </div>
@@ -253,6 +223,55 @@ function Connexion({ lien, onOk, erreurLien = '' }: { lien: boolean; onOk: (s: S
       </form>
     </div>
   );
+}
+
+/** Données du panneau (demandes, messages, journal…), rechargées toutes les 2 minutes. Partagé avec le portail. */
+export function useDonneesAdmin(actif: boolean, onDeconnecte: () => void) {
+  const [data, setData] = useState<Donnees>({ demandes: [], messages: [], journal: [], participants: [], proformas: [], parametres: {} });
+  const [maj, setMaj] = useState<Date | null>(null);
+  const [chargement, setChargement] = useState(false);
+  const [erreur, setErreur] = useState('');
+  const actualiser = useCallback(async () => {
+    setChargement(true); setErreur('');
+    try {
+      const [demandes, messages, journal, participants, proformas, parametres] = await Promise.all([
+        charger.demandes(), charger.messages(), charger.journal(300), charger.participants(), charger.proformas(), charger.parametres(),
+      ]);
+      setData({ demandes, messages, journal, participants, proformas, parametres }); setMaj(new Date());
+    } catch (e) {
+      if (e instanceof NonConnecte) { deconnexion(); onDeconnecte(); }
+      setErreur((e as Error).message);
+    } finally { setChargement(false); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (actif) actualiser(); }, [actif, actualiser]);
+  useEffect(() => { if (!actif) return; const t = window.setInterval(actualiser, 120_000); return () => window.clearInterval(t); }, [actif, actualiser]);
+  return { data, maj, chargement, erreur, actualiser };
+}
+
+export type AllerAdmin = (v: Vue, id?: number | null, depuisDemande?: number | null) => void;
+/** Contenu d'une vue de l'administration (utilisé par /admin et par le portail). */
+export function ContenuAdmin({ vue, data, maj, actualiser, aller, ouverte, setOuverte, depuis, chef }: {
+  vue: Vue; data: Donnees; maj: Date | null; actualiser: () => Promise<void>; aller: AllerAdmin;
+  ouverte: number | null; setOuverte: (id: number | null) => void; depuis: number | null; chef: boolean;
+}) {
+  return <>
+    {vue === 'tableau' && <TableauDeBord data={data} aller={aller} charge={!!maj} />}
+    {vue === 'demandes' && <Demandes data={data} ouverte={ouverte} setOuverte={setOuverte} actualiser={actualiser} aller={aller} />}
+    {vue === 'participants' && <Participants data={data} actualiser={actualiser} aller={aller} />}
+    {vue === 'proforma' && <Proformas data={data} ouverte={ouverte} depuis={depuis} actualiser={actualiser} aller={aller} />}
+    {vue === 'equipe' && <Equipe chef={chef} />}
+    {vue === 'messages' && <Messages data={data} actualiser={actualiser} />}
+    {vue === 'email' && <EnvoyerEmail data={data} actualiser={actualiser} />}
+    {vue === 'journal' && <Journal data={data} aller={aller} />}
+    {vue === 'exports' && <Exports data={data} />}
+    {vue === 'formations' && <Formations />}
+    {vue === 'newsletter' && <Newsletter campagneInitiale={ouverte} />}
+    {vue === 'sondages' && <Sondages data={data} aller={aller} />}
+    {vue === 'courriers' && <CourrierOnglets />}
+    {vue === 'formateurs' && <Formateurs />}
+    {vue === 'cartes' && <Cartes />}
+    {vue === 'commercial' && <CommercialOnglets />}
+  </>;
 }
 
 /* — Onglet « Courrier » : même espace que /secretariat — */

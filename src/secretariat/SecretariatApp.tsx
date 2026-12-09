@@ -32,7 +32,21 @@ const TITRES: Record<Vue, [string, string]> = {
   parametres: ['Paramètres', 'Valeurs par défaut des courriers'],
 };
 
+/** Un seul logiciel : le secrétariat s'ouvre dans le portail (/espace). La session du compte commun est reprise. */
 export function SecretariatApp() {
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get('vue') ?? 'tableau';
+    try {
+      const commun = localStorage.getItem('crf-secretariat-session');
+      if (commun && !localStorage.getItem('crf-admin-session')) localStorage.setItem('crf-admin-session', commun);
+    } catch { /* navigation privée */ }
+    window.location.replace(`/espace/?vue=${v.startsWith('com-') ? v : `cou-${v}`}`);
+  }, []);
+  return <Seo path="/secretariat" title="Secrétariat" description="Espace réservé." noindex />;
+}
+
+/** Ancien espace autonome du secrétariat (remplacé par le portail). */
+export function SecretariatAutonome() {
   useState(() => utiliserEspace('secretariat'));
   const [session, setSession] = useState<Session | null>(null);
   const [pret, setPret] = useState(false);

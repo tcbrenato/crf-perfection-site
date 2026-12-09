@@ -21,7 +21,6 @@ interface Tableau {
     prioritaires: { numero: number; intitule: string; echeance: string | null; statut: string; priorite: string; pour: string | null }[] };
 }
 
-const AGENDA = 'https://agenda.crfperfection.pro';
 const STATUT_TACHE: Record<string, { label: string; ton: string }> = {
   a_faire: { label: 'À faire', ton: 'info' }, en_cours: { label: 'En cours', ton: 'attente' }, bloque: { label: 'Bloquée', ton: 'alerte' }, termine: { label: 'Terminée', ton: 'succes' },
 };
@@ -36,7 +35,7 @@ const echeanceTexte = (aujourdhui: string, s: string | null) => {
   return { t: date(s), ton: j <= 3 ? 'attente' : 'info' };
 };
 
-export function TableauDirection({ ouvrirAgenda, admin }: { ouvrirAgenda: (url: string) => void; admin: boolean }) {
+export function TableauDirection({ aller, admin }: { aller: (vue: string) => void; admin: boolean }) {
   const [t, setT] = useState<Tableau | null>(null);
   const [err, setErr] = useState('');
   const [charge, setCharge] = useState(false);
@@ -57,11 +56,11 @@ export function TableauDirection({ ouvrirAgenda, admin }: { ouvrirAgenda: (url: 
 
   const { site, courrier, commercial, agenda, proformas } = t;
   const vigilance = [
-    { n: site.en_retard, label: 'demande(s) du site sans réponse depuis plus de 24 h', href: admin ? '/admin/?vue=demandes' : undefined, icon: Inbox },
-    { n: courrier.en_retard, label: 'courrier(s) arrivé(s) dont l’échéance est dépassée', href: '/secretariat/?vue=arrivee', icon: Stamp },
-    { n: commercial.retard, label: 'relance(s) commerciale(s) en retard', href: '/secretariat/?vue=com-suivi', icon: Handshake },
-    { n: agenda.en_retard, label: 'tâche(s) de l’agenda en retard', agenda: true, icon: CalendarCheck },
-    { n: agenda.bloque, label: 'tâche(s) bloquée(s) dans l’agenda', agenda: true, icon: CalendarCheck },
+    { n: site.en_retard, label: 'demande(s) du site sans réponse depuis plus de 24 h', vue: admin ? 'adm-demandes' : undefined, icon: Inbox },
+    { n: courrier.en_retard, label: 'courrier(s) arrivé(s) dont l’échéance est dépassée', vue: 'cou-arrivee', icon: Stamp },
+    { n: commercial.retard, label: 'relance(s) commerciale(s) en retard', vue: 'com-suivi', icon: Handshake },
+    { n: agenda.en_retard, label: 'tâche(s) de l’agenda en retard', vue: 'agenda', icon: CalendarCheck },
+    { n: agenda.bloque, label: 'tâche(s) bloquée(s) dans l’agenda', vue: 'agenda', icon: CalendarCheck },
   ].filter((v) => v.n > 0);
   const maxSem = Math.max(1, ...site.semaines.map((s) => s.n));
   const totalCom = Object.values(commercial.statuts).reduce((a, b) => a + b, 0);
@@ -78,9 +77,7 @@ export function TableauDirection({ ouvrirAgenda, admin }: { ouvrirAgenda: (url: 
             {vigilance.map((v) => {
               const Icon = v.icon;
               const contenu = <><Icon aria-hidden="true" /><strong>{v.n}</strong><span>{v.label}</span><ArrowRight aria-hidden="true" className="tdb-fleche" /></>;
-              return <li key={v.label}>{v.agenda
-                ? <button type="button" onClick={() => ouvrirAgenda(AGENDA)}>{contenu}</button>
-                : v.href ? <a href={v.href}>{contenu}</a> : <div>{contenu}</div>}</li>;
+              return <li key={v.label}>{v.vue ? <button type="button" onClick={() => aller(v.vue!)}>{contenu}</button> : <div>{contenu}</div>}</li>;
             })}
           </ul>
         </section>
@@ -100,7 +97,7 @@ export function TableauDirection({ ouvrirAgenda, admin }: { ouvrirAgenda: (url: 
       <div className="adm-grille-2">
         {/* Secrétariat */}
         <section className="adm-carte">
-          <Tete icon={Stamp} titre="Secrétariat · courrier" href="/secretariat/?vue=tableau" />
+          <Tete icon={Stamp} titre="Secrétariat · courrier" onClick={() => aller('cou-tableau')} />
           <div className="tdb-mini">
             <span className={courrier.en_retard ? 'is-alerte' : ''}><strong>{courrier.en_retard}</strong> en retard</span>
             <span><strong>{courrier.a_traiter}</strong> à traiter</span>
@@ -123,7 +120,7 @@ export function TableauDirection({ ouvrirAgenda, admin }: { ouvrirAgenda: (url: 
 
         {/* Agenda */}
         <section className="adm-carte">
-          <Tete icon={CalendarCheck} titre="Agenda de l’équipe" onClick={() => ouvrirAgenda(AGENDA)} />
+          <Tete icon={CalendarCheck} titre="Agenda de l’équipe" onClick={() => aller('agenda')} />
           <div className="tdb-mini">
             <span className={agenda.en_retard ? 'is-alerte' : ''}><strong>{agenda.en_retard}</strong> en retard</span>
             <span><strong>{agenda.a_faire}</strong> à faire</span>
@@ -144,7 +141,7 @@ export function TableauDirection({ ouvrirAgenda, admin }: { ouvrirAgenda: (url: 
         </section>
         {/* Service commercial */}
         <section className="adm-carte">
-          <Tete icon={Handshake} titre="Service commercial" href="/secretariat/?vue=com-tableau" />
+          <Tete icon={Handshake} titre="Service commercial" onClick={() => aller('com-tableau')} />
           <div className="tdb-mini">
             <span className={commercial.retard ? 'is-alerte' : ''}><strong>{commercial.retard}</strong> relance(s) en retard</span>
             <span><strong>{commercial.semaine}</strong> cette semaine</span>
@@ -168,7 +165,7 @@ export function TableauDirection({ ouvrirAgenda, admin }: { ouvrirAgenda: (url: 
 
         {/* Site et inscriptions */}
         <section className="adm-carte">
-          <Tete icon={Globe} titre="Site et inscriptions" href={admin ? '/admin/' : undefined} />
+          <Tete icon={Globe} titre="Site et inscriptions" onClick={admin ? () => aller('adm-tableau') : undefined} />
           <p className="adm-sous">Demandes reçues par semaine (12 dernières semaines)</p>
           <div className="adm-barres tdb-semaines" role="img" aria-label={`Demandes par semaine : ${site.semaines.map((s) => s.n).join(', ')}`}>
             {site.semaines.map(({ debut, n }) => (

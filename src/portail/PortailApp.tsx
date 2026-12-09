@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Settings, Stamp, Handshake, IdCard, CalendarCheck, Users, Wallet, Globe, ShieldCheck, LogOut, KeyRound, ArrowRight, UserPlus, Send, Trash2, X, ArrowLeft,
-  Landmark, Calculator, Briefcase, MonitorCog, UserRound, Building2, LayoutDashboard, House, Menu, ExternalLink,
+  Landmark, Calculator, Briefcase, MonitorCog, UserRound, Building2, LayoutDashboard, House, Menu, ExternalLink, Inbox, FolderOpen, BarChart3, RefreshCw,
 } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { TableauDirection } from './TableauDirection';
+import { ContenuAdmin, MENU_ADMIN, TITRES_ADMIN, useDonneesAdmin, type Vue as VueAdmin } from '@/admin/AdminApp';
+import { EspaceCourrier, type VueCourrier } from '@/secretariat/EspaceCourrier';
+import { EspaceCommercial, type VueCommerciale } from '@/commercial/EspaceCommercial';
+import { enRetard as demandeEnRetard } from '@/admin/donnees';
 import { utiliserEspace, sessionCourante, sessionDepuisJeton, connexion, deconnexion, motDePasse, rpc, NonConnecte, type Session } from '@/admin/session';
 import '@/admin/admin.css';
 import './portail.css';
@@ -39,17 +43,17 @@ function marqueAgenda(): boolean {
   } catch { return false; }
 }
 
-interface Tuile { cle: string; titre: string; texte: string; href?: string; icon: typeof Settings; externe?: boolean; bientot?: boolean; note?: string; visible: (d: Droits) => boolean }
+interface Tuile { cle: string; titre: string; texte: string; href?: string; vue?: string; icon: typeof Settings; externe?: boolean; bientot?: boolean; note?: string; visible: (d: Droits) => boolean }
 const TUILES: Tuile[] = [
-  { cle: 'tableau', titre: 'Tableau de bord', texte: 'Vue d’ensemble : demandes, courrier, partenaires, tâches', href: '/espace/?vue=tableau', icon: LayoutDashboard, visible: (d) => !!d.tableau },
-  { cle: 'admin', titre: 'Administration', texte: 'Demandes, inscriptions, formations, proformas, newsletter, équipe', href: '/admin/', icon: Settings, visible: (d) => d.admin },
-  { cle: 'courrier', titre: 'Secrétariat', texte: 'Courrier arrivée et départ, classement, échéances', href: '/secretariat/?vue=tableau', icon: Stamp, visible: (d) => d.secretariat },
-  { cle: 'commercial', titre: 'Service commercial', texte: 'Ports et partenaires : relances, offres, historique des échanges', href: '/secretariat/?vue=com-tableau', icon: Handshake, visible: (d) => d.commercial },
-  { cle: 'agenda', titre: 'Agenda', texte: 'Tâches, échéances, réunions de l’équipe', href: 'https://agenda.crfperfection.pro', icon: CalendarCheck, externe: true, note: 'Ouverture directe, sans ressaisir le mot de passe', visible: (d) => d.admin || !!d.agenda },
-  { cle: 'cartes', titre: 'Cartes de visite', texte: 'Cartes digitales de l’équipe : crfperfection.pro/nom', href: '/admin/?vue=cartes', icon: IdCard, visible: (d) => d.admin },
+  { cle: 'tableau', titre: 'Tableau de bord', texte: 'Vue d’ensemble : demandes, courrier, partenaires, tâches', vue: 'tableau', icon: LayoutDashboard, visible: (d) => !!d.tableau },
+  { cle: 'admin', titre: 'Administration', texte: 'Demandes, inscriptions, formations, proformas, newsletter, équipe', vue: 'adm-tableau', icon: Settings, visible: (d) => d.admin },
+  { cle: 'courrier', titre: 'Secrétariat', texte: 'Courrier arrivée et départ, classement, échéances', vue: 'cou-tableau', icon: Stamp, visible: (d) => d.secretariat },
+  { cle: 'commercial', titre: 'Service commercial', texte: 'Ports et partenaires : relances, offres, historique des échanges', vue: 'com-tableau', icon: Handshake, visible: (d) => d.commercial },
+  { cle: 'agenda', titre: 'Agenda', texte: 'Tâches, échéances, réunions de l’équipe', vue: 'agenda', icon: CalendarCheck, visible: (d) => d.admin || !!d.agenda },
+  { cle: 'cartes', titre: 'Cartes de visite', texte: 'Cartes digitales de l’équipe : crfperfection.pro/nom', vue: 'adm-cartes', icon: IdCard, visible: (d) => d.admin },
   { cle: 'personnel', titre: 'Personnel', texte: 'Dossiers, congés, contrats', icon: Users, bientot: true, visible: (d) => d.admin || ['rh', 'dg'].includes(d.direction ?? '') },
   { cle: 'finances', titre: 'Finances', texte: 'Factures, encaissements, dépenses, trésorerie', icon: Wallet, bientot: true, visible: (d) => d.admin || ['comptabilite', 'dg'].includes(d.direction ?? '') },
-  { cle: 'site', titre: 'Site web', texte: 'crfperfection.pro', href: '/', icon: Globe, visible: () => true },
+  { cle: 'site', titre: 'Site web', texte: 'crfperfection.pro', href: '/', externe: true, icon: Globe, visible: () => true },
 ];
 
 async function portail<T = any>(body: object, jeton?: string): Promise<T> {
@@ -67,18 +71,33 @@ async function portail<T = any>(body: object, jeton?: string): Promise<T> {
   return d as T;
 }
 
-/** Ouvre l'agenda déjà connecté : lien à usage unique créé par le serveur pour le compte en cours.
- *  En cas d'échec (fonction pas encore à jour, réseau…), l'agenda s'ouvre normalement sur son écran de connexion. */
-async function ouvrirAgenda(url: string) {
-  const fenetre = window.open('', '_blank');
-  if (fenetre) fenetre.opener = null;
-  let cible = url;
+const AGENDA = 'https://agenda.crfperfection.pro';
+/** Adresse de l'agenda déjà connecté : lien à usage unique créé par le serveur pour le compte en cours.
+ *  En cas d'échec, l'agenda s'affiche simplement sur son écran de connexion. */
+async function lienAgenda() {
   try {
     const { token_hash } = await portail<{ token_hash: string }>({ action: 'ouvrir_agenda' }, sessionCourante()?.access_token);
-    if (token_hash) cible = `${url}/#sso=${encodeURIComponent(token_hash)}`;
+    if (token_hash) return `${AGENDA}/#sso=${encodeURIComponent(token_hash)}`;
   } catch { /* repli : connexion habituelle */ }
-  if (fenetre) fenetre.location.href = cible; else window.location.href = cible;
+  return AGENDA;
 }
+
+const MENU_COURRIER: { k: VueCourrier; label: string; icon: typeof Inbox }[] = [
+  { k: 'tableau', label: 'Tableau de bord', icon: LayoutDashboard }, { k: 'arrivee', label: 'Courrier arrivée', icon: Inbox },
+  { k: 'depart', label: 'Courrier départ', icon: Send }, { k: 'classement', label: 'Classement', icon: FolderOpen }, { k: 'parametres', label: 'Paramètres', icon: Settings },
+];
+const MENU_COMMERCIAL: { k: VueCommerciale; label: string; icon: typeof Inbox }[] = [
+  { k: 'tableau', label: 'Tableau de bord', icon: BarChart3 }, { k: 'suivi', label: 'Suivi des contacts', icon: Handshake },
+];
+const TITRES_COURRIER: Record<VueCourrier, [string, string]> = {
+  tableau: ['Secrétariat', 'Courrier à traiter, échéances et derniers mouvements'], arrivee: ['Courrier arrivée', 'Enregistrement, affectation, échéances et scans'],
+  depart: ['Courrier départ', 'Lettres sur papier à en-tête, PDF et Word'], classement: ['Classement', 'Tous les courriers rangés par dossier'], parametres: ['Paramètres du courrier', 'Valeurs par défaut des courriers'],
+};
+const TITRES_COMMERCIAL: Record<VueCommerciale, [string, string]> = {
+  tableau: ['Service commercial', 'Ports et partenaires : relances, offres et statuts'], suivi: ['Suivi des contacts', 'Ports et partenaires : fiche, relances et historique des échanges'],
+};
+// Groupes de l'administration repris dans le menu du portail (le courrier et le commercial ont leurs propres sections)
+const GROUPES_ADMIN = MENU_ADMIN.filter((g) => g.titre !== 'Secrétariat').map((g) => ({ ...g, titre: g.titre === 'Menu principal' ? 'Site web · inscriptions' : g.titre }));
 
 export function PortailApp() {
   useState(() => utiliserEspace('portail'));
@@ -87,9 +106,13 @@ export function PortailApp() {
   const [choisirMdp, setChoisirMdp] = useState(false);
   const [erreurLien, setErreurLien] = useState('');
   const [droits, setDroits] = useState<Droits | null>(null);
-  const [vue, setVue] = useState<'accueil' | 'acces' | 'tableau'>('accueil');
+  const [vue, setVue] = useState('accueil');
+  const [ouverte, setOuverte] = useState<number | null>(null);
+  const [depuis, setDepuis] = useState<number | null>(null);
   const [mdp, setMdp] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [courrier, setCourrier] = useState({ aTraiter: 0, retard: 0 });
+  const [agendaUrl, setAgendaUrl] = useState('');
 
   useEffect(() => {
     const h = window.location.hash;
@@ -100,7 +123,7 @@ export function PortailApp() {
     }
     setSession(sessionCourante());
     const v = new URLSearchParams(window.location.search).get('vue');
-    if (v === 'acces' || v === 'tableau') setVue(v);
+    if (v) setVue(v);
     setPret(true);
   }, []);
 
@@ -109,56 +132,98 @@ export function PortailApp() {
     rpc<Droits>('mes_espaces', {}).then((d) => setDroits({ ...d, agenda: marqueAgenda() })).catch((e) => { if (e instanceof NonConnecte) { deconnexion(); setSession(null); } else setDroits(null); });
   }, [session, choisirMdp]);
 
-  const quitter = () => { deconnexion(); setSession(null); setDroits(null); };
-  const aller = (v: 'accueil' | 'acces' | 'tableau') => { setVue(v); setMenu(false); history.replaceState(null, '', v === 'accueil' ? '/espace/' : `/espace/?vue=${v}`); window.scrollTo({ top: 0 }); };
+  const admin = useDonneesAdmin(!!droits?.admin, () => setSession(null));
+
+  const quitter = () => { deconnexion(); setSession(null); setDroits(null); setAgendaUrl(''); };
+  const aller = useCallback((v: string, id: number | null = null, depuisDemande: number | null = null) => {
+    setVue(v); setOuverte(id); setDepuis(depuisDemande); setMenu(false);
+    history.replaceState(null, '', v === 'accueil' ? '/espace/' : `/espace/?vue=${v}`);
+    window.scrollTo({ top: 0 });
+  }, []);
   // La Direction Générale arrive directement sur son tableau de bord (une fois par session de navigation)
   useEffect(() => {
     if (droits?.direction !== 'dg' || !droits.tableau || vue !== 'accueil' || window.location.search) return;
     try { if (sessionStorage.getItem('crf-tdb-vu')) return; sessionStorage.setItem('crf-tdb-vu', '1'); } catch { /* navigation privée */ }
     aller('tableau');
   }, [droits]); // eslint-disable-line react-hooks/exhaustive-deps
+  // L'agenda est chargé une fois (connexion unique), puis gardé ouvert en arrière-plan
+  useEffect(() => { if (vue === 'agenda' && !agendaUrl) lienAgenda().then(setAgendaUrl); }, [vue, agendaUrl]);
 
   if (!pret) return <Seo path="/espace" title="Portail" description="Espace réservé." noindex />;
   if (!session) return <Connexion onOk={setSession} erreurLien={erreurLien} />;
   if (choisirMdp) return <ChoisirMdp ok={() => setChoisirMdp(false)} />;
 
-  const tuiles = droits ? TUILES.filter((t) => t.visible(droits)) : [];
-  const prenom = droits?.partage ? '' : (droits?.nom || '').replace(/^(dr|pr|m|mme)\.?\s+/i, '').split(/\s+/)[0];
-  const direction = nomDirection(droits?.direction);
-  const vueActive = vue === 'acces' && droits?.chef ? 'acces' : vue === 'tableau' && droits?.tableau ? 'tableau' : 'accueil';
-  const TITRES = {
-    accueil: [droits?.partage ? direction || 'Portail' : `Bonjour${prenom ? ` ${prenom}` : ''}`, droits ? 'Choisissez l’espace dans lequel vous voulez travailler.' : 'Chargement de vos accès…'],
-    tableau: ['Tableau de bord', 'Vue d’ensemble : demandes, courrier, partenaires, tâches'],
-    acces: ['Gestion des accès', 'Directions, comptes personnels et espaces autorisés'],
-  } as const;
-  const [titre, sous] = TITRES[vueActive];
-  const espaces = tuiles.filter((t) => !['tableau', 'site'].includes(t.cle));
-  const item = (actif: boolean) => `adm-nav__item${actif ? ' is-active' : ''}`;
+  const d = droits;
+  const permis = (v: string) => {
+    if (!d) return v === 'accueil';
+    if (v === 'accueil') return true;
+    if (v === 'tableau') return !!d.tableau;
+    if (v === 'acces') return d.chef;
+    if (v === 'agenda') return d.admin || !!d.agenda;
+    if (v.startsWith('cou-')) return d.secretariat && v.slice(4) in TITRES_COURRIER;
+    if (v.startsWith('com-')) return d.commercial && v.slice(4) in TITRES_COMMERCIAL;
+    if (v.startsWith('adm-')) return d.admin && v.slice(4) in TITRES_ADMIN;
+    return false;
+  };
+  const vueActive = permis(vue) ? vue : 'accueil';
+  const tuiles = d ? TUILES.filter((t) => t.visible(d)) : [];
+  const prenom = d?.partage ? '' : (d?.nom || '').replace(/^(dr|pr|m|mme)\.?\s+/i, '').split(/\s+/)[0];
+  const direction = nomDirection(d?.direction);
+  const demandesATraiter = admin.data.demandes.filter((x) => x.statut === 'nouvelle' && !x.archivee).length;
+  const demandesRetard = admin.data.demandes.filter(demandeEnRetard).length;
+
+  const [titre, sous] = vueActive === 'accueil' ? [d?.partage ? direction || 'Portail' : `Bonjour${prenom ? ` ${prenom}` : ''}`, d ? 'Choisissez l’espace dans lequel vous voulez travailler.' : 'Chargement de vos accès…']
+    : vueActive === 'tableau' ? ['Tableau de bord', 'Vue d’ensemble : demandes, courrier, partenaires, tâches']
+    : vueActive === 'acces' ? ['Gestion des accès', 'Directions, comptes personnels et espaces autorisés']
+    : vueActive === 'agenda' ? ['Agenda', 'Tâches, échéances et réunions de l’équipe']
+    : vueActive.startsWith('cou-') ? TITRES_COURRIER[vueActive.slice(4) as VueCourrier]
+    : vueActive.startsWith('com-') ? TITRES_COMMERCIAL[vueActive.slice(4) as VueCommerciale]
+    : vueActive === 'adm-tableau' ? ['Site web · tableau de bord', 'Demandes et inscriptions reçues par le site'] : TITRES_ADMIN[vueActive.slice(4) as VueAdmin];
+
+  const Item = ({ v, label, icon: Icon, pastille }: { v: string; label: string; icon: typeof Inbox; pastille?: number }) => (
+    <button type="button" className={`adm-nav__item${vueActive === v ? ' is-active' : ''}`} onClick={() => aller(v)} aria-current={vueActive === v ? 'page' : undefined}>
+      <Icon aria-hidden="true" /><span>{label}</span>{!!pastille && <em className="adm-pastille">{pastille}</em>}
+    </button>
+  );
+  const bientot = tuiles.filter((t) => t.bientot);
+
   return (
     <div className="adm ptl-app">
       <Seo path="/espace" title="Portail" description="Espace réservé." noindex />
-      <aside className={`adm-side${menu ? ' is-open' : ''}`} aria-label="Menu du portail">
+      <aside className={`adm-side${menu ? ' is-open' : ''}`} aria-label="Menu du logiciel">
         <div className="adm-brand"><img src="/logos/crf-perfection-blanc.png" alt="CRF Perfection" width="574" height="87" /><span>{direction || 'Portail'}</span></div>
         <nav className="adm-nav">
-          <p className="adm-nav__titre">Portail</p>
-          <button type="button" className={item(vueActive === 'accueil')} onClick={() => aller('accueil')} aria-current={vueActive === 'accueil' ? 'page' : undefined}><House aria-hidden="true" /><span>Accueil</span></button>
-          {droits?.tableau && <button type="button" className={item(vueActive === 'tableau')} onClick={() => aller('tableau')} aria-current={vueActive === 'tableau' ? 'page' : undefined}><LayoutDashboard aria-hidden="true" /><span>Tableau de bord</span></button>}
-          {espaces.length > 0 && <p className="adm-nav__titre">Espaces de travail</p>}
-          {espaces.map((t) => {
-            const Icon = t.icon;
-            if (t.bientot) return <span key={t.cle} className="adm-nav__item ptl-nav__bientot" aria-disabled="true"><Icon aria-hidden="true" /><span>{t.titre}</span><em className="adm-pastille">Bientôt</em></span>;
-            if (t.cle === 'agenda') return <button key={t.cle} type="button" className="adm-nav__item" onClick={() => ouvrirAgenda(t.href!)}><Icon aria-hidden="true" /><span>{t.titre}</span><ExternalLink aria-hidden="true" className="ptl-nav__ext" /></button>;
-            return <a key={t.cle} className="adm-nav__item" href={t.href}><Icon aria-hidden="true" /><span>{t.titre}</span></a>;
-          })}
-          {droits?.chef && <>
-            <p className="adm-nav__titre">Direction du Numérique</p>
-            <button type="button" className={item(vueActive === 'acces')} onClick={() => aller('acces')} aria-current={vueActive === 'acces' ? 'page' : undefined}><ShieldCheck aria-hidden="true" /><span>Gestion des accès</span></button>
+          <p className="adm-nav__titre">Accueil</p>
+          <Item v="accueil" label="Accueil" icon={House} />
+          {d?.tableau && <Item v="tableau" label="Tableau de bord" icon={LayoutDashboard} />}
+          {(d?.admin || d?.agenda) && <Item v="agenda" label="Agenda" icon={CalendarCheck} />}
+
+          {d?.secretariat && <>
+            <p className="adm-nav__titre">Secrétariat · courrier</p>
+            {MENU_COURRIER.map((m) => <Item key={m.k} v={`cou-${m.k}`} label={m.label} icon={m.icon} pastille={m.k === 'arrivee' ? courrier.aTraiter : 0} />)}
           </>}
-          <p className="adm-nav__titre">Liens</p>
-          <a className="adm-nav__item" href="/"><Globe aria-hidden="true" /><span>Site web</span></a>
+          {d?.commercial && <>
+            <p className="adm-nav__titre">Service commercial</p>
+            {MENU_COMMERCIAL.map((m) => <Item key={m.k} v={`com-${m.k}`} label={m.label} icon={m.icon} />)}
+          </>}
+          {d?.admin && GROUPES_ADMIN.map((g) => (
+            <div key={g.titre}>
+              <p className="adm-nav__titre">{g.titre}</p>
+              {g.items.map((m) => <Item key={m.k} v={`adm-${m.k}`} label={m.k === 'tableau' ? 'Tableau du site' : m.label} icon={m.icon} pastille={m.k === 'demandes' ? demandesATraiter : 0} />)}
+            </div>
+          ))}
+          {bientot.length > 0 && <>
+            <p className="adm-nav__titre">Bientôt</p>
+            {bientot.map((t) => { const Icon = t.icon; return <span key={t.cle} className="adm-nav__item ptl-nav__bientot" aria-disabled="true"><Icon aria-hidden="true" /><span>{t.titre}</span></span>; })}
+          </>}
+          {d?.chef && <>
+            <p className="adm-nav__titre">Direction du Numérique</p>
+            <Item v="acces" label="Gestion des accès" icon={ShieldCheck} />
+          </>}
         </nav>
         <div className="adm-side__pied">
-          {droits && !droits.partage && <button type="button" className="adm-btn adm-btn--sombre" onClick={() => setMdp(true)}><KeyRound aria-hidden="true" /> Mot de passe</button>}
+          <a className="adm-btn adm-btn--sombre" href="/" target="_blank" rel="noopener"><Globe aria-hidden="true" /> Voir le site</a>
+          {d && !d.partage && <button type="button" className="adm-btn adm-btn--sombre" onClick={() => setMdp(true)}><KeyRound aria-hidden="true" /> Mot de passe</button>}
           <button type="button" className="adm-btn adm-btn--sombre" onClick={quitter}><LogOut aria-hidden="true" /> Se déconnecter</button>
         </div>
       </aside>
@@ -166,10 +231,29 @@ export function PortailApp() {
       <div className="adm-main">
         <header className="adm-top">
           <button type="button" className="adm-burger" onClick={() => setMenu(!menu)} aria-label="Menu">{menu ? <X /> : <Menu />}</button>
-          <div className="adm-top__titre"><h1>{titre}</h1><p>{sous}</p></div>
+          <div className="adm-top__titre"><h1>{titre}</h1>{sous && <p>{sous}</p>}</div>
+          {vueActive.startsWith('cou-') && courrier.retard > 0 && <button type="button" className="adm-badge adm-badge--alerte sec-alerte" onClick={() => aller('cou-tableau')}>{courrier.retard} échéance{courrier.retard > 1 ? 's' : ''} dépassée{courrier.retard > 1 ? 's' : ''}</button>}
+          {vueActive.startsWith('adm-') && <>
+            {demandesRetard > 0 && <button type="button" className="adm-badge adm-badge--alerte sec-alerte" onClick={() => aller('adm-demandes')}>{demandesRetard} demande{demandesRetard > 1 ? 's' : ''} en retard</button>}
+            <button type="button" className="adm-btn adm-btn--primaire" onClick={admin.actualiser} disabled={admin.chargement}><RefreshCw aria-hidden="true" className={admin.chargement ? 'adm-tourne' : ''} /> <span className="adm-cache-mobile">Actualiser</span></button>
+          </>}
+          {vueActive === 'agenda' && <a className="adm-btn adm-btn--clair adm-cache-mobile" href={AGENDA} target="_blank" rel="noopener"><ExternalLink aria-hidden="true" /> Nouvel onglet</a>}
         </header>
-        <main className="adm-contenu" id="contenu">
-          {vueActive === 'acces' ? <GestionAcces /> : vueActive === 'tableau' ? <TableauDirection ouvrirAgenda={ouvrirAgenda} admin={!!droits?.admin} /> : (
+        <main className={`adm-contenu${vueActive === 'agenda' ? ' ptl-contenu--agenda' : ''}`} id="contenu">
+          {vueActive === 'acces' && <GestionAcces />}
+          {vueActive === 'tableau' && <TableauDirection aller={aller} admin={!!d?.admin} />}
+          {vueActive.startsWith('cou-') && <EspaceCourrier key="courrier" vue={vueActive.slice(4) as VueCourrier} aller={(v) => aller(`cou-${v}`)} onCompte={setCourrier} />}
+          {vueActive.startsWith('com-') && <EspaceCommercial key="commercial" vue={vueActive.slice(4) as VueCommerciale} aller={(v) => aller(`com-${v}`)} />}
+          {vueActive.startsWith('adm-') && <>
+            {admin.erreur && <p className="adm-erreur" role="alert">{admin.erreur}</p>}
+            <ContenuAdmin vue={vueActive.slice(4) as VueAdmin} data={admin.data} maj={admin.maj} actualiser={admin.actualiser}
+              aller={(v, id = null, dep = null) => aller(`adm-${v}`, id, dep)} ouverte={ouverte} setOuverte={setOuverte} depuis={depuis} chef={!!d?.chef} />
+          </>}
+          {agendaUrl && (
+            <iframe className="ptl-agenda" title="Agenda CRF Perfection" src={agendaUrl} hidden={vueActive !== 'agenda'} allow="clipboard-write; notifications" />
+          )}
+          {vueActive === 'agenda' && !agendaUrl && <p className="adm-vide">Ouverture de l’agenda…</p>}
+          {vueActive === 'accueil' && (
             <div className="adm-pile">
               <div className="ptl-tuiles">
                 {tuiles.map((t) => {
@@ -180,14 +264,12 @@ export function PortailApp() {
                     {t.bientot ? <em className="ptl-tuile__bientot">Bientôt</em> : t.note ? <small>{t.note}</small> : null}
                     {!t.bientot && <ArrowRight className="ptl-tuile__fleche" aria-hidden="true" />}
                   </>;
-                  return t.bientot
-                    ? <div key={t.cle} className="ptl-tuile is-bientot" aria-disabled="true">{contenu}</div>
-                    : <a key={t.cle} className="ptl-tuile" href={t.href} {...(t.externe ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                        {...(t.cle === 'agenda' ? { onClick: (e: React.MouseEvent) => { e.preventDefault(); ouvrirAgenda(t.href!); } } : {})}
-                        {...(t.cle === 'tableau' ? { onClick: (e: React.MouseEvent) => { e.preventDefault(); aller('tableau'); } } : {})}>{contenu}</a>;
+                  if (t.bientot) return <div key={t.cle} className="ptl-tuile is-bientot" aria-disabled="true">{contenu}</div>;
+                  if (t.vue) return <button key={t.cle} type="button" className="ptl-tuile" onClick={() => aller(t.vue!)}>{contenu}</button>;
+                  return <a key={t.cle} className="ptl-tuile" href={t.href} target="_blank" rel="noopener">{contenu}</a>;
                 })}
               </div>
-              {droits && <p className="ptl-moi">{droits.partage ? `Compte commun de la direction · ${direction}` : `Connecté(e) : ${droits.email}${direction ? ` · ${direction}` : ''}`}</p>}
+              {d && <p className="ptl-moi">{d.partage ? `Compte commun de la direction · ${direction}` : `Connecté(e) : ${d.email}${direction ? ` · ${direction}` : ''}`}</p>}
             </div>
           )}
         </main>

@@ -109,3 +109,7 @@ a.ptl-tuile:hover, a.ptl-tuile:focus-visible { border-color: var(--c-navy); tran
 .adm-nav a.adm-nav__item { text-decoration: none; }
 .tdb-date { margin: 0; }
 .tdb-entete { align-items: center; }
+.ptl-contenu--agenda { padding: 0 !important; }
+.ptl-agenda { display: block; width: 100%; height: calc(100dvh - 78px); border: 0; background: #fff; }
+.ptl-agenda[hidden] { display: none; }
+button.ptl-tuile { font: inherit; text-align: left; cursor: pointer; width: 100%; color: inherit; }
