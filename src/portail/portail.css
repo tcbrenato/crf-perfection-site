@@ -29,3 +29,28 @@ a.ptl-tuile:hover, a.ptl-tuile:focus-visible { border-color: var(--c-navy); tran
 .ptl-cases { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; }
 .ptl-cases legend { font-weight: 600; font-size: 13.5px; margin-bottom: 8px; }
 .ptl-cases--ligne { gap: 6px 16px; }
+
+/* Choix de la direction (connexion) */
+.ptl-choix { max-width: 560px; }
+.ptl-choix__grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 6px 0 14px; }
+.ptl-choix__btn { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 12px 14px; border: 1px solid var(--adm-bord, #d9dee7); border-radius: 12px; background: #fff; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.ptl-choix__btn svg { width: 22px; height: 22px; flex: none; color: #0f1d33; }
+.ptl-choix__btn:hover, .ptl-choix__btn:focus-visible { border-color: #0f1d33; box-shadow: 0 4px 14px rgba(15, 29, 51, .12); transform: translateY(-1px); }
+.ptl-choix__btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ptl-choix__titre { display: flex; align-items: center; gap: 10px; }
+.ptl-choix__titre svg { width: 26px; height: 26px; }
+.ptl-choix__retour { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
+.adm-lien svg { width: 16px; height: 16px; vertical-align: -3px; }
+@media (max-width: 420px) { .ptl-choix__grille { grid-template-columns: 1fr; } }
+
+/* Gestion des directions */
+.ptl-directions { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 0; }
+.ptl-directions li { border-top: 1px solid var(--adm-bord, #e3e7ee); padding: 12px 0; }
+.ptl-directions li:first-child { border-top: 0; }
+.ptl-directions__ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ptl-directions__ligne > span { display: grid; gap: 2px; min-width: 0; }
+.ptl-directions__ligne small { color: #5b6678; }
+.ptl-directions__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 10px; align-items: end; margin-top: 10px; }
+@media (max-width: 720px) { .ptl-directions__form { grid-template-columns: 1fr; } }
+.ptl-select { min-width: 150px; padding: 6px 8px; border: 1px solid var(--adm-bord, #d9dee7); border-radius: 8px; background: #fff; font: inherit; }
+.adm-lien:has(svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
