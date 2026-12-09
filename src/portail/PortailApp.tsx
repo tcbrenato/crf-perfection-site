@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Settings, Stamp, Handshake, IdCard, CalendarCheck, Users, Wallet, Globe, ShieldCheck, LogOut, KeyRound, ArrowRight, UserPlus, Send, Trash2, X, ArrowLeft,
-  Landmark, Calculator, Briefcase, MonitorCog, UserRound, Building2, LayoutDashboard, House, Menu, ExternalLink, Inbox, FolderOpen, BarChart3, RefreshCw, ChevronDown, Sparkles,
+  Landmark, Calculator, Briefcase, MonitorCog, UserRound, Building2, LayoutDashboard, House, Menu, ExternalLink, Inbox, FolderOpen, BarChart3, RefreshCw, ChevronDown, Sparkles, CalendarDays,
 } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { TableauDirection } from './TableauDirection';
 import { ContenuAdmin, MENU_ADMIN, TITRES_ADMIN, useDonneesAdmin, type Vue as VueAdmin } from '@/admin/AdminApp';
 import { EspaceCourrier, type VueCourrier } from '@/secretariat/EspaceCourrier';
 import { EspaceCommercial, type VueCommerciale } from '@/commercial/EspaceCommercial';
+import { EspaceRH, MesConges, MENU_RH, TITRES_RH, type VueRH } from '@/rh/EspaceRH';
 import { enRetard as demandeEnRetard } from '@/admin/donnees';
 import { utiliserEspace, sessionCourante, sessionDepuisJeton, connexion, deconnexion, motDePasse, rpc, NonConnecte, type Session } from '@/admin/session';
 import '@/admin/admin.css';
@@ -16,7 +17,7 @@ import './portail.css';
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
 
-interface Droits { email: string; nom: string | null; admin: boolean; chef: boolean; secretariat: boolean; commercial: boolean; direction?: string | null; partage?: boolean; tableau?: boolean; agenda?: boolean; gestion?: boolean }
+interface Droits { email: string; nom: string | null; admin: boolean; chef: boolean; secretariat: boolean; commercial: boolean; direction?: string | null; partage?: boolean; tableau?: boolean; agenda?: boolean; gestion?: boolean; rh?: boolean; fiche_rh?: boolean }
 
 /* Directions (services). Chacune a un compte commun, dont la DN choisit le mot de passe dans Gestion des accès.
    L'identifiant de connexion est technique (aucune boîte mail derrière), sauf le secrétariat qui garde son compte partagé. */
@@ -54,7 +55,8 @@ const TUILES: Tuile[] = [
   { cle: 'commercial', titre: 'Service commercial', texte: 'Ports et partenaires : relances, offres, historique des échanges', vue: 'com-tableau', icon: Handshake, visible: (d) => d.commercial },
   { cle: 'agenda', titre: 'Agenda', texte: 'Tâches, échéances, réunions de l’équipe', vue: 'agenda', icon: CalendarCheck, visible: (d) => d.admin || !!d.agenda },
   { cle: 'cartes', titre: 'Cartes de visite', texte: 'Cartes digitales de l’équipe : crfperfection.pro/nom', vue: 'adm-cartes', icon: IdCard, visible: (d) => d.admin },
-  { cle: 'rh', titre: 'Gestion du personnel', texte: 'Dossiers, congés, contrats', icon: Users, bientot: true, visible: (d) => d.admin || ['rh', 'dg'].includes(d.direction ?? '') },
+  { cle: 'rh', titre: 'Gestion du personnel', texte: 'Dossiers, contrats, congés, documents, planning des absences', vue: 'rh-tableau', icon: Users, visible: (d) => !!d.rh },
+  { cle: 'conges', titre: 'Mes congés', texte: 'Mon solde, mes demandes de congé et d’absence', vue: 'mes-conges', icon: CalendarDays, visible: (d) => !d.partage },
   { cle: 'finances', titre: 'Finances', texte: 'Factures, encaissements, dépenses, trésorerie', icon: Wallet, bientot: true, visible: (d) => d.admin || ['comptabilite', 'dg'].includes(d.direction ?? '') },
   { cle: 'site', titre: 'Site web', texte: 'crfperfection.pro', href: '/', externe: true, icon: Globe, visible: () => true },
 ];
@@ -102,7 +104,7 @@ const TITRES_COMMERCIAL: Record<VueCommerciale, [string, string]> = {
 // Groupes de l'administration repris dans le menu du portail (le courrier et le commercial ont leurs propres sections)
 const GROUPES_ADMIN = MENU_ADMIN.filter((g) => g.titre !== 'Secrétariat').map((g) => ({ ...g, titre: g.titre === 'Menu principal' ? 'Site web · inscriptions' : g.titre }));
 /** Carte du menu qui contient une vue (pour l'ouvrir d'office). */
-const groupeDe = (v: string) => v.startsWith('cou-') ? 'cou' : v.startsWith('com-') ? 'com' : v === 'acces' ? 'gestion'
+const groupeDe = (v: string) => v.startsWith('cou-') ? 'cou' : v.startsWith('com-') ? 'com' : v.startsWith('rh-') ? 'rh' : v === 'acces' ? 'gestion'
   : v.startsWith('adm-') ? `adm:${GROUPES_ADMIN.find((g) => g.items.some((m) => `adm-${m.k}` === v))?.titre ?? ''}` : '';
 
 /** Service du menu présenté en carte : un clic l'ouvre ou la ferme (animation), on voit ses outils dedans. */
@@ -135,6 +137,7 @@ export function PortailApp() {
   const [courrier, setCourrier] = useState({ aTraiter: 0, retard: 0 });
   const [agendaUrl, setAgendaUrl] = useState('');
   const [ouverts, setOuverts] = useState<Record<string, boolean>>({});
+  const [rhAttente, setRhAttente] = useState(0);
   const contenu = useRef<HTMLElement>(null);
   // Changement de vue : la carte du service s'ouvre et le contenu apparaît en glissant
   useEffect(() => {
@@ -191,6 +194,8 @@ export function PortailApp() {
     if (v === 'agenda') return d.admin || !!d.agenda;
     if (v.startsWith('cou-')) return d.secretariat && v.slice(4) in TITRES_COURRIER;
     if (v.startsWith('com-')) return d.commercial && v.slice(4) in TITRES_COMMERCIAL;
+    if (v.startsWith('rh-')) return !!d.rh && v.slice(3) in TITRES_RH;
+    if (v === 'mes-conges') return !d.partage;
     if (v.startsWith('adm-')) return d.admin && v.slice(4) in TITRES_ADMIN;
     return false;
   };
@@ -207,6 +212,8 @@ export function PortailApp() {
     : vueActive === 'agenda' ? ['Agenda', 'Tâches, échéances et réunions de l’équipe']
     : vueActive.startsWith('cou-') ? TITRES_COURRIER[vueActive.slice(4) as VueCourrier]
     : vueActive.startsWith('com-') ? TITRES_COMMERCIAL[vueActive.slice(4) as VueCommerciale]
+    : vueActive.startsWith('rh-') ? TITRES_RH[vueActive.slice(3) as VueRH]
+    : vueActive === 'mes-conges' ? ['Mes congés', 'Mon solde, mes demandes de congé et d’absence']
     : vueActive === 'adm-tableau' ? ['Site web · tableau de bord', 'Demandes et inscriptions reçues par le site'] : TITRES_ADMIN[vueActive.slice(4) as VueAdmin];
 
   const estOuvert = (id: string) => ouverts[id] ?? groupeDe(vueActive) === id;
@@ -228,6 +235,7 @@ export function PortailApp() {
           <Item v="accueil" label="Accueil" icon={House} />
           {d?.tableau && <Item v="tableau" label="Tableau de bord" icon={LayoutDashboard} />}
           {(d?.admin || d?.agenda) && <Item v="agenda" label="Agenda" icon={CalendarCheck} />}
+          {d && !d.partage && <Item v="mes-conges" label="Mes congés" icon={CalendarDays} />}
 
           {d?.secretariat && (
             <Groupe id="cou" titre="Secrétariat · courrier" icon={Stamp} ouvert={estOuvert('cou')} basculer={basculer} pastille={courrier.aTraiter}>
@@ -237,6 +245,11 @@ export function PortailApp() {
           {d?.commercial && (
             <Groupe id="com" titre="Service commercial" icon={Handshake} ouvert={estOuvert('com')} basculer={basculer}>
               {MENU_COMMERCIAL.map((m) => <Item key={m.k} v={`com-${m.k}`} label={m.label} icon={m.icon} />)}
+            </Groupe>
+          )}
+          {d?.rh && (
+            <Groupe id="rh" titre="Gestion du personnel" icon={Users} ouvert={estOuvert('rh')} basculer={basculer} pastille={rhAttente}>
+              {MENU_RH.map((m) => <Item key={m.k} v={`rh-${m.k}`} label={m.label} icon={m.icon} pastille={m.k === 'conges' ? rhAttente : 0} />)}
             </Groupe>
           )}
           {d?.admin && GROUPES_ADMIN.map((g) => (
@@ -278,6 +291,8 @@ export function PortailApp() {
           {vueActive === 'acces' && <GestionAcces chef={!!d?.chef} />}
           {vueActive === 'tableau' && <TableauDirection aller={aller} admin={!!d?.admin} />}
           {vueActive.startsWith('cou-') && <EspaceCourrier key="courrier" vue={vueActive.slice(4) as VueCourrier} aller={(v) => aller(`cou-${v}`)} onCompte={setCourrier} />}
+          {vueActive.startsWith('rh-') && <EspaceRH key="rh" vue={vueActive.slice(3) as VueRH} aller={(v) => aller(`rh-${v}`)} onCompte={setRhAttente} />}
+          {vueActive === 'mes-conges' && <MesConges />}
           {vueActive.startsWith('com-') && <EspaceCommercial key="commercial" vue={vueActive.slice(4) as VueCommerciale} aller={(v) => aller(`com-${v}`)} />}
           {vueActive.startsWith('adm-') && <>
             {admin.erreur && <p className="adm-erreur" role="alert">{admin.erreur}</p>}
@@ -315,7 +330,7 @@ export function PortailApp() {
 }
 
 /* — Gestion des accès (administrateurs) — */
-const ESPACES = [{ k: 'secretariat', label: 'Secrétariat (courrier)' }, { k: 'commercial', label: 'Service commercial' }] as const;
+const ESPACES = [{ k: 'secretariat', label: 'Secrétariat (courrier)' }, { k: 'commercial', label: 'Service commercial' }, { k: 'rh', label: 'Gestion du personnel (RH)' }] as const;
 interface Personne { user_id: string; email: string; nom: string | null; admin: 'administrateur' | 'equipe' | null; espaces: string[]; direction: string | null; derniere_connexion: string | null }
 interface Direction { cle: string; nom: string; actif: boolean; modifie_le: string | null; modifie_par: string | null; derniere_connexion: string | null }
 

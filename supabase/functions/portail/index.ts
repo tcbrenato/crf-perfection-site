@@ -8,7 +8,7 @@
 //     (la Direction Générale ne modifie pas les comptes administrateurs)
 //  Administrateurs seulement :
 //   - directions_liste / direction_mdp : comptes de DIRECTION (un par service, mot de passe commun choisi ici, jamais dans le code)
-// Les espaces gérés ici : « secretariat » (courrier) et « commercial ». L'administration reste gérée dans /admin → Équipe.
+// Les espaces gérés ici : « secretariat » (courrier), « commercial » et « rh » (gestion du personnel). L'administration reste gérée dans /admin → Équipe.
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON = Deno.env.get('SUPABASE_ANON_KEY')!;
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -17,8 +17,8 @@ const FROM = Deno.env.get('MAIL_FROM_EQUIPE') ?? 'CRF Perfection <contact@crfper
 const REPONDRE_A = Deno.env.get('MAIL_REPLY_TO') ?? 'contact@crfperfection.pro';
 const SITE = 'https://crfperfection.pro';
 const ORIGINES = [SITE, 'https://www.crfperfection.pro', 'http://localhost:4173', 'http://localhost:5173'];
-const ESPACES = ['secretariat', 'commercial'] as const;
-const NOMS: Record<string, string> = { secretariat: 'Secrétariat (courrier)', commercial: 'Service commercial' };
+const ESPACES = ['secretariat', 'commercial', 'rh'] as const;
+const NOMS: Record<string, string> = { secretariat: 'Secrétariat (courrier)', commercial: 'Service commercial', rh: 'Gestion du personnel (RH)' };
 const COMPTE_PARTAGE = 'secretariat@crfperfection.pro';
 // Directions (services). Le compte de direction se connecte avec un identifiant technique (aucune boîte mail derrière),
 // sauf le secrétariat qui garde son compte partagé existant.
