@@ -25,7 +25,7 @@ const TUILES: Tuile[] = [
   { cle: 'admin', titre: 'Administration', texte: 'Demandes, inscriptions, formations, proformas, newsletter, équipe', href: '/admin/', icon: Settings, visible: (d) => d.admin },
   { cle: 'courrier', titre: 'Secrétariat', texte: 'Courrier arrivée et départ, classement, échéances', href: '/secretariat/?vue=tableau', icon: Stamp, visible: (d) => d.secretariat },
   { cle: 'commercial', titre: 'Service commercial', texte: 'Ports et partenaires : relances, offres, historique des échanges', href: '/secretariat/?vue=com-tableau', icon: Handshake, visible: (d) => d.commercial },
-  { cle: 'agenda', titre: 'Agenda', texte: 'Tâches, échéances, réunions de l’équipe', href: 'https://agenda.crfperfection.pro', icon: CalendarCheck, externe: true, note: 'Mêmes e-mail et mot de passe que le portail', visible: (d) => d.admin || !!d.agenda },
+  { cle: 'agenda', titre: 'Agenda', texte: 'Tâches, échéances, réunions de l’équipe', href: 'https://agenda.crfperfection.pro', icon: CalendarCheck, externe: true, note: 'Ouverture directe, sans ressaisir le mot de passe', visible: (d) => d.admin || !!d.agenda },
   { cle: 'cartes', titre: 'Cartes de visite', texte: 'Cartes digitales de l’équipe : crfperfection.pro/nom', href: '/admin/?vue=cartes', icon: IdCard, visible: (d) => d.admin },
   { cle: 'personnel', titre: 'Personnel', texte: 'Dossiers, congés, contrats', icon: Users, bientot: true, visible: () => true },
   { cle: 'finances', titre: 'Finances', texte: 'Factures, encaissements, dépenses, trésorerie', icon: Wallet, bientot: true, visible: () => true },
@@ -44,6 +44,19 @@ async function portail<T = any>(body: object, jeton?: string): Promise<T> {
     throw new Error(m[d?.erreur] ?? 'L’action a échoué.');
   }
   return d as T;
+}
+
+/** Ouvre l'agenda déjà connecté : lien à usage unique créé par le serveur pour le compte en cours.
+ *  En cas d'échec (fonction pas encore à jour, réseau…), l'agenda s'ouvre normalement sur son écran de connexion. */
+async function ouvrirAgenda(url: string) {
+  const fenetre = window.open('', '_blank');
+  if (fenetre) fenetre.opener = null;
+  let cible = url;
+  try {
+    const { token_hash } = await portail<{ token_hash: string }>({ action: 'ouvrir_agenda' }, sessionCourante()?.access_token);
+    if (token_hash) cible = `${url}/#sso=${encodeURIComponent(token_hash)}`;
+  } catch { /* repli : connexion habituelle */ }
+  if (fenetre) fenetre.location.href = cible; else window.location.href = cible;
 }
 
 export function PortailApp() {
@@ -113,7 +126,8 @@ export function PortailApp() {
                 </>;
                 return t.bientot
                   ? <div key={t.cle} className="ptl-tuile is-bientot" aria-disabled="true">{contenu}</div>
-                  : <a key={t.cle} className="ptl-tuile" href={t.href} {...(t.externe ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{contenu}</a>;
+                  : <a key={t.cle} className="ptl-tuile" href={t.href} {...(t.externe ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                      {...(t.cle === 'agenda' ? { onClick: (e: React.MouseEvent) => { e.preventDefault(); ouvrirAgenda(t.href!); } } : {})}>{contenu}</a>;
               })}
             </div>
             {droits?.chef && (

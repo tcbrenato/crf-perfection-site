@@ -1,6 +1,8 @@
 // Fonction « portail » : comptes et accès par espace du portail CRF Perfection (crfperfection.pro/espace).
 //  Publique :
 //   - mdp_oublie : lien pour choisir son mot de passe, seulement si l'adresse a un accès (réponse identique sinon)
+//  Pour tout compte connecté ayant accès à l'agenda (administrateur, ou marque « agenda » posée par l'invitation agenda) :
+//   - ouvrir_agenda : jeton à usage unique pour ouvrir agenda.crfperfection.pro déjà connecté (connexion unique)
 //  Réservées aux administrateurs (table admins, rôle « administrateur ») :
 //   - personnes_liste / personne_inviter / personne_acces / personne_renvoyer / personne_retirer
 // Les espaces gérés ici : « secretariat » (courrier) et « commercial ». L'administration reste gérée dans /admin → Équipe.
@@ -87,6 +89,16 @@ Deno.serve(async (req) => {
   if (!u.ok) return json({ erreur: 'non_connecte' }, 401);
   const user = await u.json();
   const [moi] = await lire(`admins?select=role,nom&user_id=eq.${user.id}`);
+
+  if (body.action === 'ouvrir_agenda') {
+    if (!moi && user.app_metadata?.agenda !== true) return json({ erreur: 'pas_agenda' }, 403);
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/admin/generate_link`, { method: 'POST', headers: svc, body: JSON.stringify({ type: 'magiclink', email: user.email }) });
+    const d = await r.json().catch(() => ({}));
+    const hash = d.hashed_token ?? d.properties?.hashed_token;
+    if (!r.ok || !hash) return json({ erreur: 'lien_impossible' }, 500);
+    return json({ token_hash: hash });
+  }
+
   if (!moi || moi.role !== 'administrateur') return json({ erreur: 'reserve_administrateur' }, 403);
   const journal = (action: string, cible: string, details: unknown) => rest('journal', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ acteur: user.email, action, cible, details }) });
   const espacesValides = (x: unknown) => (Array.isArray(x) ? x : []).filter((e): e is string => (ESPACES as readonly string[]).includes(String(e)));
