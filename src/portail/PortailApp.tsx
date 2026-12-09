@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Settings, Stamp, Handshake, IdCard, CalendarCheck, Users, Wallet, Globe, ShieldCheck, LogOut, KeyRound, ArrowRight, UserPlus, Send, Trash2, X, ArrowLeft,
-  Landmark, Calculator, Briefcase, MonitorCog, UserRound, Building2, LayoutDashboard,
+  Landmark, Calculator, Briefcase, MonitorCog, UserRound, Building2, LayoutDashboard, House, Menu, ExternalLink,
 } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { TableauDirection } from './TableauDirection';
@@ -89,6 +89,7 @@ export function PortailApp() {
   const [droits, setDroits] = useState<Droits | null>(null);
   const [vue, setVue] = useState<'accueil' | 'acces' | 'tableau'>('accueil');
   const [mdp, setMdp] = useState(false);
+  const [menu, setMenu] = useState(false);
 
   useEffect(() => {
     const h = window.location.hash;
@@ -109,7 +110,7 @@ export function PortailApp() {
   }, [session, choisirMdp]);
 
   const quitter = () => { deconnexion(); setSession(null); setDroits(null); };
-  const aller = (v: 'accueil' | 'acces' | 'tableau') => { setVue(v); history.replaceState(null, '', v === 'accueil' ? '/espace/' : `/espace/?vue=${v}`); window.scrollTo({ top: 0 }); };
+  const aller = (v: 'accueil' | 'acces' | 'tableau') => { setVue(v); setMenu(false); history.replaceState(null, '', v === 'accueil' ? '/espace/' : `/espace/?vue=${v}`); window.scrollTo({ top: 0 }); };
   // La Direction Générale arrive directement sur son tableau de bord (une fois par session de navigation)
   useEffect(() => {
     if (droits?.direction !== 'dg' || !droits.tableau || vue !== 'accueil' || window.location.search) return;
@@ -124,56 +125,73 @@ export function PortailApp() {
   const tuiles = droits ? TUILES.filter((t) => t.visible(droits)) : [];
   const prenom = droits?.partage ? '' : (droits?.nom || '').replace(/^(dr|pr|m|mme)\.?\s+/i, '').split(/\s+/)[0];
   const direction = nomDirection(droits?.direction);
+  const vueActive = vue === 'acces' && droits?.chef ? 'acces' : vue === 'tableau' && droits?.tableau ? 'tableau' : 'accueil';
+  const TITRES = {
+    accueil: [droits?.partage ? direction || 'Portail' : `Bonjour${prenom ? ` ${prenom}` : ''}`, droits ? 'Choisissez l’espace dans lequel vous voulez travailler.' : 'Chargement de vos accès…'],
+    tableau: ['Tableau de bord', 'Vue d’ensemble : demandes, courrier, partenaires, tâches'],
+    acces: ['Gestion des accès', 'Directions, comptes personnels et espaces autorisés'],
+  } as const;
+  const [titre, sous] = TITRES[vueActive];
+  const espaces = tuiles.filter((t) => !['tableau', 'site'].includes(t.cle));
+  const item = (actif: boolean) => `adm-nav__item${actif ? ' is-active' : ''}`;
   return (
-    <div className="ptl">
+    <div className="adm ptl-app">
       <Seo path="/espace" title="Portail" description="Espace réservé." noindex />
-      <header className="ptl-tete">
-        <div className="ptl-tete__in">
-          <a href="/espace/" onClick={(e) => { e.preventDefault(); aller('accueil'); }}><img src="/logos/crf-perfection-blanc.png" alt="CRF Perfection" width="574" height="87" /></a>
-          <span className="ptl-tete__nom">Portail{direction ? ` · ${direction}` : ''}</span>
-          <div className="ptl-tete__actions">
-            {!droits?.partage && <button type="button" className="adm-btn adm-btn--sombre" onClick={() => setMdp(true)}><KeyRound aria-hidden="true" /> <span>Mot de passe</span></button>}
-            <button type="button" className="adm-btn adm-btn--sombre" onClick={quitter}><LogOut aria-hidden="true" /> <span>Se déconnecter</span></button>
-          </div>
+      <aside className={`adm-side${menu ? ' is-open' : ''}`} aria-label="Menu du portail">
+        <div className="adm-brand"><img src="/logos/crf-perfection-blanc.png" alt="CRF Perfection" width="574" height="87" /><span>{direction || 'Portail'}</span></div>
+        <nav className="adm-nav">
+          <p className="adm-nav__titre">Portail</p>
+          <button type="button" className={item(vueActive === 'accueil')} onClick={() => aller('accueil')} aria-current={vueActive === 'accueil' ? 'page' : undefined}><House aria-hidden="true" /><span>Accueil</span></button>
+          {droits?.tableau && <button type="button" className={item(vueActive === 'tableau')} onClick={() => aller('tableau')} aria-current={vueActive === 'tableau' ? 'page' : undefined}><LayoutDashboard aria-hidden="true" /><span>Tableau de bord</span></button>}
+          {espaces.length > 0 && <p className="adm-nav__titre">Espaces de travail</p>}
+          {espaces.map((t) => {
+            const Icon = t.icon;
+            if (t.bientot) return <span key={t.cle} className="adm-nav__item ptl-nav__bientot" aria-disabled="true"><Icon aria-hidden="true" /><span>{t.titre}</span><em className="adm-pastille">Bientôt</em></span>;
+            if (t.cle === 'agenda') return <button key={t.cle} type="button" className="adm-nav__item" onClick={() => ouvrirAgenda(t.href!)}><Icon aria-hidden="true" /><span>{t.titre}</span><ExternalLink aria-hidden="true" className="ptl-nav__ext" /></button>;
+            return <a key={t.cle} className="adm-nav__item" href={t.href}><Icon aria-hidden="true" /><span>{t.titre}</span></a>;
+          })}
+          {droits?.chef && <>
+            <p className="adm-nav__titre">Direction du Numérique</p>
+            <button type="button" className={item(vueActive === 'acces')} onClick={() => aller('acces')} aria-current={vueActive === 'acces' ? 'page' : undefined}><ShieldCheck aria-hidden="true" /><span>Gestion des accès</span></button>
+          </>}
+          <p className="adm-nav__titre">Liens</p>
+          <a className="adm-nav__item" href="/"><Globe aria-hidden="true" /><span>Site web</span></a>
+        </nav>
+        <div className="adm-side__pied">
+          {droits && !droits.partage && <button type="button" className="adm-btn adm-btn--sombre" onClick={() => setMdp(true)}><KeyRound aria-hidden="true" /> Mot de passe</button>}
+          <button type="button" className="adm-btn adm-btn--sombre" onClick={quitter}><LogOut aria-hidden="true" /> Se déconnecter</button>
         </div>
-      </header>
-      <main className="ptl-corps" id="contenu">
-        {vue === 'acces' && droits?.chef ? <GestionAcces retour={() => aller('accueil')} /> : vue === 'tableau' && droits?.tableau ? (
-          <>
-            <button type="button" className="adm-btn adm-btn--clair ptl-retour" onClick={() => aller('accueil')}><ArrowLeft aria-hidden="true" /> Tous les espaces</button>
-            <TableauDirection ouvrirAgenda={ouvrirAgenda} admin={droits.admin} />
-          </>
-        ) : (
-          <>
-            <div className="ptl-bienvenue">
-              <h1>{droits?.partage ? direction || 'Bonjour' : `Bonjour${prenom ? ` ${prenom}` : ''}`}</h1>
-              <p>{droits ? 'Choisissez l’espace dans lequel vous voulez travailler.' : 'Chargement de vos accès…'}</p>
+      </aside>
+      {menu && <button type="button" className="adm-voile" aria-label="Fermer le menu" onClick={() => setMenu(false)} />}
+      <div className="adm-main">
+        <header className="adm-top">
+          <button type="button" className="adm-burger" onClick={() => setMenu(!menu)} aria-label="Menu">{menu ? <X /> : <Menu />}</button>
+          <div className="adm-top__titre"><h1>{titre}</h1><p>{sous}</p></div>
+        </header>
+        <main className="adm-contenu" id="contenu">
+          {vueActive === 'acces' ? <GestionAcces /> : vueActive === 'tableau' ? <TableauDirection ouvrirAgenda={ouvrirAgenda} admin={!!droits?.admin} /> : (
+            <div className="adm-pile">
+              <div className="ptl-tuiles">
+                {tuiles.map((t) => {
+                  const Icon = t.icon;
+                  const contenu = <>
+                    <span className="ptl-tuile__icone"><Icon aria-hidden="true" /></span>
+                    <strong>{t.titre}</strong><span>{t.texte}</span>
+                    {t.bientot ? <em className="ptl-tuile__bientot">Bientôt</em> : t.note ? <small>{t.note}</small> : null}
+                    {!t.bientot && <ArrowRight className="ptl-tuile__fleche" aria-hidden="true" />}
+                  </>;
+                  return t.bientot
+                    ? <div key={t.cle} className="ptl-tuile is-bientot" aria-disabled="true">{contenu}</div>
+                    : <a key={t.cle} className="ptl-tuile" href={t.href} {...(t.externe ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                        {...(t.cle === 'agenda' ? { onClick: (e: React.MouseEvent) => { e.preventDefault(); ouvrirAgenda(t.href!); } } : {})}
+                        {...(t.cle === 'tableau' ? { onClick: (e: React.MouseEvent) => { e.preventDefault(); aller('tableau'); } } : {})}>{contenu}</a>;
+                })}
+              </div>
+              {droits && <p className="ptl-moi">{droits.partage ? `Compte commun de la direction · ${direction}` : `Connecté(e) : ${droits.email}${direction ? ` · ${direction}` : ''}`}</p>}
             </div>
-            <div className="ptl-tuiles">
-              {tuiles.map((t) => {
-                const Icon = t.icon;
-                const contenu = <>
-                  <span className="ptl-tuile__icone"><Icon aria-hidden="true" /></span>
-                  <strong>{t.titre}</strong><span>{t.texte}</span>
-                  {t.bientot ? <em className="ptl-tuile__bientot">Bientôt</em> : t.note ? <small>{t.note}</small> : null}
-                  {!t.bientot && <ArrowRight className="ptl-tuile__fleche" aria-hidden="true" />}
-                </>;
-                return t.bientot
-                  ? <div key={t.cle} className="ptl-tuile is-bientot" aria-disabled="true">{contenu}</div>
-                  : <a key={t.cle} className="ptl-tuile" href={t.href} {...(t.externe ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                      {...(t.cle === 'agenda' ? { onClick: (e: React.MouseEvent) => { e.preventDefault(); ouvrirAgenda(t.href!); } } : {})}
-                      {...(t.cle === 'tableau' ? { onClick: (e: React.MouseEvent) => { e.preventDefault(); aller('tableau'); } } : {})}>{contenu}</a>;
-              })}
-            </div>
-            {droits?.chef && (
-              <button type="button" className="ptl-gestion" onClick={() => aller('acces')}>
-                <ShieldCheck aria-hidden="true" /><span><strong>Gestion des accès</strong><small>Donner ou retirer l’accès aux espaces, inviter une personne</small></span><ArrowRight aria-hidden="true" />
-              </button>
-            )}
-            {droits && <p className="ptl-moi">{droits.partage ? `Compte commun de la direction · ${direction}` : `Connecté(e) : ${droits.email}${direction ? ` · ${direction}` : ''}`}</p>}
-          </>
-        )}
-      </main>
+          )}
+        </main>
+      </div>
       {mdp && <ChangerMdp fermer={() => setMdp(false)} />}
     </div>
   );
@@ -236,7 +254,7 @@ function Directions({ jeton }: { jeton: () => string | undefined }) {
   );
 }
 
-function GestionAcces({ retour }: { retour: () => void }) {
+function GestionAcces() {
   const [liste, setListe] = useState<Personne[] | null>(null);
   const [moi, setMoi] = useState('');
   const [msg, setMsg] = useState('');
@@ -268,8 +286,7 @@ function GestionAcces({ retour }: { retour: () => void }) {
 
   return (
     <div className="adm-pile ptl-acces">
-      <button type="button" className="adm-btn adm-btn--clair ptl-retour" onClick={retour}><ArrowLeft aria-hidden="true" /> Portail</button>
-      <div><h1 className="ptl-h1">Gestion des accès</h1><p className="adm-sous">Deux façons d’entrer : le compte commun de sa direction, ou un compte personnel (e-mail et mot de passe de la personne). Un compte personnel voit les logiciels de sa direction, plus les espaces cochés. Les administrateurs ont accès à tout (ils se gèrent dans Administration → Équipe).</p></div>
+      <div><p className="adm-sous">Deux façons d’entrer : le compte commun de sa direction, ou un compte personnel (e-mail et mot de passe de la personne). Un compte personnel voit les logiciels de sa direction, plus les espaces cochés. Les administrateurs ont accès à tout (ils se gèrent dans Administration → Équipe).</p></div>
 
       <Directions jeton={jeton} />
 

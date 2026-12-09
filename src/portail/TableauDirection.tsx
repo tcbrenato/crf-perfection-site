@@ -210,7 +210,7 @@ function Entete({ charge, actualiser, genere }: { charge: boolean; actualiser: (
   const jour = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   return (
     <div className="tdb-entete">
-      <div><h1 className="ptl-h1">Tableau de bord</h1><p className="adm-sous">{jour.charAt(0).toUpperCase() + jour.slice(1)}{genere ? ` · mis à jour à ${new Date(genere).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}</p></div>
+      <div><p className="adm-sous tdb-date">{jour.charAt(0).toUpperCase() + jour.slice(1)}{genere ? ` · mis à jour à ${new Date(genere).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}</p></div>
       <button type="button" className="adm-btn adm-btn--clair" onClick={actualiser} disabled={charge}><RefreshCw aria-hidden="true" className={charge ? 'tdb-tourne' : ''} /> Actualiser</button>
     </div>
   );

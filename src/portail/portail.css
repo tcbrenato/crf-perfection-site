@@ -99,3 +99,13 @@ a.ptl-tuile:hover, a.ptl-tuile:focus-visible { border-color: var(--c-navy); tran
 @media (max-width: 520px) { .tdb-liste li { flex-direction: column; align-items: flex-start; } .tdb-badges { justify-content: flex-start; max-width: none; } }
 .tdb-pied { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text-muted, #5b6678); font-size: 13px; }
 .tdb-pied svg { width: 16px; height: 16px; }
+
+/* Portail dans la coque commune (menu latéral) */
+.ptl-app .ptl-tuiles { margin-top: 0; }
+.ptl-nav__bientot { opacity: .55; cursor: default; }
+.ptl-nav__bientot:hover { background: none; }
+.ptl-nav__bientot .adm-pastille { margin-left: auto; font-style: normal; font-size: 10px; }
+.ptl-nav__ext { width: 14px !important; height: 14px !important; margin-left: auto; opacity: .6; }
+.adm-nav a.adm-nav__item { text-decoration: none; }
+.tdb-date { margin: 0; }
+.tdb-entete { align-items: center; }
