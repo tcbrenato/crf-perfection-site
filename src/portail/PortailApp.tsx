@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { TableauDirection } from './TableauDirection';
+import { Cloche, MaJournee, useJournee, notifications, BoutonInstaller, enregistrerApplication } from './MaJournee';
 import { ContenuAdmin, MENU_ADMIN, TITRES_ADMIN, useDonneesAdmin, type Vue as VueAdmin } from '@/admin/AdminApp';
 import { EspaceCourrier, type VueCourrier } from '@/secretariat/EspaceCourrier';
 import { EspaceCommercial, type VueCommerciale } from '@/commercial/EspaceCommercial';
@@ -165,6 +166,9 @@ export function PortailApp() {
   }, [session, choisirMdp]);
 
   const admin = useDonneesAdmin(!!droits?.admin, () => setSession(null));
+  const journee = useJournee(!!session && !!droits && !choisirMdp);
+  useEffect(() => { enregistrerApplication(); }, []);
+  useEffect(() => { journee.recharger(); }, [vue]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const quitter = () => { deconnexion(); setSession(null); setDroits(null); setAgendaUrl(''); };
   const aller = useCallback((v: string, id: number | null = null, depuisDemande: number | null = null) => {
@@ -172,12 +176,6 @@ export function PortailApp() {
     history.replaceState(null, '', v === 'accueil' ? '/espace/' : `/espace/?vue=${v}`);
     window.scrollTo({ top: 0 });
   }, []);
-  // La Direction Générale arrive directement sur son tableau de bord (une fois par session de navigation)
-  useEffect(() => {
-    if (droits?.direction !== 'dg' || !droits.tableau || vue !== 'accueil' || window.location.search) return;
-    try { if (sessionStorage.getItem('crf-tdb-vu')) return; sessionStorage.setItem('crf-tdb-vu', '1'); } catch { /* navigation privée */ }
-    aller('tableau');
-  }, [droits]); // eslint-disable-line react-hooks/exhaustive-deps
   // L'agenda est chargé une fois (connexion unique), puis gardé ouvert en arrière-plan
   useEffect(() => { if (vue === 'agenda' && !agendaUrl) lienAgenda().then(setAgendaUrl); }, [vue, agendaUrl]);
 
@@ -206,7 +204,7 @@ export function PortailApp() {
   const demandesATraiter = admin.data.demandes.filter((x) => x.statut === 'nouvelle' && !x.archivee).length;
   const demandesRetard = admin.data.demandes.filter(demandeEnRetard).length;
 
-  const [titre, sous] = vueActive === 'accueil' ? [d?.partage ? direction || 'Portail' : `Bonjour${prenom ? ` ${prenom}` : ''}`, d ? 'Choisissez l’espace dans lequel vous voulez travailler.' : 'Chargement de vos accès…']
+  const [titre, sous] = vueActive === 'accueil' ? [d?.partage ? direction || 'Portail' : 'Ma journée', d ? 'Ce qui vous attend aujourd’hui, et vos espaces de travail' : 'Chargement de vos accès…']
     : vueActive === 'tableau' ? ['Tableau de bord', 'Vue d’ensemble : demandes, courrier, partenaires, tâches']
     : vueActive === 'acces' ? ['Gestion des accès', d?.chef ? 'Directions, comptes personnels et espaces autorisés' : 'Comptes personnels et espaces autorisés']
     : vueActive === 'agenda' ? ['Agenda', 'Tâches, échéances et réunions de l’équipe']
@@ -232,7 +230,7 @@ export function PortailApp() {
         <div className="adm-brand"><img src="/logos/crf-perfection-blanc.png" alt="CRF Perfection" width="574" height="87" /><span>{direction || 'Portail'}</span></div>
         <nav className="adm-nav">
           <p className="adm-nav__titre">Accueil</p>
-          <Item v="accueil" label="Accueil" icon={House} />
+          <Item v="accueil" label={d?.partage ? 'Accueil' : 'Ma journée'} icon={House} />
           {d?.tableau && <Item v="tableau" label="Tableau de bord" icon={LayoutDashboard} />}
           {(d?.admin || d?.agenda) && <Item v="agenda" label="Agenda" icon={CalendarCheck} />}
           {d && !d.partage && <Item v="mes-conges" label="Mes congés" icon={CalendarDays} />}
@@ -270,6 +268,7 @@ export function PortailApp() {
           )}
         </nav>
         <div className="adm-side__pied">
+          <BoutonInstaller />
           <a className="adm-btn adm-btn--sombre" href="/" target="_blank" rel="noopener"><Globe aria-hidden="true" /> Voir le site</a>
           {d && !d.partage && <button type="button" className="adm-btn adm-btn--sombre" onClick={() => setMdp(true)}><KeyRound aria-hidden="true" /> Mot de passe</button>}
           <button type="button" className="adm-btn adm-btn--sombre" onClick={quitter}><LogOut aria-hidden="true" /> Se déconnecter</button>
@@ -280,6 +279,7 @@ export function PortailApp() {
         <header className="adm-top">
           <button type="button" className="adm-burger" onClick={() => setMenu(!menu)} aria-label="Menu">{menu ? <X /> : <Menu />}</button>
           <div className="adm-top__titre"><h1>{titre}</h1>{sous && <p>{sous}</p>}</div>
+          {d && <Cloche notifs={notifications(journee.j)} aller={(v, id) => aller(v, id ?? null)} />}
           {vueActive.startsWith('cou-') && courrier.retard > 0 && <button type="button" className="adm-badge adm-badge--alerte sec-alerte" onClick={() => aller('cou-tableau')}>{courrier.retard} échéance{courrier.retard > 1 ? 's' : ''} dépassée{courrier.retard > 1 ? 's' : ''}</button>}
           {vueActive.startsWith('adm-') && <>
             {demandesRetard > 0 && <button type="button" className="adm-badge adm-badge--alerte sec-alerte" onClick={() => aller('adm-demandes')}>{demandesRetard} demande{demandesRetard > 1 ? 's' : ''} en retard</button>}
@@ -305,6 +305,8 @@ export function PortailApp() {
           {vueActive === 'agenda' && !agendaUrl && <p className="adm-vide">Ouverture de l’agenda…</p>}
           {vueActive === 'accueil' && (
             <div className="adm-pile">
+              {d && <MaJournee j={journee.j} prenom={prenom} aller={(v, id) => aller(v, id ?? null)} />}
+              {d && <h2 className="ptl-section">Vos espaces de travail</h2>}
               <div className="ptl-tuiles">
                 {tuiles.map((t) => {
                   const Icon = t.icon;
