@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Settings, Stamp, Handshake, IdCard, CalendarCheck, Users, Wallet, Globe, ShieldCheck, LogOut, KeyRound, ArrowRight, UserPlus, Send, Trash2, X, ArrowLeft,
-  Landmark, Calculator, Briefcase, MonitorCog, UserRound, Building2, LayoutDashboard, House, Menu, ExternalLink, Inbox, FolderOpen, BarChart3, RefreshCw,
+  Landmark, Calculator, Briefcase, MonitorCog, UserRound, Building2, LayoutDashboard, House, Menu, ExternalLink, Inbox, FolderOpen, BarChart3, RefreshCw, ChevronDown, Sparkles,
 } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { TableauDirection } from './TableauDirection';
@@ -16,7 +16,7 @@ import './portail.css';
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
 
-interface Droits { email: string; nom: string | null; admin: boolean; chef: boolean; secretariat: boolean; commercial: boolean; direction?: string | null; partage?: boolean; tableau?: boolean; agenda?: boolean }
+interface Droits { email: string; nom: string | null; admin: boolean; chef: boolean; secretariat: boolean; commercial: boolean; direction?: string | null; partage?: boolean; tableau?: boolean; agenda?: boolean; gestion?: boolean }
 
 /* Directions (services). Chacune a un compte commun, dont la DN choisit le mot de passe dans Gestion des accès.
    L'identifiant de connexion est technique (aucune boîte mail derrière), sauf le secrétariat qui garde son compte partagé. */
@@ -29,7 +29,10 @@ const DIRECTIONS = [
   { cle: 'dn', nom: 'Direction du Numérique', icon: MonitorCog },
   { cle: 'prestataire', nom: 'Prestataire externe', icon: Briefcase },
 ] as const;
-const nomDirection = (cle?: string | null) => DIRECTIONS.find((d) => d.cle === cle)?.nom ?? '';
+/* « Personnel » : service par défaut des personnes sans direction particulière (comptes personnels seulement,
+   pas de compte commun). Agenda et outils de travail ; la DG ou la DN ajoute ensuite d'autres espaces. */
+const TOUTES_DIRECTIONS = [...DIRECTIONS, { cle: 'personnel', nom: 'Personnel', icon: UserRound }] as const;
+const nomDirection = (cle?: string | null) => TOUTES_DIRECTIONS.find((d) => d.cle === cle)?.nom ?? '';
 const identifiantDirection = (cle: string) => (cle === 'secretariat' ? 'secretariat@crfperfection.pro' : `${cle}@services.crfperfection.pro`);
 const MEMO_DIRECTION = 'crf-portail-direction';
 const lireMemo = () => { try { return localStorage.getItem(MEMO_DIRECTION) ?? ''; } catch { return ''; } };
@@ -51,7 +54,7 @@ const TUILES: Tuile[] = [
   { cle: 'commercial', titre: 'Service commercial', texte: 'Ports et partenaires : relances, offres, historique des échanges', vue: 'com-tableau', icon: Handshake, visible: (d) => d.commercial },
   { cle: 'agenda', titre: 'Agenda', texte: 'Tâches, échéances, réunions de l’équipe', vue: 'agenda', icon: CalendarCheck, visible: (d) => d.admin || !!d.agenda },
   { cle: 'cartes', titre: 'Cartes de visite', texte: 'Cartes digitales de l’équipe : crfperfection.pro/nom', vue: 'adm-cartes', icon: IdCard, visible: (d) => d.admin },
-  { cle: 'personnel', titre: 'Personnel', texte: 'Dossiers, congés, contrats', icon: Users, bientot: true, visible: (d) => d.admin || ['rh', 'dg'].includes(d.direction ?? '') },
+  { cle: 'rh', titre: 'Gestion du personnel', texte: 'Dossiers, congés, contrats', icon: Users, bientot: true, visible: (d) => d.admin || ['rh', 'dg'].includes(d.direction ?? '') },
   { cle: 'finances', titre: 'Finances', texte: 'Factures, encaissements, dépenses, trésorerie', icon: Wallet, bientot: true, visible: (d) => d.admin || ['comptabilite', 'dg'].includes(d.direction ?? '') },
   { cle: 'site', titre: 'Site web', texte: 'crfperfection.pro', href: '/', externe: true, icon: Globe, visible: () => true },
 ];
@@ -98,6 +101,24 @@ const TITRES_COMMERCIAL: Record<VueCommerciale, [string, string]> = {
 };
 // Groupes de l'administration repris dans le menu du portail (le courrier et le commercial ont leurs propres sections)
 const GROUPES_ADMIN = MENU_ADMIN.filter((g) => g.titre !== 'Secrétariat').map((g) => ({ ...g, titre: g.titre === 'Menu principal' ? 'Site web · inscriptions' : g.titre }));
+/** Carte du menu qui contient une vue (pour l'ouvrir d'office). */
+const groupeDe = (v: string) => v.startsWith('cou-') ? 'cou' : v.startsWith('com-') ? 'com' : v === 'acces' ? 'gestion'
+  : v.startsWith('adm-') ? `adm:${GROUPES_ADMIN.find((g) => g.items.some((m) => `adm-${m.k}` === v))?.titre ?? ''}` : '';
+
+/** Service du menu présenté en carte : un clic l'ouvre ou la ferme (animation), on voit ses outils dedans. */
+function Groupe({ id, titre, icon: Icon, ouvert, basculer, pastille, children }: { id: string; titre: string; icon: typeof Inbox; ouvert: boolean; basculer: (id: string) => void; pastille?: number; children: ReactNode }) {
+  return (
+    <div className={`ptl-groupe${ouvert ? ' is-ouvert' : ''}`}>
+      <button type="button" className="ptl-groupe__tete" aria-expanded={ouvert} onClick={() => basculer(id)}>
+        <span className="ptl-groupe__icone"><Icon aria-hidden="true" /></span>
+        <span className="ptl-groupe__titre">{titre}</span>
+        {!ouvert && !!pastille && <em className="adm-pastille">{pastille}</em>}
+        <ChevronDown className="ptl-groupe__chevron" aria-hidden="true" />
+      </button>
+      <div className="ptl-groupe__corps" {...({ inert: ouvert ? undefined : '' } as object)}><div>{children}</div></div>
+    </div>
+  );
+}
 
 export function PortailApp() {
   useState(() => utiliserEspace('portail'));
@@ -113,6 +134,14 @@ export function PortailApp() {
   const [menu, setMenu] = useState(false);
   const [courrier, setCourrier] = useState({ aTraiter: 0, retard: 0 });
   const [agendaUrl, setAgendaUrl] = useState('');
+  const [ouverts, setOuverts] = useState<Record<string, boolean>>({});
+  const contenu = useRef<HTMLElement>(null);
+  // Changement de vue : la carte du service s'ouvre et le contenu apparaît en glissant
+  useEffect(() => {
+    const g = groupeDe(vue);
+    if (g) setOuverts((o) => (o[g] ? o : { ...o, [g]: true }));
+    contenu.current?.animate?.([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  }, [vue]);
 
   useEffect(() => {
     const h = window.location.hash;
@@ -158,7 +187,7 @@ export function PortailApp() {
     if (!d) return v === 'accueil';
     if (v === 'accueil') return true;
     if (v === 'tableau') return !!d.tableau;
-    if (v === 'acces') return d.chef;
+    if (v === 'acces') return !!(d.gestion ?? d.chef);
     if (v === 'agenda') return d.admin || !!d.agenda;
     if (v.startsWith('cou-')) return d.secretariat && v.slice(4) in TITRES_COURRIER;
     if (v.startsWith('com-')) return d.commercial && v.slice(4) in TITRES_COMMERCIAL;
@@ -174,12 +203,14 @@ export function PortailApp() {
 
   const [titre, sous] = vueActive === 'accueil' ? [d?.partage ? direction || 'Portail' : `Bonjour${prenom ? ` ${prenom}` : ''}`, d ? 'Choisissez l’espace dans lequel vous voulez travailler.' : 'Chargement de vos accès…']
     : vueActive === 'tableau' ? ['Tableau de bord', 'Vue d’ensemble : demandes, courrier, partenaires, tâches']
-    : vueActive === 'acces' ? ['Gestion des accès', 'Directions, comptes personnels et espaces autorisés']
+    : vueActive === 'acces' ? ['Gestion des accès', d?.chef ? 'Directions, comptes personnels et espaces autorisés' : 'Comptes personnels et espaces autorisés']
     : vueActive === 'agenda' ? ['Agenda', 'Tâches, échéances et réunions de l’équipe']
     : vueActive.startsWith('cou-') ? TITRES_COURRIER[vueActive.slice(4) as VueCourrier]
     : vueActive.startsWith('com-') ? TITRES_COMMERCIAL[vueActive.slice(4) as VueCommerciale]
     : vueActive === 'adm-tableau' ? ['Site web · tableau de bord', 'Demandes et inscriptions reçues par le site'] : TITRES_ADMIN[vueActive.slice(4) as VueAdmin];
 
+  const estOuvert = (id: string) => ouverts[id] ?? groupeDe(vueActive) === id;
+  const basculer = (id: string) => setOuverts((o) => ({ ...o, [id]: !(o[id] ?? groupeDe(vueActive) === id) }));
   const Item = ({ v, label, icon: Icon, pastille }: { v: string; label: string; icon: typeof Inbox; pastille?: number }) => (
     <button type="button" className={`adm-nav__item${vueActive === v ? ' is-active' : ''}`} onClick={() => aller(v)} aria-current={vueActive === v ? 'page' : undefined}>
       <Icon aria-hidden="true" /><span>{label}</span>{!!pastille && <em className="adm-pastille">{pastille}</em>}
@@ -198,28 +229,32 @@ export function PortailApp() {
           {d?.tableau && <Item v="tableau" label="Tableau de bord" icon={LayoutDashboard} />}
           {(d?.admin || d?.agenda) && <Item v="agenda" label="Agenda" icon={CalendarCheck} />}
 
-          {d?.secretariat && <>
-            <p className="adm-nav__titre">Secrétariat · courrier</p>
-            {MENU_COURRIER.map((m) => <Item key={m.k} v={`cou-${m.k}`} label={m.label} icon={m.icon} pastille={m.k === 'arrivee' ? courrier.aTraiter : 0} />)}
-          </>}
-          {d?.commercial && <>
-            <p className="adm-nav__titre">Service commercial</p>
-            {MENU_COMMERCIAL.map((m) => <Item key={m.k} v={`com-${m.k}`} label={m.label} icon={m.icon} />)}
-          </>}
+          {d?.secretariat && (
+            <Groupe id="cou" titre="Secrétariat · courrier" icon={Stamp} ouvert={estOuvert('cou')} basculer={basculer} pastille={courrier.aTraiter}>
+              {MENU_COURRIER.map((m) => <Item key={m.k} v={`cou-${m.k}`} label={m.label} icon={m.icon} pastille={m.k === 'arrivee' ? courrier.aTraiter : 0} />)}
+            </Groupe>
+          )}
+          {d?.commercial && (
+            <Groupe id="com" titre="Service commercial" icon={Handshake} ouvert={estOuvert('com')} basculer={basculer}>
+              {MENU_COMMERCIAL.map((m) => <Item key={m.k} v={`com-${m.k}`} label={m.label} icon={m.icon} />)}
+            </Groupe>
+          )}
           {d?.admin && GROUPES_ADMIN.map((g) => (
-            <div key={g.titre}>
-              <p className="adm-nav__titre">{g.titre}</p>
+            <Groupe key={g.titre} id={`adm:${g.titre}`} titre={g.titre} icon={g.items[0]?.icon ?? Settings} ouvert={estOuvert(`adm:${g.titre}`)} basculer={basculer}
+              pastille={g.items.some((m) => m.k === 'demandes') ? demandesATraiter : 0}>
               {g.items.map((m) => <Item key={m.k} v={`adm-${m.k}`} label={m.k === 'tableau' ? 'Tableau du site' : m.label} icon={m.icon} pastille={m.k === 'demandes' ? demandesATraiter : 0} />)}
-            </div>
+            </Groupe>
           ))}
-          {bientot.length > 0 && <>
-            <p className="adm-nav__titre">Bientôt</p>
-            {bientot.map((t) => { const Icon = t.icon; return <span key={t.cle} className="adm-nav__item ptl-nav__bientot" aria-disabled="true"><Icon aria-hidden="true" /><span>{t.titre}</span></span>; })}
-          </>}
-          {d?.chef && <>
-            <p className="adm-nav__titre">Direction du Numérique</p>
-            <Item v="acces" label="Gestion des accès" icon={ShieldCheck} />
-          </>}
+          {bientot.length > 0 && (
+            <Groupe id="bientot" titre="Bientôt" icon={Sparkles} ouvert={estOuvert('bientot')} basculer={basculer}>
+              {bientot.map((t) => { const Icon = t.icon; return <span key={t.cle} className="adm-nav__item ptl-nav__bientot" aria-disabled="true"><Icon aria-hidden="true" /><span>{t.titre}</span></span>; })}
+            </Groupe>
+          )}
+          {(d?.gestion ?? d?.chef) && (
+            <Groupe id="gestion" titre={d?.chef ? 'Direction du Numérique' : 'Direction'} icon={ShieldCheck} ouvert={estOuvert('gestion')} basculer={basculer}>
+              <Item v="acces" label="Gestion des accès" icon={ShieldCheck} />
+            </Groupe>
+          )}
         </nav>
         <div className="adm-side__pied">
           <a className="adm-btn adm-btn--sombre" href="/" target="_blank" rel="noopener"><Globe aria-hidden="true" /> Voir le site</a>
@@ -239,8 +274,8 @@ export function PortailApp() {
           </>}
           {vueActive === 'agenda' && <a className="adm-btn adm-btn--clair adm-cache-mobile" href={AGENDA} target="_blank" rel="noopener"><ExternalLink aria-hidden="true" /> Nouvel onglet</a>}
         </header>
-        <main className={`adm-contenu${vueActive === 'agenda' ? ' ptl-contenu--agenda' : ''}`} id="contenu">
-          {vueActive === 'acces' && <GestionAcces />}
+        <main ref={contenu} className={`adm-contenu${vueActive === 'agenda' ? ' ptl-contenu--agenda' : ''}`} id="contenu">
+          {vueActive === 'acces' && <GestionAcces chef={!!d?.chef} />}
           {vueActive === 'tableau' && <TableauDirection aller={aller} admin={!!d?.admin} />}
           {vueActive.startsWith('cou-') && <EspaceCourrier key="courrier" vue={vueActive.slice(4) as VueCourrier} aller={(v) => aller(`cou-${v}`)} onCompte={setCourrier} />}
           {vueActive.startsWith('com-') && <EspaceCommercial key="commercial" vue={vueActive.slice(4) as VueCommerciale} aller={(v) => aller(`com-${v}`)} />}
@@ -336,12 +371,12 @@ function Directions({ jeton }: { jeton: () => string | undefined }) {
   );
 }
 
-function GestionAcces() {
+function GestionAcces({ chef }: { chef: boolean }) {
   const [liste, setListe] = useState<Personne[] | null>(null);
   const [moi, setMoi] = useState('');
   const [msg, setMsg] = useState('');
   const [occupe, setOccupe] = useState(false);
-  const [f, setF] = useState({ nom: '', email: '', direction: '', espaces: ['commercial'] as string[] });
+  const [f, setF] = useState({ nom: '', email: '', direction: 'personnel', espaces: [] as string[] });
   const jeton = useCallback(() => sessionCourante()?.access_token, []);
 
   const charger = useCallback(async () => {
@@ -361,16 +396,17 @@ function GestionAcces() {
     if (!f.espaces.length && !f.direction) return setMsg('Choisissez une direction ou cochez au moins un espace.');
     faire(async () => {
       const r = await portail<{ email_envoye: boolean }>({ action: 'personne_inviter', ...f, email: f.email.trim() }, jeton());
-      setF({ nom: '', email: '', direction: '', espaces: ['commercial'] });
+      setF({ nom: '', email: '', direction: 'personnel', espaces: [] });
       if (!r.email_envoye) throw new Error('Accès créé, mais l’e-mail d’invitation n’est pas parti. Utilisez « Renvoyer le lien ».');
     }, `Invitation envoyée à ${f.email.trim()}. La personne choisit son mot de passe depuis le lien reçu.`);
   };
 
   return (
     <div className="adm-pile ptl-acces">
-      <div><p className="adm-sous">Deux façons d’entrer : le compte commun de sa direction, ou un compte personnel (e-mail et mot de passe de la personne). Un compte personnel voit les logiciels de sa direction, plus les espaces cochés. Les administrateurs ont accès à tout (ils se gèrent dans Administration → Équipe).</p></div>
+      <div><p className="adm-sous">Deux façons d’entrer : le compte commun de sa direction, ou un compte personnel (e-mail et mot de passe de la personne). Un compte personnel voit les logiciels de sa direction, plus les espaces cochés. Les administrateurs ont accès à tout (ils se gèrent dans Administration → Équipe).</p>
+        <p className="adm-sous"><strong>Service « Personnel »</strong> : pour une personne qui n’a pas encore de service particulier. Elle a l’Agenda et les outils de travail communs. Pour lui ouvrir plus de fonctionnalités, cochez des espaces ou changez sa direction dans le tableau ci-dessous.</p></div>
 
-      <Directions jeton={jeton} />
+      {chef && <Directions jeton={jeton} />}
 
       <form className="adm-carte" onSubmit={inviter} noValidate>
         <h2><UserPlus aria-hidden="true" /> Inviter une personne</h2>
@@ -378,7 +414,7 @@ function GestionAcces() {
           <label className="adm-champ"><span>Nom</span><input value={f.nom} onChange={(e) => setF({ ...f, nom: e.target.value })} placeholder="Prénom Nom" /></label>
           <label className="adm-champ"><span>E-mail *</span><input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
           <label className="adm-champ"><span>Direction</span><select value={f.direction} onChange={(e) => setF({ ...f, direction: e.target.value })}>
-            <option value="">Aucune</option>{DIRECTIONS.map((d) => <option key={d.cle} value={d.cle}>{d.nom}</option>)}
+            <option value="">Aucune</option>{TOUTES_DIRECTIONS.map((d) => <option key={d.cle} value={d.cle}>{d.nom}</option>)}
           </select></label>
         </div>
         <fieldset className="ptl-cases"><legend>Espaces en plus de la direction</legend>
@@ -397,7 +433,7 @@ function GestionAcces() {
               <td><strong>{p.nom || p.email}{p.user_id === moi && ' (vous)'}</strong>{p.nom && <small>{p.email}</small>}</td>
               <td><select className="ptl-select" aria-label={`Direction de ${p.nom || p.email}`} value={p.direction ?? ''} disabled={occupe}
                 onChange={(e) => faire(() => portail({ action: 'personne_direction', user_id: p.user_id, direction: e.target.value || null }, jeton()), `Direction de ${p.nom || p.email} mise à jour.`)}>
-                <option value="">Aucune</option>{DIRECTIONS.map((d) => <option key={d.cle} value={d.cle}>{d.nom}</option>)}
+                <option value="">Aucune</option>{TOUTES_DIRECTIONS.map((d) => <option key={d.cle} value={d.cle}>{d.nom}</option>)}
               </select></td>
               <td>{p.admin ? <span className="adm-badge adm-badge--info">Administration · tous les espaces</span> : (
                 <div className="ptl-cases ptl-cases--ligne">

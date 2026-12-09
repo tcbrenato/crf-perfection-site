@@ -3,8 +3,10 @@
 //   - mdp_oublie : lien pour choisir son mot de passe, seulement si l'adresse a un accès (réponse identique sinon)
 //  Pour tout compte connecté ayant accès à l'agenda (administrateur, ou marque « agenda » posée par l'invitation agenda) :
 //   - ouvrir_agenda : jeton à usage unique pour ouvrir agenda.crfperfection.pro déjà connecté (connexion unique)
-//  Réservées aux administrateurs (table admins, rôle « administrateur ») :
+//  Administrateurs (rôle « administrateur ») et Direction Générale :
 //   - personnes_liste / personne_inviter / personne_acces / personne_direction / personne_renvoyer / personne_retirer
+//     (la Direction Générale ne modifie pas les comptes administrateurs)
+//  Administrateurs seulement :
 //   - directions_liste / direction_mdp : comptes de DIRECTION (un par service, mot de passe commun choisi ici, jamais dans le code)
 // Les espaces gérés ici : « secretariat » (courrier) et « commercial ». L'administration reste gérée dans /admin → Équipe.
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -22,8 +24,10 @@ const COMPTE_PARTAGE = 'secretariat@crfperfection.pro';
 // sauf le secrétariat qui garde son compte partagé existant.
 const DIRECTIONS: Record<string, string> = {
   commercial: 'Service commercial', secretariat: 'Secrétariat', dg: 'Direction Générale', comptabilite: 'Comptabilité',
-  rh: 'Ressources Humaines', dn: 'Direction du Numérique', prestataire: 'Prestataire externe',
+  rh: 'Ressources Humaines', dn: 'Direction du Numérique', prestataire: 'Prestataire externe', personnel: 'Personnel',
 };
+// Directions qui ont un compte commun (le « Personnel » n'a que des comptes personnels)
+const AVEC_COMPTE_COMMUN = ['commercial', 'secretariat', 'dg', 'comptabilite', 'rh', 'dn', 'prestataire'];
 const DOMAINE_DIRECTIONS = '@services.crfperfection.pro';
 const identifiant = (d: string) => (d === 'secretariat' ? COMPTE_PARTAGE : `${d}${DOMAINE_DIRECTIONS}`);
 const estCompteDirection = (email: string) => email === COMPTE_PARTAGE || email.endsWith(DOMAINE_DIRECTIONS);
@@ -116,7 +120,18 @@ Deno.serve(async (req) => {
     return json({ token_hash: hash });
   }
 
-  if (!moi || moi.role !== 'administrateur') return json({ erreur: 'reserve_administrateur' }, 403);
+  const estChef = moi?.role === 'administrateur';
+  const [maDirection] = await lire(`rattachements?select=direction&user_id=eq.${user.id}`);
+  const estDG = maDirection?.direction === 'dg';
+  if (!estChef && !estDG) return json({ erreur: 'reserve_administrateur' }, 403);
+  if (!estChef && ['directions_liste', 'direction_mdp'].includes(body.action)) return json({ erreur: 'reserve_administrateur' }, 403);
+  // La Direction Générale ne modifie pas les comptes administrateurs
+  if (!estChef && body.user_id && (await lire(`admins?select=user_id&user_id=eq.${encodeURIComponent(String(body.user_id))}`)).length) return json({ erreur: 'reserve_administrateur' }, 403);
+  // Accès à l'agenda : marque côté serveur + profil (créé une seule fois)
+  const ouvrirAgendaA = async (id: string, email: string, nom: string | null) => {
+    await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${id}`, { method: 'PUT', headers: svc, body: JSON.stringify({ app_metadata: { agenda: true } }) });
+    await rest('profils', { method: 'POST', headers: { 'Content-Profile': 'agenda', Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ id, email, nom_complet: nom || email, role: 'membre', actif: true }) });
+  };
   const journal = (action: string, cible: string, details: unknown) => rest('journal', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ acteur: user.email, action, cible, details }) });
   const espacesValides = (x: unknown) => (Array.isArray(x) ? x : []).filter((e): e is string => (ESPACES as readonly string[]).includes(String(e)));
 
@@ -159,8 +174,11 @@ Deno.serve(async (req) => {
         if (!ins.ok) return json({ erreur: 'invitation_impossible' }, 502);
       }
       if (nom) await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${l.id}`, { method: 'PUT', headers: svc, body: JSON.stringify({ user_metadata: { nom_complet: nom } }) });
-      if (direction) await rest('rattachements', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: l.id, direction, partage: false, modifie_par: user.email }) });
-      const ok = await envoyer(email, 'Votre accès au portail · CRF Perfection', mail(nom, l.lien!, direction ? [DIRECTIONS[direction], ...espaces] : espaces, moi.nom || user.email));
+      if (direction) {
+        await rest('rattachements', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: l.id, direction, partage: false, modifie_par: user.email }) });
+        await ouvrirAgendaA(l.id, email, nom || null);
+      }
+      const ok = await envoyer(email, 'Votre accès au portail · CRF Perfection', mail(nom, l.lien!, direction ? [DIRECTIONS[direction], ...espaces] : espaces, moi?.nom || user.user_metadata?.nom_complet || user.email));
       await journal('portail_invite', email, { espaces, direction, email_envoye: ok });
       return json({ ok: true, email_envoye: ok });
     }
@@ -185,14 +203,19 @@ Deno.serve(async (req) => {
       const direction = DIRECTIONS[String(body.direction ?? '')] ? String(body.direction) : null;
       const [rt] = await lire(`rattachements?select=partage&user_id=eq.${encodeURIComponent(id)}`);
       if (rt?.partage) return json({ erreur: 'compte_partage' }, 400);
-      if (direction) await rest('rattachements', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: id, direction, partage: false, modifie_par: user.email, modifie_le: new Date().toISOString() }) });
+      if (direction) {
+        await rest('rattachements', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: id, direction, partage: false, modifie_par: user.email, modifie_le: new Date().toISOString() }) });
+        const r = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(id)}`, { headers: svc });
+        const d = r.ok ? await r.json() : null;
+        if (d?.email) await ouvrirAgendaA(id, d.email, d.user_metadata?.nom_complet ?? null);
+      }
       else await rest(`rattachements?user_id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
       await journal('portail_direction', id, { direction });
       return json({ ok: true });
     }
     case 'directions_liste': {
       const ratt = await lire('rattachements?select=user_id,direction,modifie_le,modifie_par&partage=eq.true');
-      const directions = await Promise.all(Object.entries(DIRECTIONS).map(async ([cle, nom]) => {
+      const directions = await Promise.all(Object.entries(DIRECTIONS).filter(([cle]) => AVEC_COMPTE_COMMUN.includes(cle)).map(async ([cle, nom]) => {
         const r = ratt.find((x: any) => x.direction === cle);
         let derniere_connexion = null;
         if (r) { const u = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${r.user_id}`, { headers: svc }); if (u.ok) derniere_connexion = (await u.json()).last_sign_in_at ?? null; }
@@ -203,7 +226,7 @@ Deno.serve(async (req) => {
     case 'direction_mdp': {
       const cle = String(body.direction ?? '');
       const mdp = String(body.mdp ?? '');
-      if (!DIRECTIONS[cle]) return json({ erreur: 'champs_invalides' }, 400);
+      if (!AVEC_COMPTE_COMMUN.includes(cle)) return json({ erreur: 'champs_invalides' }, 400);
       if (mdp.length < 10 || mdp.length > 72) return json({ erreur: 'mdp_court' }, 400);
       const nom = DIRECTIONS[cle];
       const email = identifiant(cle);
@@ -241,7 +264,7 @@ Deno.serve(async (req) => {
       if (!p || estCompteDirection(p.email)) return json({ erreur: 'introuvable' }, 404);
       const l = await lienAcces(p.email, 'recovery');
       if ('erreur' in l) return json({ erreur: 'invitation_impossible' }, 502);
-      const ok = await envoyer(p.email, 'Votre accès au portail · CRF Perfection', mail(p.nom ?? '', l.lien!, [], moi.nom || user.email));
+      const ok = await envoyer(p.email, 'Votre accès au portail · CRF Perfection', mail(p.nom ?? '', l.lien!, [], moi?.nom || user.user_metadata?.nom_complet || user.email));
       return ok ? json({ ok: true }) : json({ erreur: 'envoi_echoue' }, 502);
     }
     case 'personne_retirer': {
