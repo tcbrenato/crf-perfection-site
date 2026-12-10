@@ -75,6 +75,9 @@ Deno.serve(async (req) => {
   const u = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: hdr });
   if (!u.ok) return json({ erreur: 'non_connecte' }, 401);
   const user = await u.json();
+  // Double vérification : un compte protégé par un téléphone doit avoir passé le code (règle de la base, fonction mfa_ok)
+  const mfaOk = await fetch(`${SUPABASE_URL}/rest/v1/rpc/mfa_ok`, { method: 'POST', headers: { ...hdr, 'Content-Type': 'application/json' }, body: '{}' }).then((r) => r.json()).catch(() => false);
+  if (mfaOk !== true) return json({ erreur: 'double_verification' }, 403);
   const moi = await fetch(`${SUPABASE_URL}/rest/v1/admins?select=user_id,role,nom&user_id=eq.${user.id}`, { headers: svc }).then((r) => r.json()).catch(() => []);
   if (!Array.isArray(moi) || moi.length === 0) return json({ erreur: 'non_autorise' }, 403);
   const chef = moi[0].role === 'administrateur';

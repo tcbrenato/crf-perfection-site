@@ -194,3 +194,42 @@ export function stockage(bucket: string) {
 
 /** Pièces scannées du courrier (stockage privé « courriers »). */
 export const fichiers = stockage('courriers');
+
+/* — Double vérification (code à 6 chiffres d'une application d'authentification, TOTP) — */
+const charge = (jeton: string): Record<string, unknown> => {
+  try { return JSON.parse(atob(jeton.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch { return {}; }
+};
+export interface EtatMfa { niveau: 'aal1' | 'aal2'; facteur: string | null }
+async function authApi(chemin: string, method = 'GET', body?: object) {
+  const s = await rafraichir();
+  if (!s) throw new NonConnecte('Session expirée : reconnectez-vous.');
+  const r = await fetch(`${URL_}/auth/v1/${chemin}`, {
+    method, headers: { apikey: KEY, Authorization: `Bearer ${s.access_token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined,
+  });
+  if (r.status === 401) throw new NonConnecte('Session expirée : reconnectez-vous.');
+  const d = await r.json().catch(() => ({}));
+  return { ok: r.ok, d };
+}
+/** Le compte a-t-il une double vérification, et la session actuelle l'a-t-elle passée ? */
+export async function etatMfa(): Promise<EtatMfa> {
+  const { ok, d } = await authApi('user');
+  if (!ok) throw new Error('Impossible de vérifier le compte.');
+  const f = (d.factors ?? []).find((x: { factor_type: string; status: string }) => x.factor_type === 'totp' && x.status === 'verified');
+  return { niveau: charge(courante?.access_token ?? '').aal === 'aal2' ? 'aal2' : 'aal1', facteur: f?.id ?? null };
+}
+/** Prépare l'ajout d'un téléphone : QR code et clé à saisir à la main. */
+export async function mfaInscrire(): Promise<{ id: string; qr: string; cle: string }> {
+  const { d: u } = await authApi('user');
+  for (const f of u.factors ?? []) if (f.status !== 'verified') await authApi(`factors/${f.id}`, 'DELETE');
+  const { ok, d } = await authApi('factors', 'POST', { factor_type: 'totp', friendly_name: `Téléphone ${new Date().toISOString().slice(0, 16)}`, issuer: 'CRF Perfection' });
+  if (!ok || !d.totp) throw new Error('La double vérification n’a pas pu être préparée. Réessayez.');
+  return { id: d.id, qr: d.totp.qr_code, cle: d.totp.secret };
+}
+/** Vérifie un code à 6 chiffres ; la session passe au niveau renforcé. */
+export async function mfaValider(facteur: string, code: string) {
+  const c = await authApi(`factors/${facteur}/challenge`, 'POST', {});
+  if (!c.ok || !c.d.id) throw new Error('Vérification impossible. Réessayez.');
+  const v = await authApi(`factors/${facteur}/verify`, 'POST', { challenge_id: c.d.id, code });
+  if (!v.ok || !v.d.access_token) throw new Error('Code incorrect ou expiré. Saisissez le code affiché maintenant dans l’application.');
+  courante = { ...versSession(v.d), email: courante?.email || v.d.user?.email || '' }; ecrire(courante);
+}

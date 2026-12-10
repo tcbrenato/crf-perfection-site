@@ -109,6 +109,10 @@ Deno.serve(async (req) => {
   const u = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: ANON, Authorization: req.headers.get('authorization') ?? '' } });
   if (!u.ok) return json({ erreur: 'non_connecte' }, 401);
   const user = await u.json();
+  // Double vérification : un compte protégé par un téléphone doit avoir passé le code (même règle que la base, fonction mfa_ok)
+  const mfaOk = await fetch(`${SUPABASE_URL}/rest/v1/rpc/mfa_ok`, { method: 'POST', headers: { apikey: ANON, Authorization: req.headers.get('authorization') ?? '', 'Content-Type': 'application/json' }, body: '{}' })
+    .then((r) => r.json()).catch(() => false);
+  if (mfaOk !== true) return json({ erreur: 'double_verification' }, 403);
   const [moi] = await lire(`admins?select=role,nom&user_id=eq.${user.id}`);
 
   if (body.action === 'ouvrir_agenda') {
@@ -153,7 +157,8 @@ Deno.serve(async (req) => {
       const personnes = await Promise.all([...par.values()].map(async (p) => {
         const r = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${p.user_id}`, { headers: svc });
         const d = r.ok ? await r.json() : {};
-        return { ...p, email: p.email ?? d.email, nom: p.nom ?? d.user_metadata?.nom_complet ?? null, direction: dir.get(p.user_id) ?? null, derniere_connexion: d.last_sign_in_at ?? null };
+        return { ...p, email: p.email ?? d.email, nom: p.nom ?? d.user_metadata?.nom_complet ?? null, direction: dir.get(p.user_id) ?? null, derniere_connexion: d.last_sign_in_at ?? null,
+          mfa: (d.factors ?? []).some((f: any) => f.status === 'verified') };
       }));
       return json({ personnes, moi: user.id });
     }
@@ -217,9 +222,9 @@ Deno.serve(async (req) => {
       const ratt = await lire('rattachements?select=user_id,direction,modifie_le,modifie_par&partage=eq.true');
       const directions = await Promise.all(Object.entries(DIRECTIONS).filter(([cle]) => AVEC_COMPTE_COMMUN.includes(cle)).map(async ([cle, nom]) => {
         const r = ratt.find((x: any) => x.direction === cle);
-        let derniere_connexion = null;
-        if (r) { const u = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${r.user_id}`, { headers: svc }); if (u.ok) derniere_connexion = (await u.json()).last_sign_in_at ?? null; }
-        return { cle, nom, actif: !!r, modifie_le: r?.modifie_le ?? null, modifie_par: r?.modifie_par ?? null, derniere_connexion };
+        let derniere_connexion = null; let mfa = false;
+        if (r) { const u = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${r.user_id}`, { headers: svc }); if (u.ok) { const d = await u.json(); derniere_connexion = d.last_sign_in_at ?? null; mfa = (d.factors ?? []).some((f: any) => f.status === 'verified'); } }
+        return { cle, nom, actif: !!r, modifie_le: r?.modifie_le ?? null, modifie_par: r?.modifie_par ?? null, derniere_connexion, mfa };
       }));
       return json({ directions });
     }
@@ -266,6 +271,20 @@ Deno.serve(async (req) => {
       if ('erreur' in l) return json({ erreur: 'invitation_impossible' }, 502);
       const ok = await envoyer(p.email, 'Votre accès au portail · CRF Perfection', mail(p.nom ?? '', l.lien!, [], moi?.nom || user.user_metadata?.nom_complet || user.email));
       return ok ? json({ ok: true }) : json({ erreur: 'envoi_echoue' }, 502);
+    }
+    case 'mfa_reinitialiser': {
+      // Téléphone perdu ou changé : supprime la double vérification d'un compte (administrateurs seulement).
+      // La personne devra en ajouter une nouvelle à sa prochaine connexion.
+      if (!estChef) return json({ erreur: 'reserve_administrateur' }, 403);
+      let id = String(body.user_id ?? '');
+      if (!id && body.direction) { const [r] = await lire(`rattachements?select=user_id&partage=eq.true&direction=eq.${encodeURIComponent(String(body.direction))}`); id = r?.user_id ?? ''; }
+      if (!id || id === user.id) return json({ erreur: id ? 'pas_soi_meme' : 'introuvable' }, 400);
+      const r = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(id)}`, { headers: svc });
+      if (!r.ok) return json({ erreur: 'introuvable' }, 404);
+      const d = await r.json();
+      for (const f of d.factors ?? []) await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(id)}/factors/${f.id}`, { method: 'DELETE', headers: svc });
+      await journal('mfa_reinitialisee', d.email ?? id, {});
+      return json({ ok: true });
     }
     case 'personne_retirer': {
       const id = String(body.user_id ?? '');

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { TableauDirection } from './TableauDirection';
+import { DoubleVerification } from './DoubleVerification';
 import { Cloche, MaJournee, useJournee, notifications, BoutonInstaller, enregistrerApplication } from './MaJournee';
 import { ContenuAdmin, MENU_ADMIN, TITRES_ADMIN, useDonneesAdmin, type Vue as VueAdmin } from '@/admin/AdminApp';
 import { EspaceCourrier, type VueCourrier } from '@/secretariat/EspaceCourrier';
@@ -12,7 +13,7 @@ import { EspaceCommercial, type VueCommerciale } from '@/commercial/EspaceCommer
 import { Carnet, MENU_CARNET, TITRES_CARNET, type VueCarnet } from '@/carnet/Carnet';
 import { EspaceRH, MesConges, MENU_RH, TITRES_RH, type VueRH } from '@/rh/EspaceRH';
 import { enRetard as demandeEnRetard } from '@/admin/donnees';
-import { utiliserEspace, sessionCourante, sessionDepuisJeton, connexion, deconnexion, motDePasse, rpc, NonConnecte, type Session } from '@/admin/session';
+import { utiliserEspace, sessionCourante, sessionDepuisJeton, connexion, deconnexion, motDePasse, rpc, NonConnecte, etatMfa, type EtatMfa, type Session } from '@/admin/session';
 import '@/admin/admin.css';
 import './portail.css';
 
@@ -73,6 +74,7 @@ async function portail<T = any>(body: object, jeton?: string): Promise<T> {
       deja_membre: 'Cette personne a déjà un accès : modifiez ses espaces dans la liste.', compte_partage: 'Les comptes de direction se gèrent dans le bloc « Directions ».',
       mdp_court: 'Mot de passe : 10 caractères minimum.', mdp_refuse: 'Mot de passe refusé : choisissez-en un plus long ou plus varié.', creation_impossible: 'Le compte de la direction n’a pas pu être créé.', invitation_impossible: 'L’invitation n’a pas pu être créée.',
       envoi_echoue: 'L’e-mail n’a pas pu partir.', pas_soi_meme: 'Vous ne pouvez pas retirer votre propre accès.', au_moins_un: 'Cochez au moins un espace, ou retirez l’accès.', non_connecte: 'Session expirée : reconnectez-vous.',
+      double_verification: 'Double vérification requise : reconnectez-vous et saisissez le code de votre téléphone.', introuvable: 'Compte introuvable.',
     };
     throw new Error(m[d?.erreur] ?? 'L’action a échoué.');
   }
@@ -136,6 +138,8 @@ export function PortailApp() {
   const [ouverte, setOuverte] = useState<number | null>(null);
   const [depuis, setDepuis] = useState<number | null>(null);
   const [mdp, setMdp] = useState(false);
+  const [mfa, setMfa] = useState<EtatMfa | null>(null);
+  const [ajoutMfa, setAjoutMfa] = useState(false);
   const [menu, setMenu] = useState(false);
   // Menu latéral (ordinateur) : fermé en bande d'icônes, il s'ouvre au survol ; préférence gardée sur l'appareil
   const [replie, setReplie] = useState(() => { try { return localStorage.getItem('crf-menu-replie') === '1'; } catch { return false; } });
@@ -177,10 +181,15 @@ export function PortailApp() {
     setPret(true);
   }, []);
 
+  // Double vérification : on sait d'abord si le compte a un téléphone et si la session a passé le code
+  const verifierMfa = useCallback(() => etatMfa().then(setMfa).catch((e) => { if (e instanceof NonConnecte) { deconnexion(); setSession(null); } else setMfa({ niveau: 'aal1', facteur: null }); }), []);
+  useEffect(() => { setMfa(null); if (session && !choisirMdp) verifierMfa(); }, [session, choisirMdp, verifierMfa]);
+  const codeAttendu = !!mfa?.facteur && mfa.niveau !== 'aal2';
+
   useEffect(() => {
-    if (!session || choisirMdp) return;
+    if (!session || choisirMdp || !mfa || codeAttendu) return;
     rpc<Droits>('mes_espaces', {}).then((d) => setDroits({ ...d, agenda: marqueAgenda() })).catch((e) => { if (e instanceof NonConnecte) { deconnexion(); setSession(null); } else setDroits(null); });
-  }, [session, choisirMdp]);
+  }, [session, choisirMdp, mfa, codeAttendu]);
 
   const admin = useDonneesAdmin(!!droits?.admin, () => setSession(null));
   const journee = useJournee(!!session && !!droits && !choisirMdp);
@@ -199,6 +208,9 @@ export function PortailApp() {
   if (!pret) return <Seo path="/espace" title="Portail" description="Espace réservé." noindex />;
   if (!session) return <Connexion onOk={setSession} erreurLien={erreurLien} />;
   if (choisirMdp) return <ChoisirMdp ok={() => setChoisirMdp(false)} />;
+  if (codeAttendu) return <DoubleVerification mode="code" facteur={mfa!.facteur} onOk={verifierMfa} quitter={quitter} />;
+  // Comptes à droits étendus (administrateurs, Direction Générale) : double vérification obligatoire
+  if (droits && mfa && !mfa.facteur && (droits.admin || droits.direction === 'dg')) return <DoubleVerification mode="inscrire" obligatoire onOk={verifierMfa} quitter={quitter} />;
 
   const d = droits;
   const permis = (v: string) => {
@@ -298,6 +310,7 @@ export function PortailApp() {
           <BoutonInstaller />
           <a className="adm-btn adm-btn--sombre" href="/" target="_blank" rel="noopener"><Globe aria-hidden="true" /> Voir le site</a>
           {d && !d.partage && <button type="button" className="adm-btn adm-btn--sombre" onClick={() => setMdp(true)}><KeyRound aria-hidden="true" /> Mot de passe</button>}
+          {d && mfa && !mfa.facteur && <button type="button" className="adm-btn adm-btn--sombre" onClick={() => setAjoutMfa(true)}><ShieldCheck aria-hidden="true" /> Double vérification</button>}
           <button type="button" className="adm-btn adm-btn--sombre" onClick={quitter}><LogOut aria-hidden="true" /> Se déconnecter</button>
         </div>
       </aside>
@@ -355,14 +368,15 @@ export function PortailApp() {
         </main>
       </div>
       {mdp && <ChangerMdp fermer={() => setMdp(false)} />}
+      {ajoutMfa && <DoubleVerification mode="inscrire" enCarte onOk={() => { setAjoutMfa(false); verifierMfa(); }} quitter={() => setAjoutMfa(false)} />}
     </div>
   );
 }
 
 /* — Gestion des accès (administrateurs) — */
 const ESPACES = [{ k: 'secretariat', label: 'Secrétariat (courrier)' }, { k: 'commercial', label: 'Service commercial' }, { k: 'rh', label: 'Gestion du personnel (RH)' }] as const;
-interface Personne { user_id: string; email: string; nom: string | null; admin: 'administrateur' | 'equipe' | null; espaces: string[]; direction: string | null; derniere_connexion: string | null }
-interface Direction { cle: string; nom: string; actif: boolean; modifie_le: string | null; modifie_par: string | null; derniere_connexion: string | null }
+interface Personne { user_id: string; email: string; nom: string | null; admin: 'administrateur' | 'equipe' | null; espaces: string[]; direction: string | null; derniere_connexion: string | null; mfa?: boolean }
+interface Direction { cle: string; nom: string; actif: boolean; modifie_le: string | null; modifie_par: string | null; derniere_connexion: string | null; mfa?: boolean }
 
 function Directions({ jeton }: { jeton: () => string | undefined }) {
   const [liste, setListe] = useState<Direction[] | null>(null);
@@ -397,6 +411,9 @@ function Directions({ jeton }: { jeton: () => string | undefined }) {
               <span><strong>{d.nom}</strong>
                 <small>{d.actif ? `Mot de passe défini${d.modifie_le ? ` le ${new Date(d.modifie_le).toLocaleDateString('fr-FR')}` : ''} · ${d.derniere_connexion ? `dernière connexion le ${new Date(d.derniere_connexion).toLocaleDateString('fr-FR')}` : 'jamais connecté'}` : 'Pas encore de mot de passe : la direction ne peut pas se connecter'}</small>
               </span>
+              {d.mfa && <button type="button" className="adm-btn adm-btn--clair" disabled={occupe}
+                onClick={async () => { if (!window.confirm(`Réinitialiser la double vérification du compte « ${d.nom} » ?\n\nÀ faire si le téléphone utilisé pour ce compte est perdu ou changé.`)) return; setOccupe(true); try { await portail({ action: 'mfa_reinitialiser', direction: d.cle }, jeton()); setMsg(`Double vérification de « ${d.nom} » réinitialisée.`); await charger(); } catch (x) { setMsg((x as Error).message); } finally { setOccupe(false); } }}>
+                <ShieldCheck aria-hidden="true" /> Réinitialiser la double vérification</button>}
               <button type="button" className="adm-btn adm-btn--clair" disabled={occupe} onClick={() => { setOuverte(ouverte === d.cle ? '' : d.cle); setA(''); setB(''); setMsg(''); }}>
                 <KeyRound aria-hidden="true" /> {d.actif ? 'Changer le mot de passe' : 'Définir le mot de passe'}
               </button>
@@ -489,7 +506,9 @@ function GestionAcces({ chef }: { chef: boolean }) {
                 </div>
               )}</td>
               <td>{p.derniere_connexion ? new Date(p.derniere_connexion).toLocaleDateString('fr-FR') : <span className="adm-badge adm-badge--attente">Jamais connecté</span>}</td>
-              <td>{!p.admin && <div className="adm-cellule-actions">
+              <td>{chef && p.mfa && p.user_id !== moi && <button type="button" className="adm-btn adm-btn--clair ptl-mfa-reset" disabled={occupe}
+                onClick={() => window.confirm(`Réinitialiser la double vérification de ${p.nom || p.email} ?\n\nÀ faire seulement si la personne a perdu ou changé de téléphone. Elle en ajoutera une nouvelle à sa prochaine connexion.`) && faire(() => portail({ action: 'mfa_reinitialiser', user_id: p.user_id }, jeton()), `Double vérification de ${p.nom || p.email} réinitialisée.`)}><ShieldCheck aria-hidden="true" /> Réinitialiser la double vérification</button>}
+                {!p.admin && <div className="adm-cellule-actions">
                 <button type="button" className="adm-btn adm-btn--clair" disabled={occupe} onClick={() => faire(() => portail({ action: 'personne_renvoyer', user_id: p.user_id }, jeton()), `Nouveau lien envoyé à ${p.email}.`)}><Send aria-hidden="true" /> Renvoyer le lien</button>
                 <button type="button" className="adm-icone" aria-label={`Retirer l’accès de ${p.email}`} disabled={occupe} onClick={() => window.confirm(`Retirer tous les accès de ${p.nom || p.email} ? Son compte de connexion sera supprimé.`) && faire(() => portail({ action: 'personne_retirer', user_id: p.user_id }, jeton()), `${p.email} n’a plus accès au portail.`)}><Trash2 /></button>
               </div>}</td>
