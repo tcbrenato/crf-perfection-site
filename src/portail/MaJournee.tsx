@@ -17,9 +17,16 @@ export interface Journee {
   conges_a_valider?: { id: number; nom: string; type: string; debut: string; fin: string; jours: number; created_at: string }[];
 }
 
+/** Réponse inattendue du serveur : on garde une journée vide plutôt que de bloquer tout le portail. */
+function normaliser(x: unknown): Journee | null {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
+  const j = x as Partial<Journee>;
+  return { ...j, aujourdhui: j.aujourdhui ?? '', taches: Array.isArray(j.taches) ? j.taches : [], absents: Array.isArray(j.absents) ? j.absents : [], anniversaires: Array.isArray(j.anniversaires) ? j.anniversaires : [] } as Journee;
+}
+
 export function useJournee(actif: boolean) {
   const [j, setJ] = useState<Journee | null>(null);
-  const charger = useCallback(() => { if (actif) rpc<Journee>('ma_journee', {}).then(setJ).catch(() => {}); }, [actif]);
+  const charger = useCallback(() => { if (actif) rpc<Journee>('ma_journee', {}).then((x) => setJ(normaliser(x))).catch(() => {}); }, [actif]);
   useEffect(() => {
     if (!actif) { setJ(null); return; }
     charger();

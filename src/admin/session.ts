@@ -67,8 +67,21 @@ export function deconnexion() {
   if (s) fetch(`${URL_}/auth/v1/logout`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${s.access_token}` } }).catch(() => {});
 }
 
+/** Déconnexion automatique après une longue inactivité (poste partagé). */
+const INACTIVITE_MAX = 12 * 3600 * 1000;
+const CLE_ACTIVITE = 'crf-derniere-activite';
+function inactifTropLongtemps() {
+  try {
+    const avant = Number(localStorage.getItem(CLE_ACTIVITE) || 0);
+    const maintenant = Date.now();
+    localStorage.setItem(CLE_ACTIVITE, String(maintenant));
+    return avant > 0 && maintenant - avant > INACTIVITE_MAX;
+  } catch { return false; }
+}
+
 async function rafraichir(): Promise<Session | null> {
   if (!courante) return null;
+  if (inactifTropLongtemps()) { deconnexion(); return null; }
   if (courante.expires_at - 60 > Date.now() / 1000) return courante;
   if (!enCours) {
     enCours = (async () => {
