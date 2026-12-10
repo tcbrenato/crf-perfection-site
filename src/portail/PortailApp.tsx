@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Settings, Stamp, Handshake, IdCard, CalendarCheck, Users, Wallet, Globe, ShieldCheck, LogOut, KeyRound, ArrowRight, UserPlus, Send, Trash2, X, ArrowLeft,
-  Landmark, Calculator, Briefcase, MonitorCog, UserRound, Building2, LayoutDashboard, House, Menu, ExternalLink, Inbox, FolderOpen, BarChart3, RefreshCw, ChevronDown, Sparkles, CalendarDays, PanelLeftClose, PanelLeftOpen, Pin,
+  Landmark, Calculator, Briefcase, MonitorCog, UserRound, Building2, LayoutDashboard, House, Menu, ExternalLink, Inbox, FolderOpen, BarChart3, RefreshCw, ChevronDown, Sparkles, CalendarDays, PanelLeftClose, PanelLeftOpen, Pin, BookUser,
 } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { TableauDirection } from './TableauDirection';
@@ -9,6 +9,7 @@ import { Cloche, MaJournee, useJournee, notifications, BoutonInstaller, enregist
 import { ContenuAdmin, MENU_ADMIN, TITRES_ADMIN, useDonneesAdmin, type Vue as VueAdmin } from '@/admin/AdminApp';
 import { EspaceCourrier, type VueCourrier } from '@/secretariat/EspaceCourrier';
 import { EspaceCommercial, type VueCommerciale } from '@/commercial/EspaceCommercial';
+import { Carnet, MENU_CARNET, TITRES_CARNET, type VueCarnet } from '@/carnet/Carnet';
 import { EspaceRH, MesConges, MENU_RH, TITRES_RH, type VueRH } from '@/rh/EspaceRH';
 import { enRetard as demandeEnRetard } from '@/admin/donnees';
 import { utiliserEspace, sessionCourante, sessionDepuisJeton, connexion, deconnexion, motDePasse, rpc, NonConnecte, type Session } from '@/admin/session';
@@ -56,6 +57,7 @@ const TUILES: Tuile[] = [
   { cle: 'commercial', titre: 'Service commercial', texte: 'Ports et partenaires : relances, offres, historique des échanges', vue: 'com-tableau', icon: Handshake, visible: (d) => d.commercial },
   { cle: 'agenda', titre: 'Agenda', texte: 'Tâches, échéances, réunions de l’équipe', vue: 'agenda', icon: CalendarCheck, visible: (d) => d.admin || !!d.agenda },
   { cle: 'cartes', titre: 'Cartes de visite', texte: 'Cartes digitales de l’équipe : crfperfection.pro/nom', vue: 'adm-cartes', icon: IdCard, visible: (d) => d.admin },
+  { cle: 'carnet', titre: 'Carnet d’adresses', texte: 'Contacts des ports, participants COPAF, partenaires et prospects', vue: 'crm-contacts', icon: BookUser, visible: (d) => d.commercial },
   { cle: 'rh', titre: 'Gestion du personnel', texte: 'Dossiers, contrats, congés, documents, planning des absences', vue: 'rh-tableau', icon: Users, visible: (d) => !!d.rh },
   { cle: 'conges', titre: 'Mes congés', texte: 'Mon solde, mes demandes de congé et d’absence', vue: 'mes-conges', icon: CalendarDays, visible: (d) => !d.partage },
   { cle: 'finances', titre: 'Finances', texte: 'Factures, encaissements, dépenses, trésorerie', icon: Wallet, bientot: true, visible: (d) => d.admin || ['comptabilite', 'dg'].includes(d.direction ?? '') },
@@ -105,7 +107,7 @@ const TITRES_COMMERCIAL: Record<VueCommerciale, [string, string]> = {
 // Groupes de l'administration repris dans le menu du portail (le courrier et le commercial ont leurs propres sections)
 const GROUPES_ADMIN = MENU_ADMIN.filter((g) => g.titre !== 'Secrétariat').map((g) => ({ ...g, titre: g.titre === 'Menu principal' ? 'Site web · inscriptions' : g.titre }));
 /** Carte du menu qui contient une vue (pour l'ouvrir d'office). */
-const groupeDe = (v: string) => v.startsWith('cou-') ? 'cou' : v.startsWith('com-') ? 'com' : v.startsWith('rh-') ? 'rh' : v === 'acces' ? 'gestion'
+const groupeDe = (v: string) => v.startsWith('cou-') ? 'cou' : v.startsWith('com-') || v.startsWith('crm-') ? 'com' : v.startsWith('rh-') ? 'rh' : v === 'acces' ? 'gestion'
   : v.startsWith('adm-') ? `adm:${GROUPES_ADMIN.find((g) => g.items.some((m) => `adm-${m.k}` === v))?.titre ?? ''}` : '';
 
 /** Service du menu présenté en carte : un clic l'ouvre ou la ferme (animation), on voit ses outils dedans. */
@@ -207,6 +209,7 @@ export function PortailApp() {
     if (v === 'agenda') return d.admin || !!d.agenda;
     if (v.startsWith('cou-')) return d.secretariat && v.slice(4) in TITRES_COURRIER;
     if (v.startsWith('com-')) return d.commercial && v.slice(4) in TITRES_COMMERCIAL;
+    if (v.startsWith('crm-')) return d.commercial && v.slice(4) in TITRES_CARNET;
     if (v.startsWith('rh-')) return !!d.rh && v.slice(3) in TITRES_RH;
     if (v === 'mes-conges') return !d.partage;
     if (v.startsWith('adm-')) return d.admin && v.slice(4) in TITRES_ADMIN;
@@ -225,6 +228,7 @@ export function PortailApp() {
     : vueActive === 'agenda' ? ['Agenda', 'Tâches, échéances et réunions de l’équipe']
     : vueActive.startsWith('cou-') ? TITRES_COURRIER[vueActive.slice(4) as VueCourrier]
     : vueActive.startsWith('com-') ? TITRES_COMMERCIAL[vueActive.slice(4) as VueCommerciale]
+    : vueActive.startsWith('crm-') ? TITRES_CARNET[vueActive.slice(4) as VueCarnet]
     : vueActive.startsWith('rh-') ? TITRES_RH[vueActive.slice(3) as VueRH]
     : vueActive === 'mes-conges' ? ['Mes congés', 'Mon solde, mes demandes de congé et d’absence']
     : vueActive === 'adm-tableau' ? ['Site web · tableau de bord', 'Demandes et inscriptions reçues par le site'] : TITRES_ADMIN[vueActive.slice(4) as VueAdmin];
@@ -264,6 +268,7 @@ export function PortailApp() {
           {d?.commercial && (
             <Groupe id="com" titre="Service commercial" icon={Handshake} ouvert={estOuvert('com')} basculer={basculer}>
               {MENU_COMMERCIAL.map((m) => <Item key={m.k} v={`com-${m.k}`} label={m.label} icon={m.icon} />)}
+              {MENU_CARNET.map((m) => <Item key={m.k} v={`crm-${m.k}`} label={m.label} icon={m.icon} />)}
             </Groupe>
           )}
           {d?.rh && (
@@ -316,6 +321,7 @@ export function PortailApp() {
           {vueActive.startsWith('rh-') && <EspaceRH key="rh" vue={vueActive.slice(3) as VueRH} aller={(v) => aller(`rh-${v}`)} onCompte={setRhAttente} />}
           {vueActive === 'mes-conges' && <MesConges />}
           {vueActive.startsWith('com-') && <EspaceCommercial key="commercial" vue={vueActive.slice(4) as VueCommerciale} aller={(v) => aller(`com-${v}`)} />}
+          {vueActive.startsWith('crm-') && <Carnet key="carnet" vue={vueActive.slice(4) as VueCarnet} allerSuivi={() => aller('com-suivi')} />}
           {vueActive.startsWith('adm-') && <>
             {admin.erreur && <p className="adm-erreur" role="alert">{admin.erreur}</p>}
             <ContenuAdmin vue={vueActive.slice(4) as VueAdmin} data={admin.data} maj={admin.maj} actualiser={admin.actualiser}

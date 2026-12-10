@@ -1,0 +1,30 @@
+/* Carnet d'adresses */
+.crm-regle { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--a-warn-bg); color: var(--a-warn); font-size: 14px; line-height: 1.45; }
+.crm-regle svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.crm-ligne { cursor: pointer; transition: background .15s ease; }
+.crm-ligne:hover { background: var(--c-light); }
+.crm-qui { display: flex; gap: 12px; align-items: flex-start; }
+.crm-qui > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.crm-avatar { width: 38px; height: 38px; border-radius: 12px; font-size: 13px; }
+.crm-joindre { white-space: nowrap; }
+.crm-joindre .adm-icone { display: inline-grid; }
+.crm-petit { font-size: 13px; color: var(--c-bordeaux); margin-top: 4px; text-decoration: underline; }
+.crm-suppr { margin-left: auto; color: var(--c-bordeaux); }
+.crm-infos { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 16px; }
+.crm-infos > div { display: grid; gap: 2px; min-width: 0; }
+.crm-infos dd { word-break: break-word; }
+.crm-ok { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--a-ok-bg); color: var(--a-ok); font-weight: 600; }
+.crm-h3 { font-size: 15px; font-weight: 700; margin: 0 0 10px; }
+.crm-verifs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.crm-verifs > li { animation: rh-entree .3s cubic-bezier(.2, .7, .2, 1) both; }
+.crm-verifs p { margin: 0; }
+.crm-valeurs { display: grid; gap: 6px; }
+.crm-valeurs span { display: grid; gap: 2px; }
+.crm-valeurs small { color: var(--text-muted); font-size: 12px; }
+.crm-valeurs code { font-size: 13px; background: var(--c-light); padding: 4px 8px; border-radius: 8px; word-break: break-word; white-space: pre-wrap; }
+@media (max-width: 760px) {
+  .crm-verifs { grid-template-columns: 1fr; }
+  .crm-table th:nth-child(3), .crm-table td:nth-child(3) { display: none; }
+}
+.crm-form .adm-champ { min-width: 0; }
+.crm-form .adm-champ select, .crm-form .adm-champ input { width: 100%; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
