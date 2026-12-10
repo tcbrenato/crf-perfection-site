@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
-  BookUser, Building2, ListChecks, Ban, Search, FileDown, X, Save, Phone, Mail, MessageCircle, Handshake, Plus, Trash2, Globe, Check, UserRound, AlertTriangle,
+  BookUser, Building2, ListChecks, Ban, Search, FileDown, X, Save, Phone, Mail, MessageCircle, Handshake, Plus, Trash2, Globe, Check, UserRound,
 } from 'lucide-react';
 import { db, rpc, telechargerCsv } from '@/admin/session';
 import { chiffres } from '@/commercial/modele';
@@ -89,15 +89,6 @@ export function Carnet({ vue, allerSuivi }: { vue: VueCarnet; allerSuivi: () => 
 
 type Commun = { contacts: Contact[]; orgs: Organisation[]; exclusSet: Set<string>; orgParId: Map<string, Organisation>; charge: boolean };
 
-function Alertes({ c, exclusSet }: { c: Contact; exclusSet: Set<string> }) {
-  const bloque = !!c.email && exclusSet.has(c.email.toLowerCase());
-  return <>
-    {(bloque || rebond(c.statut_email)) && <span className="adm-badge adm-badge--alerte">{bloque ? 'Ne plus contacter' : 'Rebond dur'}</span>}
-    {c.consentement === 'Non documenté' && <span className="adm-badge adm-badge--attente" title="Pas de newsletter ni d’envoi groupé sans accord">Consentement non documenté</span>}
-    {c.suivi_id && <span className="adm-badge adm-badge--succes">Au suivi</span>}
-  </>;
-}
-
 /* — Contacts — */
 function Contacts({ contacts, exclusSet, charge, ouvrir }: Commun & { ouvrir: (id: string) => void }) {
   const F0 = { q: '', pays: '', categorie: '', langue: '', email: '', copaf: '', consentement: '' };
@@ -125,11 +116,9 @@ function Contacts({ contacts, exclusSet, charge, ouvrir }: Commun & { ouvrir: (i
     ['ID', 'Civilité', 'Prénom', 'Nom', 'Fonction', 'Organisation', 'Pays', 'E-mail', 'E-mail 2', 'Téléphone', 'WhatsApp', 'Langue', 'Catégorie', 'COPAF', 'Rôle COPAF', 'Statut e-mail', 'Consentement', 'Source', 'Notes'],
     ...liste.map((c) => [c.id, c.civilite, c.prenom, c.nom, c.fonction, c.organisation, c.pays, c.email, c.email2, c.telephone, c.whatsapp, c.langue, c.categorie, c.copaf, c.role_copaf, c.statut_email, c.consentement, c.source, c.notes]),
   ], 'carnet-contacts.csv');
-  const nonDoc = contacts.filter((c) => c.consentement === 'Non documenté').length;
 
   return (
     <div className="adm-pile">
-      {nonDoc > 0 && <p className="crm-regle"><AlertTriangle aria-hidden="true" /> <span><strong>{nonDoc} contacts sans consentement documenté</strong> : on peut les contacter un par un (appel, e-mail personnel), mais pas les mettre dans la newsletter ni dans un envoi groupé.</span></p>}
       <div className="adm-filtres">
         <button type="button" className="adm-btn adm-btn--primaire" onClick={() => ouvrir('nouveau')}><Plus aria-hidden="true" /> Nouveau contact</button>
         <label className="adm-recherche"><Search aria-hidden="true" /><input type="search" placeholder="Nom, organisation, e-mail, téléphone…" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} aria-label="Rechercher" /></label>
@@ -138,7 +127,6 @@ function Contacts({ contacts, exclusSet, charge, ouvrir }: Commun & { ouvrir: (i
         <select value={f.langue} onChange={(e) => setF({ ...f, langue: e.target.value })} aria-label="Langue"><option value="">Toutes les langues</option>{LANGUES.map((s) => <option key={s}>{s}</option>)}<option value="-">Langue non renseignée</option></select>
         <select value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} aria-label="E-mail"><option value="">Tous les e-mails</option><option value="ok">E-mail utilisable</option><option value="ko">Rebond / bloqué</option><option value="sans">Sans e-mail</option></select>
         <select value={f.copaf} onChange={(e) => setF({ ...f, copaf: e.target.value })} aria-label="COPAF"><option value="">COPAF : tous</option><option value="oui">Participants COPAF</option><option value="non">Hors COPAF</option></select>
-        <select value={f.consentement} onChange={(e) => setF({ ...f, consentement: e.target.value })} aria-label="Consentement"><option value="">Tous les consentements</option>{CONSENTEMENTS.map((s) => <option key={s}>{s}</option>)}</select>
         {actif && <button type="button" className="adm-btn adm-btn--clair" onClick={() => setF(F0)}><X aria-hidden="true" /> Effacer</button>}
         <button type="button" className="adm-btn adm-btn--clair" onClick={exporter}><FileDown aria-hidden="true" /> Exporter (Excel)</button>
       </div>
@@ -152,7 +140,7 @@ function Contacts({ contacts, exclusSet, charge, ouvrir }: Commun & { ouvrir: (i
               <tr key={c.id} className="crm-ligne" onClick={() => ouvrir(c.id)}>
                 <td><button type="button" className="rh-lien crm-qui" onClick={(e) => { e.stopPropagation(); ouvrir(c.id); }}>
                   <span className="rh-avatar crm-avatar" aria-hidden="true">{initiales(c) || <UserRound />}</span>
-                  <span><strong>{nomContact(c)}</strong>{c.fonction && <small>{c.fonction}</small>}<span className="rh-carte__badges"><Alertes c={c} exclusSet={exclusSet} /></span></span>
+                  <span><strong>{nomContact(c)}</strong>{c.fonction && <small>{c.fonction}</small>}</span>
                 </button></td>
                 <td>{c.organisation || '—'}{c.pays && <small>{c.pays}{c.langue ? ` · ${c.langue}` : ''}</small>}</td>
                 <td>{c.categorie && <span className="adm-badge adm-badge--neutre">{c.categorie}</span>}{c.copaf?.startsWith('Oui') && <small>COPAF{c.role_copaf ? ` · ${c.role_copaf}` : ''}</small>}</td>
@@ -206,7 +194,6 @@ function Organisations({ orgs, contacts, charge, ouvrir }: Commun & { ouvrir: (i
               <span className="adm-badge adm-badge--neutre">{nb.get(o.id) ?? 0} contact{(nb.get(o.id) ?? 0) > 1 ? 's' : ''}</span>
               {o.copaf?.startsWith('Oui') && <span className="adm-badge adm-badge--info">COPAF</span>}
               {o.com_organisation_id && <span className="adm-badge adm-badge--succes">Au suivi</span>}
-              {(o.statut_email?.startsWith('Rebond dur') || o.statut_email?.startsWith('Mixte')) && <span className="adm-badge adm-badge--alerte">{o.statut_email.startsWith('Mixte') ? 'E-mail en partie en rebond' : 'Rebond dur'}</span>}
             </span>
           </span>
         </button>
@@ -264,7 +251,7 @@ function FicheContact({ id, contacts, orgs, exclusSet, orgParId, fermer, apres, 
       <div className="adm-modal__carte com-fiche rh-fiche">
         <div className="adm-modal__tete rh-fiche__tete">
           <span className="rh-avatar rh-avatar--grand" aria-hidden="true">{c ? initiales(c) || <UserRound /> : <UserRound />}</span>
-          <div><h2 id="crm-t">{c ? nomContact(c) : 'Nouveau contact'}</h2>{c && <p className="adm-sous">{[c.fonction, c.organisation].filter(Boolean).join(' · ')} <Alertes c={c} exclusSet={exclusSet} /></p>}</div>
+          <div><h2 id="crm-t">{c ? nomContact(c) : 'Nouveau contact'}</h2>{c && <p className="adm-sous">{[c.fonction, c.organisation].filter(Boolean).join(' · ')}</p>}</div>
           <button type="button" className="adm-icone" onClick={fermer} aria-label="Fermer"><X /></button>
         </div>
         {c && (
@@ -380,8 +367,7 @@ function FicheOrganisation({ id, orgs, contacts, exclusSet, fermer, apres, aller
         </form>
         {o && <section className="com-bloc"><h3 className="crm-h3">{membres.length} contact{membres.length > 1 ? 's' : ''} dans cette organisation</h3>
           {membres.length ? <ul className="rh-demandes">{membres.map((c) => (
-            <li key={c.id}><button type="button" className="rh-demandes__qui" onClick={() => ouvrirContact(c.id)}><strong>{nomContact(c)}</strong><small>{[c.fonction, c.email, c.telephone].filter(Boolean).join(' · ')}</small></button>
-              <span className="rh-carte__badges"><Alertes c={c} exclusSet={exclusSet} /></span></li>
+            <li key={c.id}><button type="button" className="rh-demandes__qui" onClick={() => ouvrirContact(c.id)}><strong>{nomContact(c)}</strong><small>{[c.fonction, c.email, c.telephone].filter(Boolean).join(' · ')}</small></button></li>
           ))}</ul> : <p className="adm-vide">Aucun contact rattaché.</p>}
         </section>}
       </div>
