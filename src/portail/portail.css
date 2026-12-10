@@ -208,8 +208,8 @@ button.ptl-tuile { font: inherit; text-align: left; cursor: pointer; width: 100%
 .ptl-epingle { position: absolute; top: 20px; right: 14px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .06); color: #d5dbe5; cursor: pointer; transition: background .2s, color .2s; }
 .ptl-epingle:hover { background: rgba(255, 255, 255, .14); color: #fff; }
 .ptl-epingle svg { width: 17px !important; height: 17px !important; }
-@media (max-width: 960px) { .ptl-epingle { display: none; } }
-@media (min-width: 961px) {
+@media (max-width: 760px) { .ptl-epingle { display: none; } }
+@media (min-width: 761px) {
   .ptl-app .adm-side { transition: width .28s cubic-bezier(.2, .7, .2, 1), box-shadow .28s ease; overflow-x: hidden; }
   .ptl-app .adm-main { transition: margin-left .28s cubic-bezier(.2, .7, .2, 1); }
   .ptl-app.is-replie { --ptl-rail: 78px; }
@@ -243,3 +243,11 @@ button.ptl-tuile { font: inherit; text-align: left; cursor: pointer; width: 100%
   .ptl-app.is-replie .ptl-agenda { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .ptl-app .adm-side, .ptl-app .adm-main { transition: none; } }
+
+/* Écran moyen : le menu reste visible en bande d'icônes (plus de bouton ☰) */
+@media (min-width: 761px) and (max-width: 960px) {
+  .ptl-app .adm-side { transform: none; }
+  .ptl-app .adm-burger, .ptl-app .adm-voile { display: none; }
+  .ptl-reduire { display: none !important; }
+}
+@media (max-width: 760px) { .ptl-reduire { display: none !important; } }

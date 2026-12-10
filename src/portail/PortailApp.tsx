@@ -140,8 +140,16 @@ export function PortailApp() {
   const [survol, setSurvol] = useState(false);
   const minuteur = useRef<number>();
   const plier = (v: boolean) => { setReplie(v); setSurvol(false); try { localStorage.setItem('crf-menu-replie', v ? '1' : '0'); } catch { /* navigation privée */ } };
-  const entrer = () => { window.clearTimeout(minuteur.current); if (replie) minuteur.current = window.setTimeout(() => setSurvol(true), 120); };
-  const sortir = () => { window.clearTimeout(minuteur.current); if (replie) minuteur.current = window.setTimeout(() => setSurvol(false), 280); };
+  // Écran moyen (petit portable, zoom Windows) : toujours en bande d'icônes, ouverte au survol
+  const [moyen, setMoyen] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia('(min-width: 761px) and (max-width: 960px)');
+    const f = () => setMoyen(m.matches); f(); m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, []);
+  const rail = replie || moyen;
+  const entrer = () => { window.clearTimeout(minuteur.current); if (rail) minuteur.current = window.setTimeout(() => setSurvol(true), 120); };
+  const sortir = () => { window.clearTimeout(minuteur.current); if (rail) minuteur.current = window.setTimeout(() => setSurvol(false), 280); };
   const [courrier, setCourrier] = useState({ aTraiter: 0, retard: 0 });
   const [agendaUrl, setAgendaUrl] = useState('');
   const [ouverts, setOuverts] = useState<Record<string, boolean>>({});
@@ -231,13 +239,13 @@ export function PortailApp() {
   const bientot = tuiles.filter((t) => t.bientot);
 
   return (
-    <div className={`adm ptl-app${replie ? ' is-replie' : ''}${replie && survol ? ' is-survol' : ''}`}>
+    <div className={`adm ptl-app${rail ? ' is-replie' : ''}${rail && survol ? ' is-survol' : ''}`}>
       <Seo path="/espace" title="Portail" description="Espace réservé." noindex />
-      <aside className={`adm-side${menu ? ' is-open' : ''}`} aria-label="Menu du logiciel" onMouseEnter={entrer} onMouseLeave={sortir} onFocus={() => replie && setSurvol(true)}>
+      <aside className={`adm-side${menu ? ' is-open' : ''}`} aria-label="Menu du logiciel" onMouseEnter={entrer} onMouseLeave={sortir} onFocus={() => rail && setSurvol(true)}>
         <div className="adm-brand ptl-brand">
           <img src="/logos/crf-perfection-blanc.png" alt="CRF Perfection" width="574" height="87" /><span>{direction || 'Portail'}</span>
           <img className="ptl-brand__mini" src="/logos/apple-touch-icon.png" alt="" width="180" height="180" />
-          {replie
+          {moyen ? null : replie
             ? <button type="button" className="ptl-epingle" onClick={() => plier(false)} aria-label="Garder le menu ouvert" title="Garder le menu ouvert">{survol ? <Pin aria-hidden="true" /> : <PanelLeftOpen aria-hidden="true" />}</button>
             : <button type="button" className="ptl-epingle" onClick={() => plier(true)} aria-label="Fermer le menu" title="Fermer le menu (il s’ouvre au survol)"><PanelLeftClose aria-hidden="true" /></button>}
         </div>
@@ -281,6 +289,7 @@ export function PortailApp() {
           )}
         </nav>
         <div className="adm-side__pied">
+          {!rail && <button type="button" className="adm-btn adm-btn--sombre ptl-reduire" onClick={() => plier(true)}><PanelLeftClose aria-hidden="true" /> Réduire le menu</button>}
           <BoutonInstaller />
           <a className="adm-btn adm-btn--sombre" href="/" target="_blank" rel="noopener"><Globe aria-hidden="true" /> Voir le site</a>
           {d && !d.partage && <button type="button" className="adm-btn adm-btn--sombre" onClick={() => setMdp(true)}><KeyRound aria-hidden="true" /> Mot de passe</button>}
