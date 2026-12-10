@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Settings, Stamp, Handshake, IdCard, CalendarCheck, Users, Wallet, Globe, ShieldCheck, LogOut, KeyRound, ArrowRight, UserPlus, Send, Trash2, X, ArrowLeft,
-  Landmark, Calculator, Briefcase, MonitorCog, UserRound, Building2, LayoutDashboard, House, Menu, ExternalLink, Inbox, FolderOpen, BarChart3, RefreshCw, ChevronDown, Sparkles, CalendarDays,
+  Landmark, Calculator, Briefcase, MonitorCog, UserRound, Building2, LayoutDashboard, House, Menu, ExternalLink, Inbox, FolderOpen, BarChart3, RefreshCw, ChevronDown, Sparkles, CalendarDays, PanelLeftClose, PanelLeftOpen, Pin,
 } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { TableauDirection } from './TableauDirection';
@@ -135,6 +135,13 @@ export function PortailApp() {
   const [depuis, setDepuis] = useState<number | null>(null);
   const [mdp, setMdp] = useState(false);
   const [menu, setMenu] = useState(false);
+  // Menu latéral (ordinateur) : fermé en bande d'icônes, il s'ouvre au survol ; préférence gardée sur l'appareil
+  const [replie, setReplie] = useState(() => { try { return localStorage.getItem('crf-menu-replie') === '1'; } catch { return false; } });
+  const [survol, setSurvol] = useState(false);
+  const minuteur = useRef<number>();
+  const plier = (v: boolean) => { setReplie(v); setSurvol(false); try { localStorage.setItem('crf-menu-replie', v ? '1' : '0'); } catch { /* navigation privée */ } };
+  const entrer = () => { window.clearTimeout(minuteur.current); if (replie) minuteur.current = window.setTimeout(() => setSurvol(true), 120); };
+  const sortir = () => { window.clearTimeout(minuteur.current); if (replie) minuteur.current = window.setTimeout(() => setSurvol(false), 280); };
   const [courrier, setCourrier] = useState({ aTraiter: 0, retard: 0 });
   const [agendaUrl, setAgendaUrl] = useState('');
   const [ouverts, setOuverts] = useState<Record<string, boolean>>({});
@@ -224,10 +231,16 @@ export function PortailApp() {
   const bientot = tuiles.filter((t) => t.bientot);
 
   return (
-    <div className="adm ptl-app">
+    <div className={`adm ptl-app${replie ? ' is-replie' : ''}${replie && survol ? ' is-survol' : ''}`}>
       <Seo path="/espace" title="Portail" description="Espace réservé." noindex />
-      <aside className={`adm-side${menu ? ' is-open' : ''}`} aria-label="Menu du logiciel">
-        <div className="adm-brand"><img src="/logos/crf-perfection-blanc.png" alt="CRF Perfection" width="574" height="87" /><span>{direction || 'Portail'}</span></div>
+      <aside className={`adm-side${menu ? ' is-open' : ''}`} aria-label="Menu du logiciel" onMouseEnter={entrer} onMouseLeave={sortir} onFocus={() => replie && setSurvol(true)}>
+        <div className="adm-brand ptl-brand">
+          <img src="/logos/crf-perfection-blanc.png" alt="CRF Perfection" width="574" height="87" /><span>{direction || 'Portail'}</span>
+          <img className="ptl-brand__mini" src="/logos/apple-touch-icon.png" alt="" width="180" height="180" />
+          {replie
+            ? <button type="button" className="ptl-epingle" onClick={() => plier(false)} aria-label="Garder le menu ouvert" title="Garder le menu ouvert">{survol ? <Pin aria-hidden="true" /> : <PanelLeftOpen aria-hidden="true" />}</button>
+            : <button type="button" className="ptl-epingle" onClick={() => plier(true)} aria-label="Fermer le menu" title="Fermer le menu (il s’ouvre au survol)"><PanelLeftClose aria-hidden="true" /></button>}
+        </div>
         <nav className="adm-nav">
           <p className="adm-nav__titre">Accueil</p>
           <Item v="accueil" label={d?.partage ? 'Accueil' : 'Ma journée'} icon={House} />

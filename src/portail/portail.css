@@ -201,3 +201,45 @@ button.ptl-tuile { font: inherit; text-align: left; cursor: pointer; width: 100%
 .mj-inline { width: 18px; height: 18px; vertical-align: -3px; }
 @media (max-width: 640px) { .mj-hero { padding: 20px; } .mj-hero h2 { font-size: 22px; } .mj-grille { grid-template-columns: 1fr; } .ptl-cloche__panneau { position: fixed; right: 12px; left: 12px; top: 64px; width: auto; } }
 @media (prefers-reduced-motion: reduce) { .mj-hero, .mj-bloc, .ptl-cloche__panneau, .ptl-cloche__btn.is-active svg { animation: none; } }
+
+/* Menu latéral repliable : bande d'icônes, ouverture au survol (ordinateur) */
+.ptl-brand { position: relative; }
+.ptl-brand__mini { display: none; }
+.ptl-epingle { position: absolute; top: 20px; right: 14px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .06); color: #d5dbe5; cursor: pointer; transition: background .2s, color .2s; }
+.ptl-epingle:hover { background: rgba(255, 255, 255, .14); color: #fff; }
+.ptl-epingle svg { width: 17px !important; height: 17px !important; }
+@media (max-width: 960px) { .ptl-epingle { display: none; } }
+@media (min-width: 961px) {
+  .ptl-app .adm-side { transition: width .28s cubic-bezier(.2, .7, .2, 1), box-shadow .28s ease; overflow-x: hidden; }
+  .ptl-app .adm-main { transition: margin-left .28s cubic-bezier(.2, .7, .2, 1); }
+  .ptl-app.is-replie { --ptl-rail: 78px; }
+  .ptl-app.is-replie .adm-main { margin-left: var(--ptl-rail); }
+  .ptl-app.is-replie .adm-side { width: var(--ptl-rail); }
+  .ptl-app.is-replie.is-survol .adm-side { width: var(--a-side); box-shadow: 18px 0 50px -12px rgba(10, 18, 30, .55); }
+  /* Bande fermée : icônes seules */
+  .ptl-app.is-replie:not(.is-survol) .adm-brand > img:first-child,
+  .ptl-app.is-replie:not(.is-survol) .adm-brand > span,
+  .ptl-app.is-replie:not(.is-survol) .adm-nav__titre,
+  .ptl-app.is-replie:not(.is-survol) .adm-nav__item > span,
+  .ptl-app.is-replie:not(.is-survol) .ptl-groupe__titre,
+  .ptl-app.is-replie:not(.is-survol) .ptl-groupe__chevron,
+  .ptl-app.is-replie:not(.is-survol) .adm-side__pied { opacity: 0; pointer-events: none; }
+  .ptl-app.is-replie:not(.is-survol) .adm-nav__item > span, .ptl-app.is-replie:not(.is-survol) .ptl-groupe__titre,
+  .ptl-app.is-replie:not(.is-survol) .ptl-groupe__chevron, .ptl-app.is-replie:not(.is-survol) .adm-nav__titre { display: none; }
+  .ptl-app.is-replie .adm-brand > span, .ptl-app.is-replie .adm-brand > img:first-child, .ptl-app.is-replie .adm-side__pied { transition: opacity .18s ease; }
+  .ptl-app.is-replie.is-survol .adm-nav { animation: ptl-fondu .22s ease both; }
+  @keyframes ptl-fondu { from { opacity: .4; } to { opacity: 1; } }
+  .ptl-app.is-replie:not(.is-survol) .ptl-brand__mini { display: block; position: absolute; top: 22px; left: 17px; width: 44px; height: 44px; border-radius: 12px; background: #fff; padding: 4px; }
+  .ptl-app.is-replie:not(.is-survol) .ptl-epingle { top: 76px; left: 21px; right: auto; }
+  .ptl-app.is-replie:not(.is-survol) .adm-brand { min-height: 124px; }
+  .ptl-app.is-replie:not(.is-survol) .adm-nav { padding: 0 11px 12px; }
+  .ptl-app.is-replie:not(.is-survol) .adm-nav__item { justify-content: center; padding: 10px 0; }
+  .ptl-app.is-replie:not(.is-survol) .adm-nav__item .adm-pastille { position: absolute; transform: translate(14px, -12px); min-width: 18px; padding: 0 5px; font-size: 10.5px; }
+  .ptl-app.is-replie:not(.is-survol) .ptl-groupe__tete { justify-content: center; padding: 10px 0; }
+  .ptl-app.is-replie:not(.is-survol) .ptl-groupe__tete .adm-pastille { position: absolute; transform: translate(16px, -14px); min-width: 18px; padding: 0 5px; font-size: 10.5px; }
+  .ptl-app.is-replie:not(.is-survol) .ptl-groupe__corps > div { padding: 0 2px; }
+  .ptl-app.is-replie:not(.is-survol) .ptl-groupe.is-ouvert .ptl-groupe__corps > div { padding: 0 2px 4px; }
+  .ptl-app.is-replie .adm-nav__item, .ptl-app.is-replie .ptl-groupe__tete { position: relative; }
+  .ptl-app.is-replie .ptl-agenda { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .ptl-app .adm-side, .ptl-app .adm-main { transition: none; } }
