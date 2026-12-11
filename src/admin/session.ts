@@ -223,7 +223,14 @@ export async function mfaInscrire(): Promise<{ id: string; qr: string; cle: stri
   for (const f of u.factors ?? []) if (f.status !== 'verified') await authApi(`factors/${f.id}`, 'DELETE');
   const { ok, d } = await authApi('factors', 'POST', { factor_type: 'totp', friendly_name: `Téléphone ${new Date().toISOString().slice(0, 16)}`, issuer: 'CRF Perfection' });
   if (!ok || !d.totp) throw new Error('La double vérification n’a pas pu être préparée. Réessayez.');
-  return { id: d.id, qr: d.totp.qr_code, cle: d.totp.secret };
+  return { id: d.id, qr: imageQr(String(d.totp.qr_code ?? '')), cle: d.totp.secret };
+}
+
+/** Supabase renvoie « data:image/svg+xml;utf-8,<svg …> » non encodé : les « # » des couleurs cassent l'image. On ré-encode. */
+function imageQr(brut: string) {
+  const i = brut.indexOf('<svg');
+  if (i < 0) return brut;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(brut.slice(i));
 }
 /** Vérifie un code à 6 chiffres ; la session passe au niveau renforcé. */
 export async function mfaValider(facteur: string, code: string) {
