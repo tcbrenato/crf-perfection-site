@@ -486,3 +486,4 @@ a.npanel:hover { background: var(--c-navy-800); }
 .axe__detail summary { cursor: pointer; font-weight: 600; font-size: var(--fs-sm); color: var(--c-navy); }
 .axe__detail p { margin: 8px 0 0; font-size: var(--fs-sm); }
 .axe__lien { margin-top: auto; }
+@media (min-width: 1000px) { .axes.axes--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

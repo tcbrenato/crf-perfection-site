@@ -7,7 +7,7 @@ import { Picture } from '@/components/Picture';
 import { PageHero, Cta } from '@/pages/Content';
 import { inscriptionHref, lieuFormation, periodeFormation, EtatFormation, fermee } from '@/components/FormationCard';
 import type { Offre, Section, Bloc } from '@content/offres';
-import type { Formation } from '@content/catalogue';
+import { AXES, type Formation } from '@content/catalogue';
 import { useI18n } from '@/i18n';
 
 const ICONES = { formations: BookOpen, conseil: Briefcase, etudes: Search, evenements: Users } as const;
@@ -283,25 +283,26 @@ export function NosOffres() {
       </section>
       <section className="section section--white" aria-labelledby="axes-t">
         <div className="container">
-          <div className="section-head"><span className="eyebrow">{tr('Plan d’action 2027', '2027 action plan')}</span><h2 id="axes-t" className="h2">{tr(<>Nos quatre axes pour <span className="accent">2027</span></>, <>Our four priorities for <span className="accent">2027</span></>)}</h2></div>
+          <div className="section-head"><span className="eyebrow">{tr('Formation · 2027', 'Training · 2027')}</span><h2 id="axes-t" className="h2">{tr(<>Nos trois axes de formation pour <span className="accent">2027</span></>, <>Our three training tracks for <span className="accent">2027</span></>)}</h2></div>
         </div>
         <div className="container">
-          <ol className="axes" role="list">
-            {c.rubriques.map((r) => (
-              <li key={r.num} className="axe">
-                <div className="axe__tete">
-                  <span className="axe__num" aria-hidden="true">{String(r.num).padStart(2, '0')}</span>
-                  <h3 className="axe__titre"><span className="sr-only">{tr(`Axe ${r.num} : `, `Priority ${r.num}: `)}</span>{r.titre}</h3>
-                </div>
-                <p className="axe__intitule">{r.intitule}</p>
-                <p className="axe__objectif"><span>{tr('Objectif', 'Objective')}</span>{r.objectif}</p>
-                <details className="axe__detail">
-                  <summary>{tr('Lire le détail', 'Read more')}</summary>
-                  <p>{r.description}</p>
-                </details>
-                <Link to={L(r.lien)} className="link-arrow axe__lien">{tr('En savoir plus', 'Learn more')} <ArrowRight aria-hidden="true" /></Link>
-              </li>
-            ))}
+          <ol className="axes axes--3" role="list">
+            {AXES.map((k, i) => {
+              const fam = c.familles[k];
+              const items = c.formations.filter((f) => f.famille === k);
+              return (
+                <li key={k} className="axe">
+                  <div className="axe__tete">
+                    <span className="axe__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                    <h3 className="axe__titre"><span className="sr-only">{tr(`Axe ${i + 1} : `, `Track ${i + 1}: `)}</span>{fam.nom.split(' · ').pop()}</h3>
+                  </div>
+                  <p className="axe__intitule">{fam.intro}</p>
+                  {fam.detail && <p>{fam.detail}</p>}
+                  <p className="pills" aria-label={tr('Formations de cet axe', 'Courses in this track')}>{items.map((f) => <span key={f.code} className="code code--navy">{f.code}</span>)}</p>
+                  <Link to={L(`/catalogue-2027#${fam.ancre}`)} className="link-arrow axe__lien">{tr(`Voir les ${items.length} formations`, `See the ${items.length} courses`)} <ArrowRight aria-hidden="true" /></Link>
+                </li>
+              );
+            })}
           </ol>
         </div>
       </section>
