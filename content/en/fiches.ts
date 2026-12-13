@@ -15,7 +15,7 @@ export const FICHES_EN: Record<string, FicheEN> = {
     objectif: 'Define and lead a digital transformation and AI roadmap for the port. Improve operational performance with digital tools.',
     format: 'In person, executive seminar with case studies and workshops on dashboards and indicators',
     public: 'Directors general and deputy directors general of port authorities and operating companies; managers in operations, planning, maintenance, logistics and quality',
-    prerequis: 'No technical prerequisite; management position',
+    prerequis: 'No technical prerequisite; management position, or two years of experience in port operations',
     hebergement: nonInclus,
     problematique: 'The rapid integration of new technologies into critical infrastructure is redefining port governance and exposing it to new risks. Saturated space and the need for fluid operations require real-time supervision and predictive maintenance of equipment.',
     competences: 'Define an AI roadmap at port-authority level, set up a data governance framework, prioritise investments and lead the culture of change at executive level. Deploy AI tools for predictive port call management, use operational data to reduce waiting times at berth, optimise intermodal coordination.',
