@@ -80,8 +80,8 @@ export const THEMES: Theme[] = [
   {
     id: 'operations-logistique-durable', titre: 'Opérations, logistique et développement durable portuaires', court: 'Opérations et logistique',
     intro: 'Exploiter un port digitalisé, préparer la mise en service de nouvelles infrastructures, relier le port à son arrière-pays et réduire son empreinte carbone : ces formations traitent du fonctionnement quotidien et du développement du port.',
-    source: 'rédaction, à partir des intitulés et objectifs T5, B1, B4, B6 (catalogue)',
-    codes: ['T5', 'B1', 'B4', 'B6'], secondaires: [],
+    source: 'rédaction, à partir des intitulés et objectifs T1, B1, B4, B6 (catalogue)',
+    codes: ['T1', 'B1', 'B4', 'B6'], secondaires: [],
   },
 ];
 

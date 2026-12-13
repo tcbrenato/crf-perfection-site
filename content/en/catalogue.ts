@@ -8,17 +8,17 @@ import { FICHES_EN } from './fiches';
 
 export const FAMILLES_EN: Record<Famille, { nom: string; court: string; intro: string; detail?: string }> = {
   T: {
-    nom: 'Track 1 · Mini-COPAF courses', court: 'Track 1 · Mini-COPAF', intro: 'Courses in a mini-COPAF format, on fixed dates.',
+    nom: 'Track 1 · Flagship courses (mini-conferences)', court: 'Track 1 · Flagship', intro: 'Our flagship courses, in a mini-conference format on fixed dates.',
     detail: 'The T courses of the 2027 catalogue, and the courses of the AGPAOC 2027 programme delivered by CRF Perfection.',
   },
   W: { nom: 'Webinar modules', court: 'Webinars W', intro: 'Two one-day webinar modules.' },
-  C: {
-    nom: 'Track 2 · Flagship courses', court: 'Track 2 · Flagship', intro: 'Our flagship courses, stemming from COPAF 2026.',
-    detail: 'Each programme builds on a COPAF 2026 session: maturity assessment, data governance, port calls, security, industrial cybersecurity, community system, cooperation.',
-  },
   B: {
-    nom: 'Track 3 · Customised courses', court: 'Track 3 · Customised', intro: 'Courses requested by organisations, companies or institutions themselves.',
+    nom: 'Track 2 · Targeted courses', court: 'Track 2 · Targeted', intro: 'Targeted courses: ports and companies contact us to choose their programme.',
     detail: 'CRF Perfection travels to the organisation, including in another country. The programmes below address projects that African ports announce publicly: deep-water port, concessions, modernisation, dry ports, digital flows, decarbonisation.',
+  },
+  C: {
+    nom: 'Track 3 · Other courses', court: 'Track 3 · Other courses', intro: 'The other courses of the 2027 catalogue, stemming from COPAF 2026.',
+    detail: 'Each programme builds on a COPAF 2026 session: maturity assessment, data governance, port calls, security, industrial cybersecurity, community system, cooperation.',
   },
 };
 
@@ -75,7 +75,7 @@ export const ENJEUX_2027_EN = [
     texte: 'The IMO net-zero framework has not been adopted; an adoption meeting is scheduled for December 2026. Impact: anticipating investments.' },
   { titre: 'Cybercrime', codes: ['T2', 'T4'],
     texte: 'At COPAF 2026, the Managing Director of the NPA (Nigeria) presented cyber incidents as trade disruptions. Precedent: Transnet, force majeure in July 2021. Impact: a terminal shutdown is a matter for general management.' },
-  { titre: 'Artificial intelligence', codes: ['T1', 'T3', 'T5'],
+  { titre: 'Artificial intelligence', codes: ['T1', 'T3'],
     texte: 'Traffic forecasting, port call planning, predictive maintenance: a topic for general management. Impact: measured use cases.' },
   { titre: 'Intra-African trade', codes: ['T3', 'T4'],
     texte: 'Afreximbank forecasts +10% in 2026, to USD 230 billion, in an optimistic scenario. Impact: a structured digital offer and customer relationship.' },
@@ -111,7 +111,7 @@ export const CALENDRIER_RAISONS_EN = [
   { periode: '12–13 April', lieu: 'Dubai (United Arab Emirates)', sessions: 'T1 · Directors general & Board', raison: 'After Ramadan and Easter; before the Dakar congress (27–29 April) and Eid al-Adha (15–18 May).' },
   { periode: '4–6 May', lieu: 'Dakar (Senegal)', sessions: 'T3 · Sales and marketing directors', raison: 'Just after the ports and logistics congress (27–29 April); before Tabaski; dry season.' },
   { periode: 'June & July', lieu: 'Online & Morocco (Casablanca) for T2', sessions: 'W2 (webinar); T2 (22–23 July) · IT directors', raison: 'Budget closing in East Africa and AFCON 2027 (19 June–17 July): online format for the webinar and T2 held just after AFCON.' },
-  { periode: '13–21 Sept.', lieu: 'Morocco (Tangier, then Casablanca)', sessions: 'T5, Tangier (13–15); T4 (20–21) · HR directors', raison: 'Back to work, outside the August holidays; Tanger Med as a site visit.' },
+  { periode: '20–23 Sept.', lieu: 'Morocco (Casablanca)', sessions: 'T4 · HR directors', raison: 'Back to work, outside the August holidays; Tanger Med as a site visit.' },
   { periode: '27 Sept.–1 Oct.', lieu: 'Kenya (Mombasa)', sessions: 'C4, C6 (27–29), C5 (30 Sept.–1 Oct.) · Technical managers', raison: 'Dry season, after AFCON 2027; home of the PMAESA secretariat.' },
   { periode: '18–22 Oct.', lieu: 'Dar es Salaam (Tanzania)', sessions: 'C1, C3 (18–19), C8 (20–22) · Steering teams', raison: 'Before the short rains; to be aligned with the PMAESA 2027 forum (dates not published).' },
   { periode: '8–9 Nov.', lieu: 'Dubai (United Arab Emirates)', sessions: 'C9 · Directors general', raison: 'Favourable climate; second meeting of the year for directors general.' },

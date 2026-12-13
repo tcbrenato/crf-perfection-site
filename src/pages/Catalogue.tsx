@@ -52,8 +52,8 @@ export function Catalogue() {
         path={L('/catalogue-2027')}
         lang={lang}
         title={tr('Catalogue de formation 2027 : management portuaire, IA, cybersécurité', '2027 training catalogue: port management, AI, cybersecurity')}
-        description={tr(`Les ${CHIFFRES.formations} formations 2027 de CRF Perfection pour les autorités portuaires africaines : formations mini-COPAF, formations phares et formations personnalisées. Dates, lieux, coûts, inscription.`,
-          `CRF Perfection's ${CHIFFRES.formations} courses for 2027 for African port authorities: mini-COPAF courses, flagship courses and customised courses. Dates, venues, costs, registration.`)}
+        description={tr(`Les ${CHIFFRES.formations} formations 2027 de CRF Perfection pour les autorités portuaires africaines : formations phares (mini-conférences), formations ciblées et autres formations. Dates, lieux, coûts, inscription.`,
+          `CRF Perfection's ${CHIFFRES.formations} courses for 2027 for African port authorities: flagship courses (mini-conferences), targeted courses and other courses. Dates, venues, costs, registration.`)}
       />
 
       <section className="section section--dark on-dark cat-hero" aria-labelledby="cat-titre">

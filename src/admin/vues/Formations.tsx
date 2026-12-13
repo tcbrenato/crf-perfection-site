@@ -8,9 +8,9 @@ import { FAMILLES, formatSession, type Session, type Tarif, type EtatFormation }
 
 type Axe = 'T' | 'C' | 'B';
 const AXES: { k: Axe; n: number; nom: string }[] = [
-  { k: 'T', n: 1, nom: 'Axe 1 · Formations mini-COPAF' },
-  { k: 'C', n: 2, nom: 'Axe 2 · Formations phares' },
-  { k: 'B', n: 3, nom: 'Axe 3 · Formations personnalisées' },
+  { k: 'T', n: 1, nom: 'Axe 1 · Formations phares (mini-conférences)' },
+  { k: 'B', n: 2, nom: 'Axe 2 · Formations ciblées' },
+  { k: 'C', n: 3, nom: 'Axe 3 · Autres formations' },
 ];
 const nomAxe = (famille: string) => AXES.find((a) => a.k === famille)?.nom ?? (famille === 'W' ? 'Webinaires (retirés)' : famille);
 
@@ -80,12 +80,13 @@ export function Formations() {
   const estime = useCallback((code: string) => chiffres.filter((c) => c.code === code).reduce((s, c) => ajouter(s, c.devise, Number(c.montant)), {} as Sommes), [chiffres]);
   const encaisse = useCallback((code: string) => { const s = suivis[code]; return s?.montant_encaisse ? { [s.devise]: Number(s.montant_encaisse) } as Sommes : {}; }, [suivis]);
 
-  const ordre = (l: Ligne) => ['T', 'C', 'B', 'W'].indexOf(l.famille) * 1000 + (Number(l.code.slice(1)) || 0);
+  /** Ordre : axe, puis date de la première session, puis code. */
+  const ordre = (l: Ligne) => `${['T', 'B', 'C', 'W'].indexOf(l.famille)}|${(l.sessions ?? []).map((s) => s.debut).sort()[0] ?? '9999'}|${String(Number(l.code.slice(1)) || 0).padStart(3, '0')}`;
   const liste = useMemo(() => lignes
     .filter((l) => (axe === 'retirees' ? !l.visible : (!axe || l.famille === axe) && (axe ? true : l.visible || !!q))
       && (!statut || (suivis[l.code]?.statut ?? 'prevue') === statut)
       && (!q || `${l.code} ${l.intitule} ${l.lieu ?? ''}`.toLowerCase().includes(q.toLowerCase())))
-    .sort((a, b) => ordre(a) - ordre(b)), [lignes, q, axe, statut, suivis]);
+    .sort((a, b) => ordre(a).localeCompare(ordre(b))), [lignes, q, axe, statut, suivis]);
 
   /** Synthèse par axe : formations, réalisées, participants, chiffre d'affaires estimé et encaissé. */
   const synthese = useMemo(() => AXES.map((a) => {

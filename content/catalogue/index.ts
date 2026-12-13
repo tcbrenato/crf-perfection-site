@@ -28,10 +28,13 @@ const codifierFiche = (f: FicheWord): FicheWord => {
   return out as unknown as FicheWord;
 };
 
-const ORDRE: Famille[] = ['T', 'W', 'C', 'B'];
+const ORDRE: Famille[] = ['T', 'B', 'C', 'W'];
 
 /** Les trois axes de formation, dans l'ordre d'affichage (les webinaires W ne sont plus proposés). */
-export const AXES: Famille[] = ['T', 'C', 'B'];
+export const AXES: Famille[] = ['T', 'B', 'C'];
+
+/** Date de la première session (les formations sans date passent après, dans l'ordre des codes). */
+const premiereDate = (f: { sessions: { debut: string }[] }) => f.sessions.map((s) => s.debut).sort()[0] ?? '9999';
 
 const vide = (v?: string | null) => (v?.trim() ? v.trim() : null);
 
@@ -70,6 +73,7 @@ function surcharge(code: string): Partial<Formation> {
   const x = SURCHARGES[code];
   if (!x) return {};
   const o: Partial<Formation> = {};
+  if (x.intitule && !x.ajoutee) o.intitule = x.intitule;
   if (x.lieu) o.lieu = x.lieu;
   if (x.periode) o.periode = x.periode;
   if (x.cout) o.cout = x.cout;
@@ -100,7 +104,8 @@ export const TOUTES_FORMATIONS: Formation[] = fiches.map((f) => {
     etat: 'ouverte' as const,
     ...surcharge(f.code),
   };
-}).sort((a, b) => ORDRE.indexOf(a.famille) - ORDRE.indexOf(b.famille) || Number(a.code.slice(1)) - Number(b.code.slice(1)));
+}).sort((a, b) => ORDRE.indexOf(a.famille) - ORDRE.indexOf(b.famille) || premiereDate(a).localeCompare(premiereDate(b))
+  || Number(a.code.slice(1)) - Number(b.code.slice(1)));
 
 /** Formations publiées sur le site. */
 export const FORMATIONS: Formation[] = TOUTES_FORMATIONS.filter((f) => SURCHARGES[f.code]?.visible !== false);
@@ -113,10 +118,10 @@ export const parSlug = (slug: string): Formation | undefined => FORMATIONS.find(
 export const FAMILLES: Record<Famille, { nom: string; court: string; ancre: string; intro: string; detail?: string; axe?: number }> = {
   T: {
     axe: 1,
-    nom: 'Axe 1 · Formations mini-COPAF',
-    court: 'Axe 1 · Mini-COPAF',
-    ancre: 'axe-1-mini-copaf',
-    intro: 'Des formations sous forme de mini-COPAF, à dates fixes.',
+    nom: 'Axe 1 · Formations phares (mini-conférences)',
+    court: 'Axe 1 · Formations phares',
+    ancre: 'axe-1-formations-phares',
+    intro: 'Nos formations phares, sous forme de mini-conférences à dates fixes.',
     detail: 'Les formations T du catalogue 2027, et les formations du programme de l’AGPAOC 2027 animées par CRF Perfection.',
   },
   W: {
@@ -125,21 +130,21 @@ export const FAMILLES: Record<Famille, { nom: string; court: string; ancre: stri
     ancre: 'webinaires',
     intro: "Deux modules d'une journée webinaire.",
   },
-  C: {
-    axe: 2,
-    nom: 'Axe 2 · Formations phares',
-    court: 'Axe 2 · Phares',
-    ancre: 'axe-2-formations-phares',
-    intro: 'Nos formations phares, issues de la COPAF 2026.',
-    detail: 'Chaque programme prolonge une session de la COPAF 2026 : diagnostic de maturité, gouvernance des données, escales, sûreté, cybersécurité industrielle, système communautaire, coopération.',
-  },
   B: {
-    axe: 3,
-    nom: 'Axe 3 · Formations personnalisées',
-    court: 'Axe 3 · Personnalisées',
-    ancre: 'axe-3-formations-personnalisees',
-    intro: 'Des formations demandées par les organisations, entreprises ou institutions elles-mêmes.',
+    axe: 2,
+    nom: 'Axe 2 · Formations ciblées',
+    court: 'Axe 2 · Ciblées',
+    ancre: 'axe-2-formations-ciblees',
+    intro: 'Des formations ciblées : les ports et les entreprises nous contactent pour choisir leur programme.',
     detail: 'CRF Perfection se déplace chez l’organisation, y compris dans un autre pays. Les programmes ci-dessous répondent aux projets que les ports africains annoncent publiquement : port en eaux profondes, concessions, modernisation, ports secs, flux numériques, décarbonation.',
+  },
+  C: {
+    axe: 3,
+    nom: 'Axe 3 · Autres formations',
+    court: 'Axe 3 · Autres formations',
+    ancre: 'axe-3-autres-formations',
+    intro: 'Les autres formations du catalogue 2027, issues de la COPAF 2026.',
+    detail: 'Chaque programme prolonge une session de la COPAF 2026 : diagnostic de maturité, gouvernance des données, escales, sûreté, cybersécurité industrielle, système communautaire, coopération.',
   },
 };
 

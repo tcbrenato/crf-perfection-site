@@ -14,7 +14,7 @@ const aConvenir = 'To be agreed after the preliminary assessment';
 const surDevis = 'Quotation after preliminary assessment';
 
 export const FORMATIONS_EN: Record<string, FormationEN> = {
-  T1: { intitule: 'Steering a smart port: strategy, governance and AI', cible: 'Directors General & Board', duree: jours(2), lieu: 'Dubai (United Arab Emirates)', periode: '12–13 April 2027', cout: 'DG: €5,000 · Others: €4,000' },
+  T1: { intitule: 'Steering a technology-driven port: strategy, governance, data, AI and performance', cible: 'Directors General, Board & other managers', duree: jours(2), lieu: 'Dubai (United Arab Emirates)', periode: '12–13 April 2027', cout: 'DG: €5,000 · Others: €4,000' },
   T2: { intitule: 'Port cyber-resilience: prevent, manage the crisis, ensure continuity', cible: 'IT & Digital Directors', duree: jours(2), lieu: 'Casablanca (Morocco)', periode: '22–23 July 2027', cout: parPart('€4,000') },
   T3: { intitule: 'Port marketing and commercial attractiveness in the age of AI', cible: 'Sales and marketing directors', duree: jours(3), lieu: 'Dakar (Senegal)', periode: '4–6 May 2027', cout: parPart('€4,000') },
   T4: { intitule: 'Port talent and jobs in the face of AI and automation', cible: 'Human resources directors', duree: jours(2), lieu: 'Casablanca (Morocco)', periode: '20–21 September 2027', cout: parPart('€4,000') },
@@ -54,6 +54,7 @@ for (const [code, x] of Object.entries(surcharges as Record<string, SurchargeEN>
   }
   const e = FORMATIONS_EN[code];
   if (!e) continue;
+  if (x.intitule_en) e.intitule = x.intitule_en;
   if (x.lieu_en) e.lieu = x.lieu_en;
   if (x.periode_en) e.periode = x.periode_en;
   if (x.cout_en) e.cout = x.cout_en;

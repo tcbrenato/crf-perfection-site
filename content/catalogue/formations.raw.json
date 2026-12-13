@@ -1,25 +1,29 @@
 [
   {
     "code": "T1",
-    "titreWord": "Thème 1 · Piloter un port intelligent : stratégie, gouvernance et IA",
-    "intitule": "Piloter un port intelligent : stratégie, gouvernance et IA",
+    "titreWord": "Thème 1 · Piloter un port technologique : stratégie, gouvernance, données, IA et performance",
+    "intitule": "Piloter un port technologique : stratégie, gouvernance, données, IA et performance",
     "filAriane": "PARTIE 2 · CATALOGUE DE FORMATION 2027 · CIBLE 1 · DIRECTEURS GÉNÉRAUX",
-    "objectif": "Définir et conduire une feuille de route de transformation numérique et d'IA pour le port.",
+    "objectif": "Définir et conduire une feuille de route de transformation numérique et d'IA pour le port. Améliorer la performance des opérations grâce aux outils numériques.",
     "duree": "2 jours",
-    "format": "Présentiel, séminaire exécutif avec études de cas",
-    "public": "Directeurs généraux et adjoints d'autorités portuaires et de sociétés d'exploitation",
+    "format": "Présentiel, séminaire exécutif avec études de cas et ateliers sur tableaux de bord et indicateurs",
+    "public": "Directeurs généraux et adjoints d'autorités portuaires et de sociétés d'exploitation ; cadres de l'exploitation, de la planification, de la maintenance, de la logistique et de la qualité",
     "prerequis": "Aucun prérequis technique ; poste de direction",
     "lieu": "Dubaï (Émirats arabes unis)",
     "periode": "12–13 avril 2027",
     "cout": "DG : 5 000 € · Autres : 4 000 €",
     "hebergement": "Non inclus",
-    "problematique": "L'intégration accélérée des technologies intelligentes dans des infrastructures critiques redéfinit la gouvernance du port et l'expose à de nouveaux risques.",
-    "competences": "Définir une feuille de route IA à l'échelle de l'autorité portuaire, instaurer un cadre de gouvernance de la donnée, arbitrer les investissements et conduire la culture du changement au niveau exécutif.",
+    "problematique": "L'intégration accélérée des nouvelles technologies dans des infrastructures critiques redéfinit la gouvernance du port et l'expose à de nouveaux risques. La saturation des espaces et l'exigence de fluidité imposent une supervision en temps réel et une maintenance prédictive des équipements.",
+    "competences": "Définir une feuille de route IA à l'échelle de l'autorité portuaire, instaurer un cadre de gouvernance de la donnée, arbitrer les investissements et conduire la culture du changement au niveau exécutif. Déployer des outils d'IA pour la gestion prédictive des escales, exploiter la donnée opérationnelle pour réduire les attentes à quai, optimiser la coordination intermodale.",
     "contenu": [
       "Cas d'usage de l'IA : planification des escales, prévision du trafic, maintenance prédictive",
       "Gouvernance des données et éthique de l'IA",
       "Arbitrage des investissements et mesure du retour sur investissement",
-      "Partenariats avec les opérateurs, les acteurs technologiques et les autres ports africains"
+      "Partenariats avec les opérateurs, les acteurs technologiques et les autres ports africains",
+      "Systèmes d'exploitation de terminal (TOS) et plateformes communautaires portuaires",
+      "Tableaux de bord et indicateurs de performance",
+      "Maintenance prédictive et optimisation des flux",
+      "Conduite du changement dans les équipes"
     ]
   },
   {

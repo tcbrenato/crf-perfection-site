@@ -12,18 +12,22 @@ const nonInclus = 'Not included';
 
 export const FICHES_EN: Record<string, FicheEN> = {
   T1: {
-    objectif: 'Define and lead a digital transformation and AI roadmap for the port.',
-    format: 'In person, executive seminar with case studies',
-    public: 'Directors general and deputy directors general of port authorities and operating companies',
+    objectif: 'Define and lead a digital transformation and AI roadmap for the port. Improve operational performance with digital tools.',
+    format: 'In person, executive seminar with case studies and workshops on dashboards and indicators',
+    public: 'Directors general and deputy directors general of port authorities and operating companies; managers in operations, planning, maintenance, logistics and quality',
     prerequis: 'No technical prerequisite; management position',
     hebergement: nonInclus,
-    problematique: 'The rapid integration of smart technologies into critical infrastructure is redefining port governance and exposing it to new risks.',
-    competences: 'Define an AI roadmap at port-authority level, set up a data governance framework, prioritise investments and lead the culture of change at executive level.',
+    problematique: 'The rapid integration of new technologies into critical infrastructure is redefining port governance and exposing it to new risks. Saturated space and the need for fluid operations require real-time supervision and predictive maintenance of equipment.',
+    competences: 'Define an AI roadmap at port-authority level, set up a data governance framework, prioritise investments and lead the culture of change at executive level. Deploy AI tools for predictive port call management, use operational data to reduce waiting times at berth, optimise intermodal coordination.',
     contenu: [
       'AI use cases: port call planning, traffic forecasting, predictive maintenance',
       'Data governance and AI ethics',
       'Prioritising investments and measuring return on investment',
       'Partnerships with operators, technology players and other African ports',
+      'Terminal operating systems (TOS) and port community platforms',
+      'Dashboards and performance indicators',
+      'Predictive maintenance and flow optimisation',
+      'Leading change within teams',
     ],
   },
   T2: {

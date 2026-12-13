@@ -19,7 +19,7 @@ const s = (debut: string, fin: string, ville: string, pays: string, moisSeulemen
   ({ debut, fin, ville, pays, ...(moisSeulement ? { moisSeulement } : {}) });
 
 export const META: Record<string, Meta> = {
-  T1: { slug: 't1-port-intelligent-strategie-gouvernance-ia', cible: 'Directeurs généraux & Board', profils: ['dg'], formatType: 'presentiel', jours: 2,
+  T1: { slug: 't1-port-technologique-strategie-gouvernance-donnees-ia', cible: 'Directeurs généraux, Board & autres cadres', profils: ['dg', 'exploitation'], formatType: 'presentiel', jours: 2,
     sessions: [s('2027-04-12', '2027-04-13', 'Dubaï', 'Émirats arabes unis')],
     tarifs: [{ libelle: 'DG', montant: 5000 }, { libelle: 'Autres participants', montant: 4000 }] },
   T2: { slug: 't2-cyber-resilience-portuaire', cible: 'Directeurs Systèmes Informatiques & Numériques', profils: ['dsi'], formatType: 'presentiel', jours: 2,

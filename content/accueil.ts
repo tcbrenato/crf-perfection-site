@@ -67,9 +67,9 @@ const fr = {
   ports: {
     eyebrow: 'Pôle portuaire · Catalogue 2027',
     titre: ['Un pôle spécialisé pour les ', 'ports africains', ''],
-    lead: (n: number) => `Management portuaire, IA, cybersécurité et digitalisation : ${n} formations en 2027, en trois axes : formations mini-COPAF, formations phares (série C) et formations personnalisées (B1 à B6).`,
+    lead: (n: number) => `Management portuaire, IA, cybersécurité et digitalisation : ${n} formations en 2027, en trois axes : formations phares sous forme de mini-conférences, formations ciblées (B1 à B6) et autres formations (série C).`,
     colonnes: ['Code', 'Intitulé', 'Durée', 'Lieu et dates', 'Coût'],
-    groupeT: 'Axe 1 · Formations mini-COPAF',
+    groupeT: 'Axe 1 · Formations phares (mini-conférences)',
     groupeW: 'Webinaires · deux modules d’une journée',
     note: 'Coûts par participant, hébergement non inclus.',
     fiche: 'Fiche',
@@ -173,9 +173,9 @@ const en: typeof fr = {
   ports: {
     eyebrow: 'Port division · 2027 catalogue',
     titre: ['A dedicated division for ', 'African ports', ''],
-    lead: (n: number) => `Port management, AI, cybersecurity and digitalisation: ${n} courses in 2027, in three tracks: mini-COPAF courses, flagship courses (C series) and customised courses (B1 to B6).`,
+    lead: (n: number) => `Port management, AI, cybersecurity and digitalisation: ${n} courses in 2027, in three tracks: flagship courses as mini-conferences, targeted courses (B1 to B6) and other courses (C series).`,
     colonnes: ['Code', 'Title', 'Duration', 'Venue and dates', 'Fee'],
-    groupeT: 'Track 1 · Mini-COPAF courses',
+    groupeT: 'Track 1 · Flagship courses (mini-conferences)',
     groupeW: 'Webinars · two one-day modules',
     note: 'Fees per participant, accommodation not included.',
     fiche: 'Course sheet',

@@ -226,7 +226,7 @@ export function Inscription() {
                           <input type="search" placeholder={t.rechercher} value={q} onChange={(x) => setQ(x.target.value)} /></label>
                         {liste.map(({ k, items }) => items.length > 0 && (
                           <fieldset key={k} className="ins__liste">
-                            <legend>{lang === 'en' ? ({ T: 'Track 1 · Mini-COPAF', W: 'Webinars', C: 'Track 2 · Flagship', B: 'Track 3 · Customised' } as const)[k] : FAMILLES[k].nom}</legend>
+                            <legend>{lang === 'en' ? ({ T: 'Track 1 · Flagship', W: 'Webinars', C: 'Track 3 · Other courses', B: 'Track 2 · Targeted' } as const)[k] : FAMILLES[k].nom}</legend>
                             {items.map((f) => (
                               <label key={f.code} className={`ins__item${e.codes.includes(f.code) ? ' is-checked' : ''}${fermee(f) ? ' is-ferme' : ''}`}>
                                 <input type="checkbox" checked={e.codes.includes(f.code)} disabled={fermee(f) && !e.codes.includes(f.code)} onChange={() => up({ codes: e.codes.includes(f.code) ? e.codes.filter((c) => c !== f.code) : [...e.codes, f.code] })} />
