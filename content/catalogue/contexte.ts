@@ -55,7 +55,7 @@ export const CALENDRIER_RAISONS = [
   { periode: 'Juin & juillet', lieu: 'En ligne & Maroc (Casablanca) pour T2', sessions: 'W2 (webinaire) ; T2 (22–23 juillet) · DSI', raison: 'Clôture budgétaire en Afrique de l\'Est et CAN 2027 (19 juin–17 juillet) : format en ligne pour le webinaire et déroulement de T2 juste après la CAN.' },
   { periode: '13–21 sept.', lieu: 'Maroc (Tanger, puis Casablanca)', sessions: 'T5, Tanger (13–15) ; T4 (20–21) · DRH', raison: "Rentrée, hors vacances d'août ; Tanger Med comme terrain de visite." },
   { periode: '27 sept.–1er oct.', lieu: 'Kenya (Mombasa)', sessions: 'C4, C6 (27–29), C5 (30 sept.–1er oct.) · Cadres techniques', raison: 'Saison sèche, après la CAN 2027 ; siège du secrétariat de la PMAESA.' },
-  { periode: '18–22 oct.', lieu: 'Dar es Salaam (Tanzanie)', sessions: 'C1, C3 (18–19), C2, C8 (20–22) · Directions de pilotage', raison: 'Avant les pluies courtes ; à aligner sur le forum PMAESA 2027 (dates non publiées).' },
+  { periode: '18–22 oct.', lieu: 'Dar es Salaam (Tanzanie)', sessions: 'C1, C3 (18–19), C8 (20–22) · Directions de pilotage', raison: 'Avant les pluies courtes ; à aligner sur le forum PMAESA 2027 (dates non publiées).' },
   { periode: '8–9 nov.', lieu: 'Dubaï (Émirats arabes unis)', sessions: 'C9 · Directeurs généraux', raison: 'Climat favorable ; second rendez-vous des DG de l\'année.' },
   { periode: '6–7 déc.', lieu: 'Zanzibar (Tanzanie)', sessions: 'C7 · Communauté portuaire (résidentiel)', raison: 'Saison sèche ; avant la haute saison touristique et la clôture budgétaire.' },
 ];

@@ -12,6 +12,9 @@ RewriteRule ^ https://crfperfection.pro%{REQUEST_URI} [L,R=301]
 # Webinaires W1, W2 retirés du catalogue (décembre 2026)
 RewriteRule ^formations/w[12]-[a-z0-9-]+/?$ /catalogue-2027/ [L,R=301]
 RewriteRule ^en/courses/w[12]-[a-z0-9-]+/?$ /en/catalogue-2027/ [L,R=301]
+# C2 fusionnée avec T6 (programme AGPAOC 2027)
+RewriteRule ^formations/c2-business-case-roi-projet-technologique/?$ /formations/t6-dossier-investissement-roi-projet-technologique/ [L,R=301]
+RewriteRule ^en/courses/c2-business-case-roi-projet-technologique/?$ /en/courses/t6-dossier-investissement-roi-projet-technologique/ [L,R=301]
 # Redirections 301 depuis l'ancien site (voir docs/REDIRECTIONS.md)
 RewriteRule ^about/company-overview/?$ /qui-sommes-nous/ [L,R=301]
 RewriteRule ^about/resources/?$ /qui-sommes-nous/ [L,R=301]

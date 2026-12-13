@@ -273,7 +273,7 @@
   "etat": "ouverte",
   "annonce": null,
   "annonce_en": null,
-  "visible": true,
+  "visible": false,
   "ajoutee": false,
   "slug": null,
   "duree": null,
@@ -862,16 +862,26 @@
   "cadre_en": "AGPAOC 2027 training programme · Pillar 4: bankable projects",
   "cible": "Directeurs financiers, de la planification et des projets",
   "cible_en": "Finance, planning and project directors",
-  "objectif": null,
-  "objectif_en": null,
+  "objectif": "Construire un dossier d'investissement défendable devant un conseil d'administration ou un bailleur.",
+  "objectif_en": "Build an investment case that can be defended before a board of directors or a funder.",
   "public_cible": "Directeurs financiers, de la planification et des projets",
   "public_cible_en": "Finance, planning and project directors",
-  "format": null,
-  "format_en": null,
-  "prerequis": null,
-  "prerequis_en": null,
-  "contenu": null,
-  "contenu_en": null
+  "format": "Atelier de montage d'un dossier à partir d'un projet réel du participant",
+  "format_en": "Workshop building a case from a real project brought by the participant",
+  "prerequis": "Avoir un projet technologique en préparation ou à justifier",
+  "prerequis_en": "Have a technology project in preparation or to be justified",
+  "contenu": [
+   "Chiffrer coûts et bénéfices (TOS, système communautaire, équipements, IA)",
+   "Indicateurs de retour : temps d'escale, séjour des conteneurs, recettes",
+   "Risques, phasage et conditions de réussite",
+   "Présenter le dossier aux bailleurs et partenaires PPP"
+  ],
+  "contenu_en": [
+   "Costing benefits and expenses (TOS, community system, equipment, AI)",
+   "Return indicators: port call time, container dwell time, revenue",
+   "Risks, phasing and conditions for success",
+   "Presenting the case to funders and PPP partners"
+  ]
  },
  "W1": {
   "famille": "W",

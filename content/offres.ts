@@ -75,7 +75,7 @@ export const THEMES: Theme[] = [
     intro: 'Piloter vos projets avec agilité et maximiser la création de valeur : de la méthode agile au dossier d’investissement, jusqu’au montage de projets conjoints et au pilotage des contrats de performance.',
     source: 'ancien site (pôle « Gestion de Projets & Performance ») ; catalogue (C2, C9, B2, B3)',
     blocs: [{ titre: 'Ce que couvrent nos programmes', points: ['Méthodes agiles (Scrum, Kanban)', 'Pilotage de projets d’IA', 'Transformation IT et projets numériques', 'Pilotage de projets par la valeur (ROI)'] }],
-    codes: ['C2', 'T6', 'C9', 'B2', 'B3'], secondaires: [],
+    codes: ['T6', 'C9', 'B2', 'B3'], secondaires: [],
   },
   {
     id: 'operations-logistique-durable', titre: 'Opérations, logistique et développement durable portuaires', court: 'Opérations et logistique',
@@ -121,7 +121,7 @@ const CONSEIL: Section[] = [
       { texte: 'CRF Perfection déploie en 2027 un pôle d’ingénierie et de conseil dédié aux missions de diagnostic sur site : évaluation de la maturité digitale, audit de cyber-résilience, optimisation des processus logistiques et gouvernance des données.' },
       { titre: 'Objectif', texte: 'Être un cabinet de conseil stratégique de référence, capable d’identifier les vulnérabilités opérationnelles et de recommander des solutions à fort retour sur investissement.' },
     ],
-    codes: ['C1', 'C2', 'C3'],
+    codes: ['C1', 'T6', 'C3'],
   },
   {
     id: 'business-therapie', titre: 'Business Thérapie : le diagnostic d’entreprise',

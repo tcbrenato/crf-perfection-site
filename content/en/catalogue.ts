@@ -14,7 +14,7 @@ export const FAMILLES_EN: Record<Famille, { nom: string; court: string; intro: s
   W: { nom: 'Webinar modules', court: 'Webinars W', intro: 'Two one-day webinar modules.' },
   C: {
     nom: 'Track 2 · Flagship courses', court: 'Track 2 · Flagship', intro: 'Our flagship courses, stemming from COPAF 2026.',
-    detail: 'Each programme builds on a COPAF 2026 session: maturity assessment, ROI, data governance, port calls, security, industrial cybersecurity, community system, cooperation.',
+    detail: 'Each programme builds on a COPAF 2026 session: maturity assessment, data governance, port calls, security, industrial cybersecurity, community system, cooperation.',
   },
   B: {
     nom: 'Track 3 · Customised courses', court: 'Track 3 · Customised', intro: 'Courses requested by organisations, companies or institutions themselves.',
@@ -113,7 +113,7 @@ export const CALENDRIER_RAISONS_EN = [
   { periode: 'June & July', lieu: 'Online & Morocco (Casablanca) for T2', sessions: 'W2 (webinar); T2 (22–23 July) · IT directors', raison: 'Budget closing in East Africa and AFCON 2027 (19 June–17 July): online format for the webinar and T2 held just after AFCON.' },
   { periode: '13–21 Sept.', lieu: 'Morocco (Tangier, then Casablanca)', sessions: 'T5, Tangier (13–15); T4 (20–21) · HR directors', raison: 'Back to work, outside the August holidays; Tanger Med as a site visit.' },
   { periode: '27 Sept.–1 Oct.', lieu: 'Kenya (Mombasa)', sessions: 'C4, C6 (27–29), C5 (30 Sept.–1 Oct.) · Technical managers', raison: 'Dry season, after AFCON 2027; home of the PMAESA secretariat.' },
-  { periode: '18–22 Oct.', lieu: 'Dar es Salaam (Tanzania)', sessions: 'C1, C3 (18–19), C2, C8 (20–22) · Steering teams', raison: 'Before the short rains; to be aligned with the PMAESA 2027 forum (dates not published).' },
+  { periode: '18–22 Oct.', lieu: 'Dar es Salaam (Tanzania)', sessions: 'C1, C3 (18–19), C8 (20–22) · Steering teams', raison: 'Before the short rains; to be aligned with the PMAESA 2027 forum (dates not published).' },
   { periode: '8–9 Nov.', lieu: 'Dubai (United Arab Emirates)', sessions: 'C9 · Directors general', raison: 'Favourable climate; second meeting of the year for directors general.' },
   { periode: '6–7 Dec.', lieu: 'Zanzibar (Tanzania)', sessions: 'C7 · Port community (residential)', raison: 'Dry season; before the peak tourist season and the budget closing.' },
 ];

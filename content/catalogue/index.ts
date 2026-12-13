@@ -131,7 +131,7 @@ export const FAMILLES: Record<Famille, { nom: string; court: string; ancre: stri
     court: 'Axe 2 · Phares',
     ancre: 'axe-2-formations-phares',
     intro: 'Nos formations phares, issues de la COPAF 2026.',
-    detail: 'Chaque programme prolonge une session de la COPAF 2026 : diagnostic de maturité, ROI, gouvernance des données, escales, sûreté, cybersécurité industrielle, système communautaire, coopération.',
+    detail: 'Chaque programme prolonge une session de la COPAF 2026 : diagnostic de maturité, gouvernance des données, escales, sûreté, cybersécurité industrielle, système communautaire, coopération.',
   },
   B: {
     axe: 3,
