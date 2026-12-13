@@ -102,7 +102,6 @@ export function FormationsPage() {
           <div className="offre-liens">
             <Link to={L('/catalogue-2027')} className="link-arrow">{tr('Catalogue 2027 complet : calendrier et PDF', 'Full 2027 catalogue: calendar and PDF')} <ArrowRight aria-hidden="true" /></Link>
             <Link to={L('/formations-sur-mesure')} className="link-arrow">{tr('Formations sur mesure (in-house)', 'Tailor-made (in-house) training')} <ArrowRight aria-hidden="true" /></Link>
-            <Link to={L('/conferences-evenements#webinaires')} className="link-arrow">{tr('Webinaires W1 et W2', 'Webinars W1 and W2')} <ArrowRight aria-hidden="true" /></Link>
           </div>
         </div>
       </section>
@@ -217,9 +216,9 @@ export function EvenementsPage() {
   const c26 = c.copaf2026;
   return (
     <>
-      <Seo path={L(o.chemin)} lang={lang} title={tr('Conférences et événements : COPAF et webinaires', 'Conferences and events: COPAF and webinars')}
-        description={tr('La Conférence des Ports Africains (COPAF), organisée par CRF Perfection, et les webinaires d’une journée sur les routes maritimes et la décarbonation.',
-          'The Conference of African Ports (COPAF), organised by CRF Perfection, and one-day webinars on shipping routes and decarbonisation.')} />
+      <Seo path={L(o.chemin)} lang={lang} title={tr('Conférences et événements : la COPAF', 'Conferences and events: COPAF')}
+        description={tr('La Conférence des Ports Africains (COPAF), organisée par CRF Perfection : décideurs et experts des ports africains réunis.',
+          'The Conference of African Ports (COPAF), organised by CRF Perfection: decision-makers and experts from African ports brought together.')} />
       <PageHero id="ev-t" eyebrow={tr('Nos offres · Conférences et événements', 'What we offer · Conferences and events')} lead={o.resume}>{tr(<>Réunir les acteurs des <span className="accent">ports africains</span></>, <>Bringing together <span className="accent">Africa’s port</span> stakeholders</>)}</PageHero>
       <section className="section section--light offre-sommaire-zone"><div className="container"><Sommaire sections={c.sectionsPubliees(o)} label={tr('Sections de la page Conférences et événements', 'Sections of the Conferences and events page')} /></div></section>
       <section id="copaf" className="section section--dark on-dark offre-section" aria-labelledby="copaf-t">
@@ -239,13 +238,13 @@ export function EvenementsPage() {
           <div className="photo"><Picture name="copaf26-jour3-immersion-049" alt={tr('Les participants de la COPAF 2026 sur la terrasse surplombant le port de Casablanca', 'COPAF 2026 participants on the terrace overlooking the Port of Casablanca')} sizes="(max-width: 900px) 90vw, 45vw" /></div>
         </div>
       </section>
-      <section id="webinaires" className="section section--white offre-section" aria-labelledby="web-t">
+      {w.length > 0 && <section id="webinaires" className="section section--white offre-section" aria-labelledby="web-t">
         <div className="container">
           <div className="section-head"><span className="eyebrow">{tr('Webinaires', 'Webinars')}</span><h2 id="web-t" className="h2">{tr(<>Une journée en ligne sur un <span className="accent">sujet précis</span></>, <>One day online on a <span className="accent">specific topic</span></>)}</h2>
             <p className="lead">{o.sections.find((s) => s.id === 'webinaires')!.intro}</p></div>
           <ul className="mini-f-liste mini-f-liste--3" role="list">{w.map((f) => <MiniFormation key={f.code} f={f} />)}</ul>
         </div>
-      </section>
+      </section>}
       <Cta />
     </>
   );

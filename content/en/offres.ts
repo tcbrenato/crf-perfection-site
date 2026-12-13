@@ -81,7 +81,7 @@ const OFFRES_EN: Record<Offre['cle'], { titre: string; verbe: string; court: str
   etudes: { titre: 'Studies and research', verbe: 'We study', court: 'Studies',
     resume: 'Rigorous analyses and reliable data to inform your strategic decisions and secure your investments.' },
   evenements: { titre: 'Conferences and events', verbe: 'We convene', court: 'Events',
-    resume: 'Events that bring together decision-makers and experts, such as the Conference of African Ports (COPAF), and one-day webinars.' },
+    resume: 'Events that bring together decision-makers and experts, such as the Conference of African Ports (COPAF).' },
 };
 
 const section = <S extends Section>(s: S): S => ({ ...s, ...(SECTIONS_EN[s.id] ?? {}) });

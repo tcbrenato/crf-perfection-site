@@ -69,7 +69,7 @@ const TX = {
 };
 
 const ICONES: Record<Formule, typeof Users> = { inter: Users, sur_mesure: Building2, webinaire: MonitorPlay, copaf: Anchor, conseil: MessageCircleQuestion };
-const ORDRE: Formule[] = ['inter', 'sur_mesure', 'webinaire', 'copaf', 'conseil'];
+const ORDRE: Formule[] = ['inter', 'sur_mesure', 'copaf', 'conseil'];
 const FAMILLES_INTER: Famille[] = ['T', 'C'];
 
 interface Etat {
@@ -98,7 +98,8 @@ export function Inscription() {
   useEffect(() => {
     let base = VIDE;
     try { const b = localStorage.getItem(BROUILLON); if (b) base = { ...VIDE, ...JSON.parse(b), consentement: false, site_web: '' }; } catch { /* ignore */ }
-    const codes = (params.get('code') ?? '').split(',').map((c) => c.trim().toUpperCase()).filter((c) => parCode(c));
+    const codes = (params.get('code') ?? '').split(',').map((c) => c.trim().toUpperCase()).filter((c) => FORMATIONS.some((x) => x.code === c));
+    if (base.formule === 'webinaire') base = { ...base, formule: 'inter', codes: [] };
     const f = params.get('formule') as Formule | null;
     if (codes.length) {
       const fam = parCode(codes[0])!.famille;
@@ -225,7 +226,7 @@ export function Inscription() {
                           <input type="search" placeholder={t.rechercher} value={q} onChange={(x) => setQ(x.target.value)} /></label>
                         {liste.map(({ k, items }) => items.length > 0 && (
                           <fieldset key={k} className="ins__liste">
-                            <legend>{lang === 'en' ? ({ T: 'Open catalogue', W: 'Webinars', C: 'COPAF series', B: 'Tailored' } as const)[k] : FAMILLES[k].nom}</legend>
+                            <legend>{lang === 'en' ? ({ T: 'Track 1 · Mini-COPAF', W: 'Webinars', C: 'Track 2 · Flagship', B: 'Track 3 · Customised' } as const)[k] : FAMILLES[k].nom}</legend>
                             {items.map((f) => (
                               <label key={f.code} className={`ins__item${e.codes.includes(f.code) ? ' is-checked' : ''}${fermee(f) ? ' is-ferme' : ''}`}>
                                 <input type="checkbox" checked={e.codes.includes(f.code)} disabled={fermee(f) && !e.codes.includes(f.code)} onChange={() => up({ codes: e.codes.includes(f.code) ? e.codes.filter((c) => c !== f.code) : [...e.codes, f.code] })} />

@@ -75,7 +75,7 @@ export const THEMES: Theme[] = [
     intro: 'Piloter vos projets avec agilité et maximiser la création de valeur : de la méthode agile au dossier d’investissement, jusqu’au montage de projets conjoints et au pilotage des contrats de performance.',
     source: 'ancien site (pôle « Gestion de Projets & Performance ») ; catalogue (C2, C9, B2, B3)',
     blocs: [{ titre: 'Ce que couvrent nos programmes', points: ['Méthodes agiles (Scrum, Kanban)', 'Pilotage de projets d’IA', 'Transformation IT et projets numériques', 'Pilotage de projets par la valeur (ROI)'] }],
-    codes: ['C2', 'C9', 'B2', 'B3'], secondaires: [],
+    codes: ['C2', 'T6', 'C9', 'B2', 'B3'], secondaires: [],
   },
   {
     id: 'operations-logistique-durable', titre: 'Opérations, logistique et développement durable portuaires', court: 'Opérations et logistique',
@@ -149,7 +149,7 @@ export const METHODOLOGIE_ETUDES = [
 /* — 4. CONFÉRENCES ET ÉVÉNEMENTS — */
 const EVENEMENTS: Section[] = [
   { id: 'copaf', titre: 'COPAF, la Conférence des Ports Africains', intro: '', source: 'content/copaf.ts (page /copaf)' },
-  { id: 'webinaires', titre: 'Webinaires', intro: 'Deux modules d’une journée en ligne, pour les directions générales, commerciales et d’exploitation.', source: 'catalogue (W1, W2)', codes: ['W1', 'W2'] },
+  { id: 'webinaires', titre: 'Webinaires', intro: 'Deux modules d’une journée en ligne, pour les directions générales, commerciales et d’exploitation.', source: 'catalogue (W1, W2)', codes: ['W1', 'W2'], publie: false },
   // « Ateliers et séminaires thématiques » : aucun texte réel disponible, section omise (voir rapport).
 ];
 
@@ -164,7 +164,7 @@ export const OFFRES: Offre[] = [
     resume: 'Des analyses rigoureuses et des données fiables pour éclairer vos décisions stratégiques et sécuriser vos investissements.',
     sections: ETUDES },
   { cle: 'evenements', slug: 'conferences-evenements', chemin: '/conferences-evenements', titre: 'Conférences et événements', verbe: 'Nous réunissons', court: 'Événements',
-    resume: 'Des rencontres qui réunissent décideurs et experts, comme la Conférence des Ports Africains (COPAF), et des webinaires d’une journée.',
+    resume: 'Des rencontres qui réunissent décideurs et experts, comme la Conférence des Ports Africains (COPAF).',
     sections: EVENEMENTS },
 ];
 

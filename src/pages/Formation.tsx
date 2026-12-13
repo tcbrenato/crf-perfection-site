@@ -36,6 +36,7 @@ export function FormationPage({ slug: slugProp }: { slug?: string }) {
           <div className="fiche-head">
             <div className="fiche-head__tag"><span className="code code--navy">{f.code}</span><span className="eyebrow">{fam.nom} · {f.cible}</span></div>
             <h1 id="fiche-t">{f.intitule}</h1>
+            {f.cadre && <p className="fcard__cadre fcard__cadre--centre">{f.cadre}</p>}
             <EtatFormation f={f} lang={lang} />
             <ul className="pills pills--center" aria-label={tr('Informations clés', 'Key information')}>
               {infos.map(({ icon: Icon, t, v }) => <li key={t}><Icon aria-hidden="true" /><span className="sr-only">{t}{tr(' : ', ': ')}</span>{v}</li>)}

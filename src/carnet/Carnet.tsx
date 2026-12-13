@@ -39,7 +39,18 @@ const DECISIONS = ['À corriger', 'Conserver tel quel', 'Fusionner', 'Écarter']
 const CATEGORIES = ['Contact port / autorité portuaire', 'Participant COPAF', 'Intervenant COPAF', 'Exposant', 'Abonné newsletter', 'Lead brochure', 'Lead diagnostic', 'Interprète', 'Interne', 'À qualifier'];
 const CONSENTEMENTS = ['Non documenté', 'Annuaire réseau : visible', 'Inscrit COPAF (relation existante)', 'Formulaire du site (demande)', 'Abonné newsletter', 'Interne'];
 const LANGUES = ['Français', 'Anglais', 'Portugais', 'Espagnol'];
-const TYPES_ORG = ['Port / Autorité portuaire', 'Institution', 'Entreprise', 'Interne', 'À qualifier'];
+/** Classement des organisations décidé avec le DG : chaque famille à part. */
+const TYPES_ORG = ['Association', 'Association portuaire', 'Port / Autorité portuaire', 'Paraportuaire', 'Entreprise', 'Institution', 'Interne', 'À qualifier'];
+const AIDE_TYPES: Record<string, string> = {
+  Association: 'Associations et unions professionnelles (hors ports)',
+  'Association portuaire': 'Associations de ports : AGPAOC, PMAESA…',
+  'Port / Autorité portuaire': 'Ports, autorités et administrations portuaires',
+  Paraportuaire: 'Manutention, consignation, transit, armateurs, guichets portuaires',
+  Entreprise: 'Entreprises sans lien direct avec l’activité portuaire',
+  Institution: 'Ministères, régulateurs, organismes publics',
+  Interne: 'CRF Perfection et ses événements',
+  'À qualifier': 'Type encore à préciser',
+};
 
 const vide = (s: string | null | undefined) => (s && String(s).trim() ? String(s).trim() : null);
 export const nomContact = (c: Pick<Contact, 'civilite' | 'prenom' | 'nom'>) => [c.civilite, c.prenom, c.nom].filter(Boolean).join(' ') || 'Sans nom';
@@ -165,6 +176,7 @@ function Organisations({ orgs, contacts, charge, ouvrir }: Commun & { ouvrir: (i
   const [f, setF] = useState({ q: '', pays: '', type: '' });
   const nb = useMemo(() => { const m = new Map<string, number>(); contacts.forEach((c) => c.organisation_id && m.set(c.organisation_id, (m.get(c.organisation_id) ?? 0) + 1)); return m; }, [contacts]);
   const pays = useMemo(() => unique(orgs.map((o) => o.pays)), [orgs]);
+  const parType = useMemo(() => { const n = new Map<string, number>(); orgs.forEach((o) => (!f.pays || o.pays === f.pays) && n.set(o.type ?? '', (n.get(o.type ?? '') ?? 0) + 1)); return { n, total: orgs.filter((o) => !f.pays || o.pays === f.pays).length }; }, [orgs, f.pays]);
   const liste = useMemo(() => {
     const q = f.q.trim().toLowerCase();
     return orgs.filter((o) => (!f.pays || o.pays === f.pays) && (!f.type || o.type === f.type)
@@ -180,24 +192,36 @@ function Organisations({ orgs, contacts, charge, ouvrir }: Commun & { ouvrir: (i
         <button type="button" className="adm-btn adm-btn--primaire" onClick={() => ouvrir('nouveau')}><Plus aria-hidden="true" /> Nouvelle organisation</button>
         <label className="adm-recherche"><Search aria-hidden="true" /><input type="search" placeholder="Nom, pays, site, e-mail…" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} aria-label="Rechercher" /></label>
         <select value={f.pays} onChange={(e) => setF({ ...f, pays: e.target.value })} aria-label="Pays"><option value="">Tous les pays</option>{pays.map((s) => <option key={s}>{s}</option>)}</select>
-        <select value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })} aria-label="Type"><option value="">Tous les types</option>{TYPES_ORG.map((s) => <option key={s}>{s}</option>)}</select>
         <button type="button" className="adm-btn adm-btn--clair" onClick={exporter}><FileDown aria-hidden="true" /> Exporter (Excel)</button>
       </div>
+      <div className="crm-types" role="group" aria-label="Types d’organisation">
+        <button type="button" aria-pressed={!f.type} onClick={() => setF({ ...f, type: '' })}>Toutes <span>{parType.total}</span></button>
+        {TYPES_ORG.map((t) => <button key={t} type="button" aria-pressed={f.type === t} onClick={() => setF({ ...f, type: f.type === t ? '' : t })} title={AIDE_TYPES[t]}>{t} <span>{parType.n.get(t) ?? 0}</span></button>)}
+      </div>
       <p className="adm-sous">{liste.length} organisation{liste.length > 1 ? 's' : ''}</p>
-      <div className="rh-cartes">{liste.map((o) => (
-        <button key={o.id} type="button" className="rh-carte" onClick={() => ouvrir(o.id)}>
-          <span className="rh-avatar" aria-hidden="true"><Building2 /></span>
-          <span className="rh-carte__corps">
-            <strong>{o.nom}</strong>
-            <span>{[o.type, o.pays].filter(Boolean).join(' · ') || 'Type et pays à renseigner'}</span>
-            <span className="rh-carte__badges">
-              <span className="adm-badge adm-badge--neutre">{nb.get(o.id) ?? 0} contact{(nb.get(o.id) ?? 0) > 1 ? 's' : ''}</span>
-              {o.copaf?.startsWith('Oui') && <span className="adm-badge adm-badge--info">COPAF</span>}
-              {o.com_organisation_id && <span className="adm-badge adm-badge--succes">Au suivi</span>}
+      {[...TYPES_ORG, ''].map((t) => {
+        const groupe = liste.filter((o) => (t ? o.type === t : !TYPES_ORG.includes(o.type ?? '')));
+        if (!groupe.length) return null;
+        return (
+          <section key={t || 'autre'} className="crm-groupe" aria-label={t || 'Sans type'}>
+            <h3 className="crm-groupe__titre">{t || 'Sans type'} <small>{groupe.length} · {AIDE_TYPES[t] ?? 'À classer'}</small></h3>
+            <div className="rh-cartes">{groupe.map((o) => (
+          <button key={o.id} type="button" className="rh-carte" onClick={() => ouvrir(o.id)}>
+            <span className="rh-avatar" aria-hidden="true"><Building2 /></span>
+            <span className="rh-carte__corps">
+              <strong>{o.nom}</strong>
+              <span>{o.pays || 'Pays à renseigner'}</span>
+              <span className="rh-carte__badges">
+                <span className="adm-badge adm-badge--neutre">{nb.get(o.id) ?? 0} contact{(nb.get(o.id) ?? 0) > 1 ? 's' : ''}</span>
+                {o.copaf?.startsWith('Oui') && <span className="adm-badge adm-badge--info">COPAF</span>}
+                {o.com_organisation_id && <span className="adm-badge adm-badge--succes">Au suivi</span>}
+              </span>
             </span>
-          </span>
-        </button>
-      ))}</div>
+          </button>
+            ))}</div>
+          </section>
+        );
+      })}
       {!charge && <p className="adm-vide">Chargement…</p>}
       {charge && !liste.length && <p className="adm-vide">Aucune organisation ne correspond.</p>}
     </div>

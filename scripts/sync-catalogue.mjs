@@ -10,7 +10,8 @@ const env = Object.fromEntries((await readFile(path.join(ROOT, '.env.production'
   .filter((l) => /^[A-Z_]+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]));
 const URL_ = process.env.VITE_SUPABASE_URL ?? env.VITE_SUPABASE_URL;
 const KEY = process.env.VITE_SUPABASE_ANON_KEY ?? env.VITE_SUPABASE_ANON_KEY;
-const CHAMPS = 'code,lieu,lieu_en,periode,periode_en,cout,cout_en,sessions,tarifs,etat,annonce,annonce_en';
+const CHAMPS = 'code,famille,intitule,intitule_en,lieu,lieu_en,periode,periode_en,cout,cout_en,sessions,tarifs,etat,annonce,annonce_en,'
+  + 'visible,ajoutee,slug,duree,duree_en,cadre,cadre_en,cible,cible_en,objectif,objectif_en,public_cible,public_cible_en,format,format_en,prerequis,prerequis_en,contenu,contenu_en';
 
 try {
   const r = await fetch(`${URL_}/rest/v1/formations?select=${CHAMPS}&order=code`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` }, signal: AbortSignal.timeout(15000) });

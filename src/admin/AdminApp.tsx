@@ -59,7 +59,7 @@ export const TITRES_ADMIN: Record<Vue, [string, string]> = {
   tableau: ['Tableau de bord', 'Vue d’ensemble des demandes'], demandes: ['Demandes', 'Inscriptions, devis et pré-inscriptions'],
   messages: ['Messages', 'Formulaire de contact du site'], email: ['Envoyer un e-mail', 'Un ou plusieurs destinataires'],
   journal: ['Journal d’activité', 'Qui a fait quoi, et quand'], exports: ['Exports', 'Fichiers CSV pour Excel'],
-  participants: ['Participants', 'Toutes les personnes inscrites, par demande'], formations: ['Formations & sessions', 'Dates, lieux, coûts et état des inscriptions affichés sur le site'], proforma: ['Proformas', 'Factures proforma envoyées aux clients'], equipe: ['Équipe', 'Qui a accès au panneau, et avec quel rôle'], newsletter: ['Newsletter', 'Abonnés et lettres d’information'], sondages: ['Sondages', 'Évaluations et questionnaires en ligne'],
+  participants: ['Participants', 'Toutes les personnes inscrites, par demande'], formations: ['Formations & sessions', 'Les trois axes, le site, les sessions réalisées et le chiffre d’affaires'], proforma: ['Proformas', 'Factures proforma envoyées aux clients'], equipe: ['Équipe', 'Qui a accès au panneau, et avec quel rôle'], newsletter: ['Newsletter', 'Abonnés et lettres d’information'], sondages: ['Sondages', 'Évaluations et questionnaires en ligne'],
 };
 
 export interface Donnees { demandes: Demande[]; messages: Message[]; journal: Evenement[]; participants: Participant[]; proformas: Proforma[]; parametres: Record<string, string> }

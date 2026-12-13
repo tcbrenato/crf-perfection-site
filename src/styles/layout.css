@@ -216,6 +216,8 @@
 .fcard.is-open { grid-column: 1 / -1; }
 .fcard__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-1) var(--s-2); }
 .fcard__cible { font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); }
+.fcard__cadre { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--c-bordeaux); }
+.fcard__cadre--centre { text-align: center; }
 .fcard__title { font-size: var(--fs-xl); font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
 .fcard__obj { color: var(--text-muted); }
 .fcard__toggle { justify-self: start; display: inline-flex; align-items: center; gap: 0.4em; background: none; border: 0; padding: 0.4em 0; font-weight: 600; font-size: var(--fs-sm); color: var(--c-navy); cursor: pointer; }

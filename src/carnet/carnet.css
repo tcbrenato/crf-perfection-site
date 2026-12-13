@@ -28,3 +28,13 @@
 }
 .crm-form .adm-champ { min-width: 0; }
 .crm-form .adm-champ select, .crm-form .adm-champ input { width: 100%; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+
+/* Organisations classées par type */
+.crm-types { display: flex; flex-wrap: wrap; gap: 8px; }
+.crm-types button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--c-light); background: #fff; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--c-navy); cursor: pointer; }
+.crm-types button span { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--c-light); font-size: 12px; text-align: center; }
+.crm-types button[aria-pressed='true'] { background: var(--c-navy); border-color: var(--c-navy); color: #fff; }
+.crm-types button[aria-pressed='true'] span { background: rgba(255, 255, 255, 0.2); }
+.crm-groupe { display: grid; gap: 12px; }
+.crm-groupe__titre { margin: 10px 0 0; font-size: 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.crm-groupe__titre small { font-size: 13px; font-weight: 500; color: var(--text-muted); }

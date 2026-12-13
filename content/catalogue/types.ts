@@ -69,6 +69,8 @@ export interface Formation extends FicheWord {
   etat: EtatFormation;
   /** Annonce courte affichée sur la fiche (ex. « Plus que 3 places »), réglée dans le panneau. */
   annonce?: string | null;
+  /** Cadre de la formation (ex. « Programme de formation AGPAOC 2027 · Pilier 3 »), réglé dans le panneau. */
+  cadre?: string | null;
 }
 
 export type EtatFormation = 'ouverte' | 'complet' | 'reportee' | 'annulee';
@@ -78,4 +80,13 @@ export interface Surcharge {
   lieu?: string | null; lieu_en?: string | null; periode?: string | null; periode_en?: string | null;
   cout?: string | null; cout_en?: string | null; sessions?: Session[] | null; tarifs?: Tarif[] | null;
   etat?: EtatFormation; annonce?: string | null; annonce_en?: string | null;
+  famille?: Famille; intitule?: string; intitule_en?: string | null;
+  /** Faux : la formation n'apparaît plus sur le site. */
+  visible?: boolean;
+  /** Vrai : formation ajoutée depuis le panneau (absente du Word) ; toute la fiche vient de la base. */
+  ajoutee?: boolean; slug?: string | null;
+  duree?: string | null; duree_en?: string | null; cadre?: string | null; cadre_en?: string | null;
+  cible?: string | null; cible_en?: string | null; objectif?: string | null; objectif_en?: string | null;
+  public_cible?: string | null; public_cible_en?: string | null; format?: string | null; format_en?: string | null;
+  prerequis?: string | null; prerequis_en?: string | null; contenu?: string[] | null; contenu_en?: string[] | null;
 }

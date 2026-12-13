@@ -30,11 +30,41 @@ const codifierFiche = (f: FicheWord): FicheWord => {
 
 const ORDRE: Famille[] = ['T', 'W', 'C', 'B'];
 
+/** Les trois axes de formation, dans l'ordre d'affichage (les webinaires W ne sont plus proposés). */
+export const AXES: Famille[] = ['T', 'C', 'B'];
+
+const vide = (v?: string | null) => (v?.trim() ? v.trim() : null);
+
+/** Formations ajoutées depuis le panneau d'administration : toute la fiche vient de la base. */
+const ajoutees: FicheWord[] = Object.entries(SURCHARGES).filter(([code, x]) => x.ajoutee && !META[code]).map(([code, x]) => ({
+  code, titreWord: x.intitule ?? code, intitule: x.intitule ?? code,
+  objectif: vide(x.objectif), duree: vide(x.duree), format: vide(x.format), public: vide(x.public_cible), prerequis: vide(x.prerequis),
+  lieu: vide(x.lieu), periode: vide(x.periode), cout: vide(x.cout), hebergement: null,
+  contenu: (x.contenu ?? []).filter((l) => l.trim()),
+}));
+
 const fiches: FicheWord[] = [
   ...(raw as FicheWord[]).filter((f) => f.code.startsWith('T')),
   ...MODULES_WORD,
   ...(raw as FicheWord[]).filter((f) => !f.code.startsWith('T')),
+  ...ajoutees,
 ];
+
+const joursDe = (s: { debut: string; fin: string; moisSeulement?: boolean }[]) => {
+  const x = s[0];
+  if (!x || x.moisSeulement) return null;
+  return Math.round((Date.parse(x.fin) - Date.parse(x.debut)) / 86_400_000) + 1;
+};
+
+/** Métadonnées d'une formation ajoutée (le slug, la cible et la durée viennent de la base). */
+function metaAjoutee(code: string) {
+  const x = SURCHARGES[code];
+  const sessions = Array.isArray(x.sessions) ? x.sessions : [];
+  return {
+    slug: x.slug || code.toLowerCase(), cible: vide(x.cible) ?? vide(x.public_cible) ?? '', profils: [] as Profil[],
+    formatType: (code[0] === 'B' ? 'in-house' : 'presentiel') as Format, jours: joursDe(sessions) ?? 1, sessions, tarifs: Array.isArray(x.tarifs) ? x.tarifs : [],
+  };
+}
 
 function surcharge(code: string): Partial<Formation> {
   const x = SURCHARGES[code];
@@ -43,15 +73,22 @@ function surcharge(code: string): Partial<Formation> {
   if (x.lieu) o.lieu = x.lieu;
   if (x.periode) o.periode = x.periode;
   if (x.cout) o.cout = x.cout;
-  if (Array.isArray(x.sessions)) o.sessions = x.sessions;
+  if (x.duree) o.duree = x.duree;
+  if (Array.isArray(x.sessions)) {
+    o.sessions = x.sessions;
+    const j = joursDe(x.sessions);
+    if (j) o.jours = j;
+  }
   if (Array.isArray(x.tarifs)) o.tarifs = x.tarifs;
   if (x.etat) o.etat = x.etat;
   o.annonce = x.annonce || null;
+  o.cadre = x.cadre || null;
   return o;
 }
 
-export const FORMATIONS: Formation[] = fiches.map((f) => {
-  const meta = META[f.code];
+/** Toutes les formations connues (y compris celles retirées du site), pour l'administration et les proformas. */
+export const TOUTES_FORMATIONS: Formation[] = fiches.map((f) => {
+  const meta = META[f.code] ?? (SURCHARGES[f.code]?.ajoutee ? metaAjoutee(f.code) : undefined);
   if (!meta) throw new Error(`Métadonnées manquantes pour ${f.code}`);
   const famille = f.code[0] as Famille;
   return {
@@ -65,18 +102,22 @@ export const FORMATIONS: Formation[] = fiches.map((f) => {
   };
 }).sort((a, b) => ORDRE.indexOf(a.famille) - ORDRE.indexOf(b.famille) || Number(a.code.slice(1)) - Number(b.code.slice(1)));
 
+/** Formations publiées sur le site. */
+export const FORMATIONS: Formation[] = TOUTES_FORMATIONS.filter((f) => SURCHARGES[f.code]?.visible !== false);
+
 export const parCode = (code: string): Formation | undefined =>
-  FORMATIONS.find((f) => f.code.toLowerCase() === code.toLowerCase());
+  TOUTES_FORMATIONS.find((f) => f.code.toLowerCase() === code.toLowerCase());
 
 export const parSlug = (slug: string): Formation | undefined => FORMATIONS.find((f) => f.slug === slug);
 
-export const FAMILLES: Record<Famille, { nom: string; court: string; ancre: string; intro: string; detail?: string }> = {
+export const FAMILLES: Record<Famille, { nom: string; court: string; ancre: string; intro: string; detail?: string; axe?: number }> = {
   T: {
-    nom: 'Catalogue à la carte',
-    court: 'Catalogue T',
-    ancre: 'catalogue-a-la-carte',
-    intro: 'Cinq formations pour cinq cibles.',
-    detail: "Fort de plus de dix ans d'expérience dans la formation à grande échelle et le perfectionnement des cadres, CRF Perfection publie son catalogue spécialisé 2027, structuré par profil décisionnel : directeurs généraux, directeurs commerciaux et marketing, directeurs des ressources humaines, autres cadres. L'IA appliquée aux terminaux, la gestion des risques cyber et le leadership de la transformation y sont transversaux.",
+    axe: 1,
+    nom: 'Axe 1 · Formations mini-COPAF',
+    court: 'Axe 1 · Mini-COPAF',
+    ancre: 'axe-1-mini-copaf',
+    intro: 'Des formations sous forme de mini-COPAF, à dates fixes.',
+    detail: 'Les formations T du catalogue 2027, et les formations du programme de l’AGPAOC 2027 animées par CRF Perfection.',
   },
   W: {
     nom: 'Modules webinaires',
@@ -85,18 +126,20 @@ export const FAMILLES: Record<Famille, { nom: string; court: string; ancre: stri
     intro: "Deux modules d'une journée webinaire.",
   },
   C: {
-    nom: 'Série COPAF',
-    court: 'Série COPAF C',
-    ancre: 'serie-copaf',
-    intro: 'Neuf programmes issus de la COPAF 2026.',
+    axe: 2,
+    nom: 'Axe 2 · Formations phares',
+    court: 'Axe 2 · Phares',
+    ancre: 'axe-2-formations-phares',
+    intro: 'Nos formations phares, issues de la COPAF 2026.',
     detail: 'Chaque programme prolonge une session de la COPAF 2026 : diagnostic de maturité, ROI, gouvernance des données, escales, sûreté, cybersécurité industrielle, système communautaire, coopération.',
   },
   B: {
-    nom: 'Séries par projet de port',
-    court: 'Sur mesure B',
-    ancre: 'sur-mesure',
-    intro: 'Six programmes sur mesure.',
-    detail: 'Chaque programme répond à un type de projet que les ports africains annoncent publiquement : port en eaux profondes, concessions, modernisation, ports secs, flux numériques, décarbonation.',
+    axe: 3,
+    nom: 'Axe 3 · Formations personnalisées',
+    court: 'Axe 3 · Personnalisées',
+    ancre: 'axe-3-formations-personnalisees',
+    intro: 'Des formations demandées par les organisations, entreprises ou institutions elles-mêmes.',
+    detail: 'CRF Perfection se déplace chez l’organisation, y compris dans un autre pays. Les programmes ci-dessous répondent aux projets que les ports africains annoncent publiquement : port en eaux profondes, concessions, modernisation, ports secs, flux numériques, décarbonation.',
   },
 };
 
@@ -124,7 +167,7 @@ export const LIEUX = [...new Set(SESSIONS.map((x) => x.session.ville))];
 export const CHIFFRES = {
   formations: FORMATIONS.length,
   lieux: LIEUX.filter((v) => v !== 'En ligne').length,
-  familles: ORDRE.length,
+  familles: AXES.length,
 };
 
 /** Format d'affichage d'une session à partir des dates ISO (affichage seulement). */

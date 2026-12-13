@@ -16,7 +16,7 @@ const ICONES_BREF = [Globe2, Target, LineChart];
 const ICONES_OFFRES: Record<string, typeof Globe2> = { formations: GraduationCap, conseil: Compass, evenements: Mic2, etudes: FlaskConical };
 /** Ordre d'apparition en cascade. */
 const rv = (i: number) => ({ 'data-reveal': '', style: { '--i': i } as React.CSSProperties });
-const RECAP = FORMATIONS.filter((f) => f.famille === 'T' || f.famille === 'W');
+const RECAP = FORMATIONS.filter((f) => f.famille === 'T');
 const T = ({ t }: { t: readonly string[] }) => <>{t[0]}<span className="accent">{t[1]}</span>{t[2]}</>;
 
 /** Champs courts d'une formation dans la langue demandée. */
@@ -137,8 +137,6 @@ export function Home() {
               <tbody>
                 <tr className="t-group"><td colSpan={5}>{x.ports.groupeT}</td></tr>
                 {RECAP.filter((f) => f.famille === 'T').map((f) => <Ligne key={f.code} f={f} lang={lang} />)}
-                <tr className="t-group"><td colSpan={5}>{x.ports.groupeW}</td></tr>
-                {RECAP.filter((f) => f.famille === 'W').map((f) => <Ligne key={f.code} f={f} lang={lang} />)}
               </tbody>
             </table>
           </div>

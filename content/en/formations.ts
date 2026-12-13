@@ -4,7 +4,7 @@
  */
 import surcharges from '../catalogue/surcharges.json';
 
-export interface FormationEN { intitule: string; cible: string; duree: string; lieu: string; periode: string; cout: string; annonce?: string | null }
+export interface FormationEN { intitule: string; cible: string; duree: string; lieu: string; periode: string; cout: string; annonce?: string | null; cadre?: string | null }
 
 const jours = (n: number) => `${n} day${n > 1 ? 's' : ''}`;
 const parPart = (m: string) => `${m} per participant`;
@@ -39,11 +39,25 @@ export const FORMATIONS_EN: Record<string, FormationEN> = {
 };
 
 // Valeurs saisies dans le panneau d'administration (synchronisées au build) : une valeur vide ne remplace rien.
-for (const [code, x] of Object.entries(surcharges as Record<string, { lieu_en?: string | null; periode_en?: string | null; cout_en?: string | null; annonce_en?: string | null }>)) {
+// Une formation ajoutée depuis le panneau reprend ses champs anglais (ou, à défaut, les champs français).
+type SurchargeEN = {
+  ajoutee?: boolean; intitule?: string; intitule_en?: string | null; cible?: string | null; cible_en?: string | null; public_cible?: string | null; public_cible_en?: string | null;
+  duree?: string | null; duree_en?: string | null; lieu?: string | null; lieu_en?: string | null; periode?: string | null; periode_en?: string | null;
+  cout?: string | null; cout_en?: string | null; annonce_en?: string | null; cadre?: string | null; cadre_en?: string | null;
+};
+for (const [code, x] of Object.entries(surcharges as Record<string, SurchargeEN>)) {
+  if (!FORMATIONS_EN[code] && x.ajoutee) {
+    FORMATIONS_EN[code] = {
+      intitule: x.intitule_en || x.intitule || code, cible: x.cible_en || x.public_cible_en || x.cible || x.public_cible || '',
+      duree: x.duree_en || x.duree || '', lieu: x.lieu_en || x.lieu || '', periode: x.periode_en || x.periode || '', cout: x.cout_en || x.cout || '',
+    };
+  }
   const e = FORMATIONS_EN[code];
   if (!e) continue;
   if (x.lieu_en) e.lieu = x.lieu_en;
   if (x.periode_en) e.periode = x.periode_en;
   if (x.cout_en) e.cout = x.cout_en;
+  if (x.duree_en) e.duree = x.duree_en;
   e.annonce = x.annonce_en || null;
+  e.cadre = x.cadre_en || x.cadre || null;
 }

@@ -78,8 +78,28 @@ Deno.serve(async (req) => {
   // Double vérification : un compte protégé par un téléphone doit avoir passé le code (règle de la base, fonction mfa_ok)
   const mfaOk = await fetch(`${SUPABASE_URL}/rest/v1/rpc/mfa_ok`, { method: 'POST', headers: { ...hdr, 'Content-Type': 'application/json' }, body: '{}' }).then((r) => r.json()).catch(() => false);
   if (mfaOk !== true) return json({ erreur: 'double_verification' }, 403);
+  const journalPublication = (par: string) => fetch(`${SUPABASE_URL}/rest/v1/journal`, {
+    method: 'POST', headers: { ...svc, Prefer: 'return=minimal' }, body: JSON.stringify({ acteur: par, action: 'site_publie', cible: 'crfperfection.pro', details: { par } }),
+  });
+  async function publier(par: string) {
+    if (!GITHUB) return json({ ok: true, mode: 'automatique' });
+    const r = await fetch(`https://api.github.com/repos/${DEPOT}/actions/workflows/deploy.yml/dispatches`, {
+      method: 'POST', headers: { Authorization: `Bearer ${GITHUB}`, Accept: 'application/vnd.github+json', 'User-Agent': 'crf-admin', 'X-GitHub-Api-Version': '2022-11-28' },
+      body: JSON.stringify({ ref: 'main' }),
+    });
+    if (!r.ok) return json({ erreur: 'publication_impossible' }, 502);
+    await journalPublication(par);
+    return json({ ok: true, mode: 'immediat' });
+  }
   const moi = await fetch(`${SUPABASE_URL}/rest/v1/admins?select=user_id,role,nom&user_id=eq.${user.id}`, { headers: svc }).then((r) => r.json()).catch(() => []);
-  if (!Array.isArray(moi) || moi.length === 0) return json({ erreur: 'non_autorise' }, 403);
+  if (!Array.isArray(moi) || moi.length === 0) {
+    // La Direction Générale gère les formations : elle peut aussi publier le site.
+    if (body.action === 'publier_site') {
+      const dir = await fetch(`${SUPABASE_URL}/rest/v1/rpc/ma_direction`, { method: 'POST', headers: { ...hdr, 'Content-Type': 'application/json' }, body: '{}' }).then((r) => r.json()).catch(() => null);
+      if (dir === 'dg') return publier(user.email);
+    }
+    return json({ erreur: 'non_autorise' }, 403);
+  }
   const chef = moi[0].role === 'administrateur';
 
   const db = (path: string) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: hdr }).then((r) => r.json());
@@ -177,16 +197,7 @@ Deno.serve(async (req) => {
       return json({ ok: true, envoyes, echecs });
     }
 
-    case 'publier_site': {
-      if (!GITHUB) return json({ ok: true, mode: 'automatique' });
-      const r = await fetch(`https://api.github.com/repos/${DEPOT}/actions/workflows/deploy.yml/dispatches`, {
-        method: 'POST', headers: { Authorization: `Bearer ${GITHUB}`, Accept: 'application/vnd.github+json', 'User-Agent': 'crf-admin', 'X-GitHub-Api-Version': '2022-11-28' },
-        body: JSON.stringify({ ref: 'main' }),
-      });
-      if (!r.ok) return json({ erreur: 'publication_impossible' }, 502);
-      await journal('site_publie', 'crfperfection.pro', { par: user.email });
-      return json({ ok: true, mode: 'immediat' });
-    }
+    case 'publier_site': return publier(user.email);
 
     case 'equipe_liste': {
       const membres = await fetch(`${SUPABASE_URL}/rest/v1/admins?select=user_id,email,nom,role,created_at&order=created_at`, { headers: svc }).then((r) => r.json());

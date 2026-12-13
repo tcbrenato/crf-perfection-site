@@ -45,6 +45,7 @@ export function FormationCard({ f, selected, onToggle }: { f: Formation; selecte
         <span className="fcard__cible">{f.cible}</span>
       </div>
       <h3 className="fcard__title" id={`${id}-t`}>{f.intitule}</h3>
+      {f.cadre && <p className="fcard__cadre">{f.cadre}</p>}
       <EtatFormation f={f} lang={lang} />
       <ul className="pills" aria-label={tr('Informations clés', 'Key information')}>
         <li><Clock aria-hidden="true" />{f.duree}</li>

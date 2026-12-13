@@ -2,23 +2,23 @@
  * English version of the 2027 catalogue: families, filters, context (Word Parts 2 and 3) and the
  * `formationsEn` list (each course with its translated fields). Faithful translation, no data added.
  */
-import { FORMATIONS, type Famille, type Formation, type Profil, type Format, type Session } from '../catalogue';
+import { FORMATIONS, SURCHARGES, type Famille, type Formation, type Profil, type Format, type Session } from '../catalogue';
 import { FORMATIONS_EN } from './formations';
 import { FICHES_EN } from './fiches';
 
 export const FAMILLES_EN: Record<Famille, { nom: string; court: string; intro: string; detail?: string }> = {
   T: {
-    nom: 'À la carte catalogue', court: 'Catalogue T', intro: 'Five courses for five target groups.',
-    detail: 'Drawing on more than ten years of experience in large-scale training and executive development, CRF Perfection publishes its specialised 2027 catalogue, structured by decision-making profile: directors general, sales and marketing directors, human resources directors, other managers. AI applied to terminals, cyber-risk management and transformation leadership run across all of them.',
+    nom: 'Track 1 · Mini-COPAF courses', court: 'Track 1 · Mini-COPAF', intro: 'Courses in a mini-COPAF format, on fixed dates.',
+    detail: 'The T courses of the 2027 catalogue, and the courses of the AGPAOC 2027 programme delivered by CRF Perfection.',
   },
   W: { nom: 'Webinar modules', court: 'Webinars W', intro: 'Two one-day webinar modules.' },
   C: {
-    nom: 'COPAF series', court: 'COPAF series C', intro: 'Nine programmes stemming from COPAF 2026.',
+    nom: 'Track 2 · Flagship courses', court: 'Track 2 · Flagship', intro: 'Our flagship courses, stemming from COPAF 2026.',
     detail: 'Each programme builds on a COPAF 2026 session: maturity assessment, ROI, data governance, port calls, security, industrial cybersecurity, community system, cooperation.',
   },
   B: {
-    nom: 'Port project series', court: 'Tailor-made B', intro: 'Six tailor-made programmes.',
-    detail: 'Each programme addresses a type of project that African ports announce publicly: deep-water port, concessions, modernisation, dry ports, digital flows, decarbonisation.',
+    nom: 'Track 3 · Customised courses', court: 'Track 3 · Customised', intro: 'Courses requested by organisations, companies or institutions themselves.',
+    detail: 'CRF Perfection travels to the organisation, including in another country. The programmes below address projects that African ports announce publicly: deep-water port, concessions, modernisation, dry ports, digital flows, decarbonisation.',
   },
 };
 
@@ -38,20 +38,29 @@ export const FORMATS_EN: Record<Format, string> = {
 
 const LIEUX_EN: Record<string, string> = {
   'Dubaï': 'Dubai', Tanger: 'Tangier', 'En ligne': 'Online', Webinaire: 'Webinar', 'Émirats arabes unis': 'United Arab Emirates',
-  Maroc: 'Morocco', 'Sénégal': 'Senegal', Tanzanie: 'Tanzania', Kenya: 'Kenya',
+  Maroc: 'Morocco', 'Sénégal': 'Senegal', Tanzanie: 'Tanzania', Kenya: 'Kenya', Togo: 'Togo',
 };
 export const lieuEn = (v: string) => LIEUX_EN[v] ?? v;
 const sessionEn = (s: Session): Session => ({ ...s, ville: lieuEn(s.ville), pays: lieuEn(s.pays) });
 
+/** Course added from the admin panel: English fields typed there (French ones when left empty). */
+function ficheAjouteeEn(code: string) {
+  const x = SURCHARGES[code];
+  if (!x?.ajoutee) return undefined;
+  return {
+    objectif: x.objectif_en || x.objectif || null, format: x.format_en || x.format || null, public: x.public_cible_en || x.public_cible || null,
+    prerequis: x.prerequis_en || x.prerequis || null, contenu: (x.contenu_en?.length ? x.contenu_en : x.contenu ?? []).filter((l) => l.trim()),
+  };
+}
+
 /** Courses with English fields (titles, target groups, practical details, full sheets). */
 export const FORMATIONS_EN_LISTE: Formation[] = FORMATIONS.map((f) => {
   const c = FORMATIONS_EN[f.code];
-  const d = FICHES_EN[f.code];
+  const d = FICHES_EN[f.code] ?? ficheAjouteeEn(f.code);
   return {
     ...f,
     ...(d ?? {}),
-    intitule: c.intitule, cible: c.cible, duree: c.duree, lieu: c.lieu, periode: c.periode, cout: c.cout,
-    annonce: c.annonce ?? null,
+    ...(c ? { intitule: c.intitule, cible: c.cible, duree: c.duree, lieu: c.lieu, periode: c.periode, cout: c.cout, annonce: c.annonce ?? null, cadre: c.cadre ?? null } : {}),
     contenu: d?.contenu ?? f.contenu,
     sessions: f.sessions.map(sessionEn),
   };

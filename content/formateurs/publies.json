@@ -1,4 +1,19 @@
 {
  "seuil": 8,
- "profils": []
+ "profils": [
+  {
+   "bio": "VCVCVCVCVVCVCVCVCVCVCVC",
+   "nom": "RC PRO wash",
+   "pays": "BENIN",
+   "slug": "rc-pro-wash",
+   "photo": "/formateurs-photos/rc-pro-wash.png",
+   "titre": "CONSULTANT",
+   "langues": [
+    "Français"
+   ],
+   "domaines": [
+    "Cybersécurité et cyber-résilience"
+   ]
+  }
+ ]
 }

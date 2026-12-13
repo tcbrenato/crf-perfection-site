@@ -4,7 +4,7 @@ import { Download, Search, X, CalendarDays, List, ArrowRight } from 'lucide-reac
 import { Seo } from '@/lib/head';
 import { useSelection } from '@/lib/selection';
 import { FormationCard, inscriptionHref } from '@/components/FormationCard';
-import { CHIFFRES, type Famille, type Formation, type Profil, type Format } from '@content/catalogue';
+import { CHIFFRES, AXES, type Famille, type Formation, type Profil, type Format } from '@content/catalogue';
 import { useI18n } from '@/i18n';
 const PDF = '/catalogue/CRF_Perfection_Catalogue_Formation_2027.pdf';
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -52,8 +52,8 @@ export function Catalogue() {
         path={L('/catalogue-2027')}
         lang={lang}
         title={tr('Catalogue de formation 2027 : management portuaire, IA, cybersécurité', '2027 training catalogue: port management, AI, cybersecurity')}
-        description={tr(`Les ${CHIFFRES.formations} formations 2027 de CRF Perfection pour les autorités portuaires africaines : catalogue à la carte, webinaires, série COPAF et programmes sur mesure. Dates, lieux, coûts, inscription.`,
-          `CRF Perfection's ${CHIFFRES.formations} courses for 2027 for African port authorities: à la carte catalogue, webinars, COPAF series and tailor-made programmes. Dates, venues, costs, registration.`)}
+        description={tr(`Les ${CHIFFRES.formations} formations 2027 de CRF Perfection pour les autorités portuaires africaines : formations mini-COPAF, formations phares et formations personnalisées. Dates, lieux, coûts, inscription.`,
+          `CRF Perfection's ${CHIFFRES.formations} courses for 2027 for African port authorities: mini-COPAF courses, flagship courses and customised courses. Dates, venues, costs, registration.`)}
       />
 
       <section className="section section--dark on-dark cat-hero" aria-labelledby="cat-titre">
@@ -70,15 +70,15 @@ export function Catalogue() {
           <dl className="kpis">
             <div><dt>{tr('Formations', 'Courses')}</dt><dd>{CHIFFRES.formations}</dd></div>
             <div><dt>{tr('Villes', 'Cities')}</dt><dd>{CHIFFRES.lieux}</dd></div>
-            <div><dt>{tr('Familles', 'Families')}</dt><dd>{CHIFFRES.familles}</dd></div>
+            <div><dt>{tr('Axes', 'Tracks')}</dt><dd>{CHIFFRES.familles}</dd></div>
           </dl>
         </div>
       </section>
 
       <div className="catbar" role="search" aria-label={tr('Rechercher et filtrer le catalogue', 'Search and filter the catalogue')}>
         <div className="container catbar__inner">
-          <nav className="catbar__anchors" aria-label={tr('Familles de formations', 'Course families')}>
-            {(Object.keys(FAMILLES) as Famille[]).map((k) => <a key={k} href={`#${FAMILLES[k].ancre}`}>{FAMILLES[k].court}</a>)}
+          <nav className="catbar__anchors" aria-label={tr('Axes de formation', 'Training tracks')}>
+            {(AXES as Famille[]).map((k) => <a key={k} href={`#${FAMILLES[k].ancre}`}>{FAMILLES[k].court}</a>)}
             <a href="#calendrier">{tr('Calendrier', 'Calendar')}</a>
           </nav>
           <div className="catbar__filters">
@@ -136,7 +136,7 @@ export function Catalogue() {
             </div>
           </section>
 
-          {(Object.keys(FAMILLES) as Famille[]).map((k, i) => {
+          {(AXES as Famille[]).map((k, i) => {
             const fam = FAMILLES[k];
             const items = resultats.filter((f) => f.famille === k);
             return (
@@ -149,7 +149,7 @@ export function Catalogue() {
                     {k === 'B' && <p className="lead">{c.partie3.difference} {c.partie3.livraison}</p>}
                   </div>
                   {items.length === 0
-                    ? <p className="empty">{tr('Aucune formation de cette famille ne correspond aux filtres.', 'No course in this family matches the filters.')}</p>
+                    ? <p className="empty">{tr('Aucune formation de cet axe ne correspond aux filtres.', 'No course in this track matches the filters.')}</p>
                     : <div className="fgrid">{items.map((f) => <FormationCard key={f.code} f={f} selected={sel.has(f.code)} onToggle={() => sel.toggle(f.code)} />)}</div>}
 
                   {k === 'B' && (
