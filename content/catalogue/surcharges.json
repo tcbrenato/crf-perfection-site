@@ -787,8 +787,8 @@
   "lieu_en": "Tangier (Morocco)",
   "periode": "20–23 septembre 2027",
   "periode_en": "20–23 September 2027",
-  "cout": "4 000 € par participant",
-  "cout_en": "€4,000 per participant",
+  "cout": "3500 € par participant",
+  "cout_en": "€3500 per participant",
   "sessions": [
    {
     "fin": "2027-09-23",
@@ -800,7 +800,7 @@
   "tarifs": [
    {
     "libelle": "par participant",
-    "montant": 4000
+    "montant": 3500
    }
   ],
   "etat": "ouverte",

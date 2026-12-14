@@ -11,6 +11,7 @@
     "images": "node scripts/images.mjs",
     "catalogue": "node scripts/sync-catalogue.mjs",
     "formateurs": "node scripts/sync-formateurs.mjs",
+    "catalogue:pdf": "node scripts/sync-catalogue.mjs && node scripts/catalogue-pdf.mjs",
     "preview": "vite preview --outDir dist/client",
     "typecheck": "tsc --noEmit"
   },
