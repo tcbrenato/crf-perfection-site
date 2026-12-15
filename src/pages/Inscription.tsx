@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Users, Building2, MonitorPlay, Anchor, MessageCircleQuestion, Check, CheckCircle2, Download, ArrowLeft, ArrowRight, Search } from 'lucide-react';
 import { Seo } from '@/lib/head';
+import { Drapeau } from '@/components/Drapeau';
 import { useI18n, langDe, type Lang } from '@/i18n';
 import { FORMATIONS, FAMILLES, parCode, type Famille, type Formation } from '@content/catalogue';
 import { FORMATIONS_EN } from '@content/en/formations';
@@ -40,6 +41,10 @@ const TX = {
     merciSansMail: 'Merci. Notre équipe vous contacte sous 24 heures pour finaliser votre inscription (participants, tarifs et modalités).',
     pdf: 'Télécharger le récapitulatif (PDF)', autre: 'Faire une autre demande', catalogue: 'Retour au catalogue',
     resume: 'Votre sélection',
+    pharesEyebrow: 'Axe 1 · Formations phares 2027', pharesT: 'Inscrivez-vous en un clic', pharesD: 'Cochez une ou plusieurs formations, puis continuez : il ne reste que vos coordonnées.',
+    formation: 'Formation', jours: 'jours', choisie: 'Sélectionnée', choisir: 'Choisir',
+    autresFormules: 'Autres formules', autresD: 'Autre formation du catalogue, formation sur mesure, COPAF ou demande de proposition.',
+    continuerN: (n: number) => `Continuer avec ${n} formation${n > 1 ? 's' : ''}`,
   },
   en: {
     seoT: 'Course registration', seoD: 'Choose your CRF Perfection training option: open course, tailored in-house training, webinar or COPAF 2027. Our team will contact you within 24 hours.',
@@ -65,6 +70,10 @@ const TX = {
     merciSansMail: 'Thank you. Our team will contact you within 24 hours to finalise your registration (participants, fees and arrangements).',
     pdf: 'Download the summary (PDF)', autre: 'Make another request', catalogue: 'Back to the catalogue',
     resume: 'Your selection',
+    pharesEyebrow: 'Track 1 · Flagship courses 2027', pharesT: 'Register in one click', pharesD: 'Tick one or more courses, then continue: only your contact details remain.',
+    formation: 'Course', jours: 'days', choisie: 'Selected', choisir: 'Select',
+    autresFormules: 'Other options', autresD: 'Another catalogue course, tailored training, COPAF or a request for a proposal.',
+    continuerN: (n: number) => `Continue with ${n} course${n > 1 ? 's' : ''}`,
   },
 };
 
@@ -81,6 +90,16 @@ const VIDE: Etat = { formule: '', codes: [], nb: '', theme: '', nom: '', fonctio
 
 const titreDe = (f: Formation, lang: Lang) => (lang === 'en' ? FORMATIONS_EN[f.code].intitule : f.intitule);
 const detailDe = (f: Formation, lang: Lang) => { const e = FORMATIONS_EN[f.code]; return lang === 'en' ? `${e.periode} · ${e.lieu}` : `${f.periode} · ${f.lieu}`; };
+/** Formations phares (axe 1), dans l'ordre du calendrier, avec les titres courts de la brochure. */
+const PHARES = FORMATIONS.filter((f) => f.famille === 'T');
+const COURTS: Record<string, string> = {
+  T1: 'Piloter un port technologique', T3: 'Marketing portuaire et attractivité commerciale', T2: 'Cyber-résilience portuaire',
+  T4: 'Talents et métiers portuaires face à l’IA', T6: 'Dossier d’investissement et ROI d’un projet technologique',
+};
+const courtDe = (f: Formation, lang: Lang) => (lang === 'en' ? FORMATIONS_EN[f.code].intitule.split(':')[0].trim() : COURTS[f.code] ?? f.intitule.split(' : ')[0]);
+const ISO: Record<string, string> = { 'Émirats arabes unis': 'ae', Sénégal: 'sn', Maroc: 'ma', Togo: 'tg', 'Côte d’Ivoire': 'ci', Nigéria: 'ng' };
+const moisDe = (d: string, lang: Lang) => new Date(`${d}T12:00:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { month: 'long' });
+const estPhare = (c: string) => PHARES.some((f) => f.code === c);
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function Inscription() {
@@ -89,6 +108,8 @@ export function Inscription() {
   const [params] = useSearchParams();
   const [e, setE] = useState<Etat>(VIDE);
   const [step, setStep] = useState(0);
+  /** Vrai quand on passe directement des formations phares aux coordonnées. */
+  const rapide = e.formule === 'inter' && e.codes.length > 0 && e.codes.every(estPhare);
   const [q, setQ] = useState('');
   const [err, setErr] = useState('');
   const [sending, setSending] = useState(false);
@@ -105,7 +126,8 @@ export function Inscription() {
       const fam = parCode(codes[0])!.famille;
       const formule: Formule = fam === 'B' ? 'sur_mesure' : fam === 'W' ? 'webinaire' : 'inter';
       base = { ...base, formule, codes: formule === 'sur_mesure' ? [] : codes, theme: formule === 'sur_mesure' ? codes.map((c) => `${c} · ${titreDe(parCode(c)!, langDe(window.location.pathname))}`).join('\n') : base.theme };
-      setStep(1);
+      // Formations phares : on reste sur le premier écran, la formation est déjà cochée
+      setStep(codes.every(estPhare) ? 0 : 1);
     } else if (f && ORDRE.includes(f)) {
       base = { ...base, formule: f };
       // ?offre=<slug> : préremplit « Thème ou besoin » avec l'offre concernée (page d'offre, expert…)
@@ -132,7 +154,15 @@ export function Inscription() {
     if (s === 2 && !e.consentement) return t.erreurs.consent;
     return '';
   };
-  const suivant = () => { const m = valider(step); setErr(m); if (!m) { setStep(step + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
+  const suivant = () => { const m = valider(step); setErr(m); if (!m) { setStep(step === 0 && rapide ? 2 : step + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
+  const basculerPhare = (code: string) => {
+    setErr('');
+    setE((x) => {
+      const garde = x.formule === 'inter' ? x.codes : [];
+      return { ...x, formule: 'inter', codes: garde.includes(code) ? garde.filter((c) => c !== code) : [...garde, code] };
+    });
+  };
+  const nbPhares = e.formule === 'inter' ? e.codes.filter(estPhare).length : 0;
 
   const envoyer = async () => {
     const m = valider(2); setErr(m); if (m) return;
@@ -200,8 +230,31 @@ export function Inscription() {
                 <label className="hp" aria-hidden="true">Site web <input tabIndex={-1} autoComplete="off" value={e.site_web} onChange={(x) => up({ site_web: x.target.value })} /></label>
 
                 {step === 0 && (
+                  <fieldset className="ins__phares">
+                    <legend><span className="ins__rappel">{t.pharesEyebrow}</span><strong className="ins__h">{t.pharesT}</strong><span className="muted">{t.pharesD}</span></legend>
+                    {PHARES.map((f, i) => {
+                      const s0 = f.sessions[0]; const on = e.formule === 'inter' && e.codes.includes(f.code); const ferme = fermee(f) && !on;
+                      return (
+                        <label key={f.code} className={`ins__phare${on ? ' is-checked' : ''}${ferme ? ' is-ferme' : ''}`}>
+                          <input type="checkbox" checked={on} disabled={ferme} onChange={() => basculerPhare(f.code)} />
+                          <span className="ins__pnum" aria-hidden="true">{i + 1}</span>
+                          <span className="ins__ptext">
+                            <span className="ins__pform">{t.formation} {i + 1}{s0 && <> · {moisDe(s0.debut, lang)}</>}</span>
+                            <strong>{courtDe(f, lang)}</strong>
+                            <span className="ins__plieu">{s0 && ISO[s0.pays] && <Drapeau code={ISO[s0.pays]} nom={s0.pays} />}<b>{s0?.ville}</b> · {lang === 'en' ? FORMATIONS_EN[f.code].periode : f.periode} · {f.jours} {t.jours}</span>
+                            <span className="ins__pcible">{lang === 'en' ? FORMATIONS_EN[f.code].cible : f.cible}</span>
+                            {f.etat !== 'ouverte' && <em className={`etat-formation__badge etat-formation__badge--${f.etat}`}>{ETATS[f.etat][lang]}</em>}
+                          </span>
+                          <span className="ins__pcheck"><Check aria-hidden="true" /><span>{on ? t.choisie : t.choisir}</span></span>
+                        </label>
+                      );
+                    })}
+                    {nbPhares > 0 && <button type="submit" className="btn btn--primary ins__pgo">{t.continuerN(nbPhares)} <ArrowRight aria-hidden="true" /></button>}
+                  </fieldset>
+                )}
+                {step === 0 && (
                   <fieldset className="ins__formules">
-                    <legend className="sr-only">{t.etapes[0]}</legend>
+                    <legend><strong className="ins__h">{t.autresFormules}</strong> <span className="muted">{t.autresD}</span></legend>
                     {ORDRE.map((f) => {
                       const Icon = ICONES[f];
                       return (
@@ -264,8 +317,10 @@ export function Inscription() {
                 {step === 2 && (
                   <div className="ins__step">
                     {choisies.length > 0 && (
-                      <div className="ins__resume"><span>{t.resume}</span>{choisies.map((f) => <span key={f.code} className="code code--navy">{f.code}</span>)}</div>
+                      <div className="ins__resume"><span>{t.resume}</span>{choisies.map((f) => <span key={f.code} className="ins__chip"><span className="code code--navy">{f.code}</span> {estPhare(f.code) ? courtDe(f, lang) : titreDe(f, lang)}</span>)}</div>
                     )}
+                    {rapide && <label className="field field--block ins__nb"><span>{t.nb}</span>
+                      <input type="number" min={1} max={500} inputMode="numeric" value={e.nb} onChange={(x) => up({ nb: x.target.value })} /></label>}
                     <div className="form-grid">
                       {([['nom', t.nom, 'name', 'text', true], ['fonction', t.fonction, 'organization-title', 'text', false], ['organisation', t.organisation, 'organization', 'text', true],
                         ['pays', t.pays, 'country-name', 'text', false], ['email', t.email, 'email', 'email', true], ['telephone', t.tel, 'tel', 'tel', false]] as const).map(([k, lab, ac, ty, req]) => (
@@ -282,7 +337,7 @@ export function Inscription() {
 
                 {err && <p className="error" role="alert">{err}</p>}
                 <div className="form__nav">
-                  {step > 0 && <button type="button" className="btn btn--outline" onClick={() => { setErr(''); setStep(step - 1); }}><ArrowLeft aria-hidden="true" /> {t.retour}</button>}
+                  {step > 0 && <button type="button" className="btn btn--outline" onClick={() => { setErr(''); setStep(step === 2 && rapide ? 0 : step - 1); }}><ArrowLeft aria-hidden="true" /> {t.retour}</button>}
                   <button type="submit" className="btn btn--primary" disabled={sending}>
                     {step < 2 ? <>{t.continuer} <ArrowRight aria-hidden="true" /></> : sending ? t.envoi : t.envoyer}
                   </button>

@@ -251,12 +251,41 @@ a.npanel:hover { background: var(--c-navy-800); }
 .ins__num { display: grid; gap: 4px; }
 .ins__num span { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); font-weight: 700; }
 .ins__num strong { font-size: var(--fs-2xl); letter-spacing: 0.04em; color: var(--c-navy); }
+.ins__phares { border: 0; padding: 0; margin: 0 0 var(--s-3); display: grid; gap: var(--s-2); }
+.ins__phares legend, .ins__formules legend { display: grid; gap: 4px; margin-bottom: var(--s-2); padding: 0; }
+.ins__phare {
+  position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: var(--s-2); align-items: center; cursor: pointer;
+  padding: var(--s-2) var(--s-3); border: 1.5px solid var(--border); border-radius: 18px; background: var(--c-white);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+.ins__phare:hover { border-color: var(--c-navy-200); transform: translateY(-2px); }
+.ins__phare input { position: absolute; opacity: 0; pointer-events: none; }
+.ins__phare:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ins__phare.is-ferme { opacity: 0.55; cursor: not-allowed; }
+.ins__pnum { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--c-navy); color: var(--c-white); font-weight: 800; font-size: 1.35rem; flex: none; }
+.ins__ptext { display: grid; gap: 3px; min-width: 0; }
+.ins__pform { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-bordeaux); }
+.ins__ptext strong { font-size: var(--fs-base); line-height: 1.3; }
+.ins__plieu { font-size: var(--fs-sm); }
+.ins__plieu .drapeau { display: inline-block; vertical-align: -0.15em; width: 22px; height: auto; margin-right: 0.35em; border-radius: 2px; box-shadow: 0 0 0 1px var(--border); }
+.ins__pcible { color: var(--text-muted); font-size: var(--fs-sm); }
+.ins__pcheck { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.45em 0.9em; border-radius: var(--radius-pill); border: 1.5px solid var(--c-navy-200); font-weight: 700; font-size: var(--fs-sm); color: var(--c-navy); white-space: nowrap; }
+.ins__pcheck svg { width: 16px; height: 16px; }
+.ins__phare:not(.is-checked) .ins__pcheck svg { display: none; }
+.ins__phare.is-checked { border-color: var(--c-navy); box-shadow: inset 0 0 0 1px var(--c-navy); background: var(--bg-light); }
+.ins__phare.is-checked .ins__pcheck { background: var(--c-bordeaux); border-color: var(--c-bordeaux); color: var(--c-white); }
+.ins__pgo { justify-self: end; position: sticky; bottom: var(--s-2); z-index: 2; box-shadow: 0 8px 24px rgb(0 0 0 / 0.18); }
+.ins__chip { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.25em 0.7em 0.25em 0.25em; border: 1px solid var(--border); border-radius: var(--radius-pill); color: var(--text); font-weight: 600; }
 .ins-hero { padding-block: clamp(3.5rem, 2.5rem + 3vw, 5.5rem); }
 @media (max-width: 640px) {
   .ins__label { display: none; }
   .ins__steps li.is-current .ins__label { display: inline; }
   .ins__formule { grid-template-columns: auto 1fr; }
   .ins__check { display: none; }
+  .ins__phare { grid-template-columns: auto 1fr; padding: var(--s-2); }
+  .ins__pnum { width: 40px; height: 40px; font-size: 1.1rem; }
+  .ins__pcheck { grid-column: 1 / -1; justify-self: stretch; justify-content: center; }
+  .ins__pgo { justify-self: stretch; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .ins__step, .ins__formules, .ins__done { animation: entree 0.45s var(--ease) both; }
