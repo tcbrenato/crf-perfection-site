@@ -32,6 +32,10 @@ export interface Organisation {
   id: string; nom: string; type: string | null; pays: string | null; bloc_linguistique: string | null; email: string | null; autres_emails: string | null; telephone: string | null;
   site_web: string | null; statut_email: string | null; verification: string | null; copaf: string | null; prospect: string | null; source: string | null; notes: string | null; com_organisation_id: number | null;
 }
+export interface Adhesion { organisation_id: string; association_id: string; qualite: string | null; source: string | null }
+const QUALITES = ['Membre titulaire', 'Membre associé', 'Membre observateur', 'Port géré'];
+/** Nom court d’une association : « AGPAOC / PMAWCA (…) » → « AGPAOC ». */
+const sigle = (o: Organisation | undefined) => (o ? o.nom.split(/\s[(/—]/)[0].trim() : '?');
 interface Exclusion { email: string; contact_id: string | null; nom: string | null; organisation: string | null; motif: string; detail: string | null; nb_avis: number | null; dernier_avis: string | null; present_dans: string | null; source: string | null; ajoute_par: string | null; created_at: string }
 interface AVerifier { id: number; type: string; contact_id: string | null; nom: string | null; organisation: string | null; valeur: string | null; proposition: string | null; detail: string | null; sources: string | null; decision: string | null; traite_par: string | null; traite_le: string | null }
 
@@ -65,6 +69,7 @@ export function Carnet({ vue, allerSuivi }: { vue: VueCarnet; allerSuivi: () => 
   const [orgs, setOrgs] = useState<Organisation[]>([]);
   const [exclus, setExclus] = useState<Exclusion[]>([]);
   const [aVerifier, setAVerifier] = useState<AVerifier[]>([]);
+  const [adhesions, setAdhesions] = useState<Adhesion[]>([]);
   const [charge, setCharge] = useState(false);
   const [erreur, setErreur] = useState('');
   const [fiche, setFiche] = useState<string | 'nouveau' | null>(null);
@@ -72,18 +77,19 @@ export function Carnet({ vue, allerSuivi }: { vue: VueCarnet; allerSuivi: () => 
 
   const recharger = useCallback(async () => {
     try {
-      const [c, o, e, v] = await Promise.all([
+      const [c, o, e, v, a] = await Promise.all([
         db.get<Contact[]>('crm_contacts?select=*&order=nom.asc.nullslast'), db.get<Organisation[]>('crm_organisations?select=*&order=nom.asc'),
         db.get<Exclusion[]>('crm_exclusions?select=*&order=created_at.desc'), db.get<AVerifier[]>('crm_a_verifier?select=*&order=id.asc'),
+        db.get<Adhesion[]>('crm_adhesions?select=organisation_id,association_id,qualite,source'),
       ]);
-      setContacts(c); setOrgs(o); setExclus(e); setAVerifier(v); setErreur('');
+      setContacts(c); setOrgs(o); setExclus(e); setAVerifier(v); setAdhesions(a); setErreur('');
     } catch (x) { setErreur((x as Error).message); } finally { setCharge(true); }
   }, []);
   useEffect(() => { recharger(); }, [recharger]);
 
   const exclusSet = useMemo(() => new Set(exclus.map((e) => e.email.toLowerCase())), [exclus]);
   const orgParId = useMemo(() => new Map(orgs.map((o) => [o.id, o])), [orgs]);
-  const commun = { contacts, orgs, exclusSet, orgParId, charge };
+  const commun = { contacts, orgs, exclusSet, orgParId, adhesions, charge };
 
   return (
     <>
@@ -93,12 +99,12 @@ export function Carnet({ vue, allerSuivi }: { vue: VueCarnet; allerSuivi: () => 
       {vue === 'verifier' && <Verifier items={aVerifier} charge={charge} ouvrir={setFiche} contacts={contacts} recharger={recharger} />}
       {vue === 'exclusions' && <Exclusions items={exclus} charge={charge} recharger={recharger} />}
       {fiche && <FicheContact key={fiche} id={fiche} {...commun} fermer={() => setFiche(null)} apres={recharger} allerSuivi={allerSuivi} ouvrirOrg={(id) => { setFiche(null); setFicheOrg(id); }} />}
-      {ficheOrg && <FicheOrganisation key={ficheOrg} id={ficheOrg} {...commun} fermer={() => setFicheOrg(null)} apres={recharger} allerSuivi={allerSuivi} ouvrirContact={(id) => { setFicheOrg(null); setFiche(id); }} />}
+      {ficheOrg && <FicheOrganisation key={ficheOrg} id={ficheOrg} {...commun} fermer={() => setFicheOrg(null)} apres={recharger} allerSuivi={allerSuivi} ouvrirContact={(id) => { setFicheOrg(null); setFiche(id); }} ouvrirOrg={setFicheOrg} />}
     </>
   );
 }
 
-type Commun = { contacts: Contact[]; orgs: Organisation[]; exclusSet: Set<string>; orgParId: Map<string, Organisation>; charge: boolean };
+type Commun = { contacts: Contact[]; orgs: Organisation[]; exclusSet: Set<string>; orgParId: Map<string, Organisation>; adhesions: Adhesion[]; charge: boolean };
 
 /* — Contacts — */
 function Contacts({ contacts, exclusSet, charge, ouvrir }: Commun & { ouvrir: (id: string) => void }) {
@@ -172,19 +178,23 @@ function Contacts({ contacts, exclusSet, charge, ouvrir }: Commun & { ouvrir: (i
 }
 
 /* — Organisations — */
-function Organisations({ orgs, contacts, charge, ouvrir }: Commun & { ouvrir: (id: string) => void }) {
-  const [f, setF] = useState({ q: '', pays: '', type: '' });
+function Organisations({ orgs, contacts, orgParId, adhesions, charge, ouvrir }: Commun & { ouvrir: (id: string) => void }) {
+  const [f, setF] = useState({ q: '', pays: '', type: '', asso: '' });
+  /** Associations ayant des membres, et pour chaque organisation ses associations. */
+  const assos = useMemo(() => unique(adhesions.map((a) => a.association_id)).map((id) => orgParId.get(id)).filter(Boolean) as Organisation[], [adhesions, orgParId]);
+  const assoDe = useMemo(() => { const m = new Map<string, string[]>(); adhesions.forEach((a) => m.set(a.organisation_id, [...(m.get(a.organisation_id) ?? []), a.association_id])); return m; }, [adhesions]);
+  const membresDe = useMemo(() => new Set(adhesions.filter((a) => a.association_id === f.asso).map((a) => a.organisation_id)), [adhesions, f.asso]);
   const nb = useMemo(() => { const m = new Map<string, number>(); contacts.forEach((c) => c.organisation_id && m.set(c.organisation_id, (m.get(c.organisation_id) ?? 0) + 1)); return m; }, [contacts]);
   const pays = useMemo(() => unique(orgs.map((o) => o.pays)), [orgs]);
   const parType = useMemo(() => { const n = new Map<string, number>(); orgs.forEach((o) => (!f.pays || o.pays === f.pays) && n.set(o.type ?? '', (n.get(o.type ?? '') ?? 0) + 1)); return { n, total: orgs.filter((o) => !f.pays || o.pays === f.pays).length }; }, [orgs, f.pays]);
   const liste = useMemo(() => {
     const q = f.q.trim().toLowerCase();
-    return orgs.filter((o) => (!f.pays || o.pays === f.pays) && (!f.type || o.type === f.type)
+    return orgs.filter((o) => (!f.pays || o.pays === f.pays) && (!f.type || o.type === f.type) && (!f.asso || membresDe.has(o.id))
       && (!q || [o.nom, o.pays, o.email, o.site_web, o.telephone, o.id].some((x) => x?.toLowerCase().includes(q))));
-  }, [orgs, f]);
+  }, [orgs, f, membresDe]);
   const exporter = () => telechargerCsv([
-    ['ID', 'Nom', 'Type', 'Pays', 'Bloc linguistique', 'E-mail', 'Autres e-mails', 'Téléphone', 'Site web', 'Statut e-mail', 'COPAF', 'Contacts', 'Notes'],
-    ...liste.map((o) => [o.id, o.nom, o.type, o.pays, o.bloc_linguistique, o.email, o.autres_emails, o.telephone, o.site_web, o.statut_email, o.copaf, nb.get(o.id) ?? 0, o.notes]),
+    ['ID', 'Nom', 'Type', 'Pays', 'Bloc linguistique', 'E-mail', 'Autres e-mails', 'Téléphone', 'Site web', 'Statut e-mail', 'COPAF', 'Associations', 'Contacts', 'Notes'],
+    ...liste.map((o) => [o.id, o.nom, o.type, o.pays, o.bloc_linguistique, o.email, o.autres_emails, o.telephone, o.site_web, o.statut_email, o.copaf, (assoDe.get(o.id) ?? []).map((i) => sigle(orgParId.get(i))).join(', '), nb.get(o.id) ?? 0, o.notes]),
   ], 'carnet-organisations.csv');
   return (
     <div className="adm-pile">
@@ -192,6 +202,7 @@ function Organisations({ orgs, contacts, charge, ouvrir }: Commun & { ouvrir: (i
         <button type="button" className="adm-btn adm-btn--primaire" onClick={() => ouvrir('nouveau')}><Plus aria-hidden="true" /> Nouvelle organisation</button>
         <label className="adm-recherche"><Search aria-hidden="true" /><input type="search" placeholder="Nom, pays, site, e-mail…" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} aria-label="Rechercher" /></label>
         <select value={f.pays} onChange={(e) => setF({ ...f, pays: e.target.value })} aria-label="Pays"><option value="">Tous les pays</option>{pays.map((s) => <option key={s}>{s}</option>)}</select>
+        <select value={f.asso} onChange={(e) => setF({ ...f, asso: e.target.value })} aria-label="Association"><option value="">Toutes les associations</option>{assos.map((a) => <option key={a.id} value={a.id}>{sigle(a)} — membres</option>)}</select>
         <button type="button" className="adm-btn adm-btn--clair" onClick={exporter}><FileDown aria-hidden="true" /> Exporter (Excel)</button>
       </div>
       <div className="crm-types" role="group" aria-label="Types d’organisation">
@@ -213,6 +224,8 @@ function Organisations({ orgs, contacts, charge, ouvrir }: Commun & { ouvrir: (i
               <span>{o.pays || 'Pays à renseigner'}</span>
               <span className="rh-carte__badges">
                 <span className="adm-badge adm-badge--neutre">{nb.get(o.id) ?? 0} contact{(nb.get(o.id) ?? 0) > 1 ? 's' : ''}</span>
+                {(assoDe.get(o.id) ?? []).map((i) => <span key={i} className="adm-badge adm-badge--info">{sigle(orgParId.get(i))}</span>)}
+                {adhesions.some((a) => a.association_id === o.id) && <span className="adm-badge adm-badge--neutre">{adhesions.filter((a) => a.association_id === o.id).length} membres</span>}
                 {o.copaf?.startsWith('Oui') && <span className="adm-badge adm-badge--info">COPAF</span>}
                 {o.com_organisation_id && <span className="adm-badge adm-badge--succes">Au suivi</span>}
               </span>
@@ -329,7 +342,7 @@ function FicheContact({ id, contacts, orgs, exclusSet, orgParId, fermer, apres, 
 }
 
 /* — Fiche organisation — */
-function FicheOrganisation({ id, orgs, contacts, exclusSet, fermer, apres, allerSuivi, ouvrirContact }: Commun & { id: string | 'nouveau'; fermer: () => void; apres: () => Promise<void>; allerSuivi: () => void; ouvrirContact: (id: string) => void }) {
+function FicheOrganisation({ id, orgs, contacts, exclusSet, orgParId, adhesions, fermer, apres, allerSuivi, ouvrirContact, ouvrirOrg }: Commun & { id: string | 'nouveau'; fermer: () => void; apres: () => Promise<void>; allerSuivi: () => void; ouvrirContact: (id: string) => void; ouvrirOrg: (id: string) => void }) {
   const o = id === 'nouveau' ? null : orgs.find((x) => x.id === id) ?? null;
   const [b, setB] = useState<Partial<Organisation>>(o ?? { type: 'À qualifier' });
   const [msg, setMsg] = useState('');
@@ -337,6 +350,23 @@ function FicheOrganisation({ id, orgs, contacts, exclusSet, fermer, apres, aller
   useEchap(fermer);
   const champ = (k: keyof Organisation) => ({ value: (b[k] as string | null) ?? '', onChange: (e: { target: { value: string } }) => setB({ ...b, [k]: e.target.value }) });
   const membres = o ? contacts.filter((c) => c.organisation_id === o.id) : [];
+  /** Membres de cette association (ports…), et associations dont elle est membre. */
+  const parNom = (a: Organisation | undefined, b2: Organisation | undefined) => (a?.pays ?? '').localeCompare(b2?.pays ?? '', 'fr') || (a?.nom ?? '').localeCompare(b2?.nom ?? '', 'fr');
+  const ports = o ? adhesions.filter((a) => a.association_id === o.id).sort((x, y) => parNom(orgParId.get(x.organisation_id), orgParId.get(y.organisation_id))) : [];
+  const affiliations = o ? adhesions.filter((a) => a.organisation_id === o.id) : [];
+  const candidats = orgs.filter((x) => (x.type === 'Association portuaire' || x.type === 'Association') && x.id !== o?.id && !affiliations.some((a) => a.association_id === x.id));
+  const [ajout, setAjout] = useState({ asso: '', qualite: 'Membre titulaire' });
+  const rattacher = async () => {
+    if (!o || !ajout.asso) return; setOccupe(true); setMsg('');
+    try { await db.post('crm_adhesions', { organisation_id: o.id, association_id: ajout.asso, qualite: ajout.qualite, source: 'Saisie dans le portail' }); setAjout({ ...ajout, asso: '' }); await apres(); }
+    catch (x) { setMsg((x as Error).message); } finally { setOccupe(false); }
+  };
+  const detacher = async (a: Adhesion) => {
+    if (!window.confirm(`Retirer « ${orgParId.get(a.organisation_id)?.nom} » de « ${sigle(orgParId.get(a.association_id))} » ?`)) return;
+    setOccupe(true); setMsg('');
+    try { await db.del(`crm_adhesions?organisation_id=eq.${encodeURIComponent(a.organisation_id)}&association_id=eq.${encodeURIComponent(a.association_id)}`); await apres(); }
+    catch (x) { setMsg((x as Error).message); } finally { setOccupe(false); }
+  };
   const enregistrer = async (e: FormEvent) => {
     e.preventDefault();
     if (!vide(b.nom)) { setMsg('Le nom est obligatoire.'); return; }
@@ -389,6 +419,24 @@ function FicheOrganisation({ id, orgs, contacts, exclusSet, fermer, apres, aller
           {msg && <p className={msg.startsWith('Ajouté') ? 'crm-ok' : 'adm-erreur'} role="status">{msg}</p>}
           <div className="adm-boutons"><button type="submit" className="adm-btn adm-btn--primaire" disabled={occupe}><Save aria-hidden="true" /> Enregistrer</button></div>
         </form>
+        {o && ports.length > 0 && <section className="com-bloc"><h3 className="crm-h3">{ports.length} membre{ports.length > 1 ? 's' : ''} de l’association</h3>
+          {QUALITES.map((q) => { const g = ports.filter((a) => (a.qualite ?? 'Membre titulaire') === q); return g.length ? (
+            <div key={q}><p className="adm-sous">{q.replace(/^(\S+) (\S+)$/, '$1s $2s')} ({g.length})</p><ul className="rh-demandes">{g.map((a) => { const m = orgParId.get(a.organisation_id); return (
+              <li key={a.organisation_id}><button type="button" className="rh-demandes__qui" onClick={() => ouvrirOrg(a.organisation_id)}><strong>{m?.nom ?? a.organisation_id}</strong><small>{[m?.pays, m?.type].filter(Boolean).join(' · ')}</small></button>
+                <button type="button" className="adm-icone" onClick={() => detacher(a)} disabled={occupe} aria-label={`Retirer ${m?.nom ?? ''} de l’association`}><Trash2 /></button></li>
+            ); })}</ul></div>) : null; })}
+        </section>}
+        {o && <section className="com-bloc"><h3 className="crm-h3">Associations dont elle est membre</h3>
+          {affiliations.length ? <ul className="rh-demandes">{affiliations.map((a) => (
+            <li key={a.association_id}><button type="button" className="rh-demandes__qui" onClick={() => ouvrirOrg(a.association_id)}><strong>{orgParId.get(a.association_id)?.nom ?? a.association_id}</strong><small>{[a.qualite, a.source].filter(Boolean).join(' · ')}</small></button>
+              <button type="button" className="adm-icone" onClick={() => detacher(a)} disabled={occupe} aria-label="Retirer de cette association"><Trash2 /></button></li>
+          ))}</ul> : <p className="adm-vide">Aucune association renseignée.</p>}
+          {candidats.length > 0 && <div className="adm-filtres">
+            <select value={ajout.asso} onChange={(e) => setAjout({ ...ajout, asso: e.target.value })} aria-label="Association"><option value="">Rattacher à une association…</option>{candidats.map((x) => <option key={x.id} value={x.id}>{x.nom}</option>)}</select>
+            <select value={ajout.qualite} onChange={(e) => setAjout({ ...ajout, qualite: e.target.value })} aria-label="Qualité">{QUALITES.map((q) => <option key={q}>{q}</option>)}</select>
+            <button type="button" className="adm-btn adm-btn--clair" onClick={rattacher} disabled={occupe || !ajout.asso}><Plus aria-hidden="true" /> Rattacher</button>
+          </div>}
+        </section>}
         {o && <section className="com-bloc"><h3 className="crm-h3">{membres.length} contact{membres.length > 1 ? 's' : ''} dans cette organisation</h3>
           {membres.length ? <ul className="rh-demandes">{membres.map((c) => (
             <li key={c.id}><button type="button" className="rh-demandes__qui" onClick={() => ouvrirContact(c.id)}><strong>{nomContact(c)}</strong><small>{[c.fonction, c.email, c.telephone].filter(Boolean).join(' · ')}</small></button></li>
