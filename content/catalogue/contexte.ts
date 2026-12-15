@@ -49,13 +49,14 @@ export const PARTIE3 = {
 
 /** « Pourquoi ce choix » des calendriers prévisionnels (Word), par lieu et période. */
 export const CALENDRIER_RAISONS = [
-  { periode: '25 mars', lieu: 'En ligne', sessions: 'W1 (webinaire)', raison: "Après l'Aïd al-Fitr (9–10 mars) : lance les inscriptions de Dubaï." },
-  { periode: '12–13 avril', lieu: 'Dubaï (Émirats arabes unis)', sessions: 'T1 · Directeurs généraux & Board', raison: "Après Ramadan et Pâques ; avant le congrès de Dakar (27–29 avril) et l'Aïd al-Adha (15–18 mai)." },
-  { periode: '4–6 mai', lieu: 'Dakar (Sénégal)', sessions: 'T3 · Directeurs commerciaux et marketing', raison: 'Juste après le congrès ports et logistique (27–29 avril) ; avant la Tabaski ; saison sèche.' },
-  { periode: 'Juin & juillet', lieu: 'En ligne & Maroc (Casablanca) pour T2', sessions: 'W2 (webinaire) ; T2 (22–23 juillet) · DSI', raison: 'Clôture budgétaire en Afrique de l\'Est et CAN 2027 (19 juin–17 juillet) : format en ligne pour le webinaire et déroulement de T2 juste après la CAN.' },
-  { periode: '20–23 sept.', lieu: 'Maroc (Casablanca)', sessions: 'T4 · DRH', raison: "Rentrée, hors vacances d'août ; Tanger Med comme terrain de visite." },
-  { periode: '27 sept.–1er oct.', lieu: 'Kenya (Mombasa)', sessions: 'C4, C6 (27–29), C5 (30 sept.–1er oct.) · Cadres techniques', raison: 'Saison sèche, après la CAN 2027 ; siège du secrétariat de la PMAESA.' },
-  { periode: '18–22 oct.', lieu: 'Dar es Salaam (Tanzanie)', sessions: 'C1, C3 (18–19), C8 (20–22) · Directions de pilotage', raison: 'Avant les pluies courtes ; à aligner sur le forum PMAESA 2027 (dates non publiées).' },
-  { periode: '8–9 nov.', lieu: 'Dubaï (Émirats arabes unis)', sessions: 'C9 · Directeurs généraux', raison: 'Climat favorable ; second rendez-vous des DG de l\'année.' },
-  { periode: '6–7 déc.', lieu: 'Zanzibar (Tanzanie)', sessions: 'C7 · Communauté portuaire (résidentiel)', raison: 'Saison sèche ; avant la haute saison touristique et la clôture budgétaire.' },
+  { periode: '12–14 avril', lieu: 'Dubaï (Émirats arabes unis)', sessions: 'T1 · Directeurs généraux, Board & autres cadres', raison: "Après le Ramadan, l'Aïd al-Fitr et Pâques." },
+  { periode: '24–27 mai', lieu: 'Dakar (Sénégal)', sessions: 'T3 · Directeurs commerciaux et marketing', raison: 'Après la Tabaski, le lundi de Pentecôte et le retour du Hajj.' },
+  { periode: '19 juin – 17 juillet', lieu: '—', sessions: 'Aucune formation', raison: 'CAN 2027.' },
+  { periode: '27–29 juillet', lieu: 'Casablanca (Maroc)', sessions: 'T2 · DSI (programme AGPAOC 2027)', raison: 'Dates du programme de formation AGPAOC 2027 ; après la CAN.' },
+  { periode: '30 août – 9 sept.', lieu: 'Dar es Salaam (Tanzanie)', sessions: 'C1 (30–31 août), C3 (2–3 sept.), C8 (7–9 sept.) · Directions de pilotage', raison: 'Après le Maouloud ; saison sèche.' },
+  { periode: '20–23 sept.', lieu: 'Casablanca (Maroc)', sessions: 'T4 · Directeurs des ressources humaines', raison: "Rentrée, hors vacances d'août." },
+  { periode: '5–14 oct.', lieu: 'Kenya (Mombasa)', sessions: 'C4 (5–7), C6 (12–14) · Cadres techniques', raison: 'Après les élections générales au Kenya ; jour férié du 11 octobre évité.' },
+  { periode: '20–22 oct.', lieu: 'Lomé (Togo)', sessions: 'T6 · Directeurs financiers, de la planification et des projets (programme AGPAOC 2027)', raison: 'Dates du programme de formation AGPAOC 2027.' },
+  { periode: '8–9 nov.', lieu: 'Dubaï (Émirats arabes unis)', sessions: 'C9 · Directeurs généraux', raison: 'Une semaine après la Toussaint ; second rendez-vous des DG de l’année.' },
+  { periode: '30 nov. – 7 déc.', lieu: 'Kenya (Mombasa), puis Zanzibar (Tanzanie)', sessions: 'C5 (30 nov.–1er déc.) · Cadres techniques ; C7 (6–7 déc.) · Communauté portuaire', raison: 'Avant les fêtes nationales des 9 et 12 décembre et la fin d’année.' },
 ];

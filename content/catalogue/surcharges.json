@@ -215,15 +215,15 @@
   "intitule_en": "Digital maturity assessment of a port: method, scoring and roadmap",
   "lieu": "Dar es Salaam (Tanzanie)",
   "lieu_en": "Dar es Salaam (Tanzania)",
-  "periode": "18–19 octobre 2027",
-  "periode_en": "18–19 October 2027",
+  "periode": "30–31 août 2027",
+  "periode_en": "30–31 August 2027",
   "cout": null,
   "cout_en": "On request",
   "sessions": [
    {
-    "fin": "2027-10-19",
+    "fin": "2027-08-31",
     "pays": "Tanzanie",
-    "debut": "2027-10-18",
+    "debut": "2027-08-30",
     "ville": "Dar es Salaam"
    }
   ],
@@ -299,15 +299,15 @@
   "intitule_en": "Port data governance: sovereignty, quality and sharing",
   "lieu": "Dar es Salaam (Tanzanie)",
   "lieu_en": "Dar es Salaam (Tanzania)",
-  "periode": "18–19 octobre 2027",
-  "periode_en": "18–19 October 2027",
+  "periode": "2–3 septembre 2027",
+  "periode_en": "2–3 September 2027",
   "cout": null,
   "cout_en": "On request",
   "sessions": [
    {
-    "fin": "2027-10-19",
+    "fin": "2027-09-03",
     "pays": "Tanzanie",
-    "debut": "2027-10-18",
+    "debut": "2027-09-02",
     "ville": "Dar es Salaam"
    }
   ],
@@ -341,15 +341,15 @@
   "intitule_en": "AI applied to port calls: forecasting ETAs and planning marine services",
   "lieu": "Kenya, Mombasa",
   "lieu_en": "Mombasa (Kenya)",
-  "periode": "27–29 septembre 2027",
-  "periode_en": "27–29 September 2027",
+  "periode": "5–7 octobre 2027",
+  "periode_en": "5–7 October 2027",
   "cout": null,
   "cout_en": "On request",
   "sessions": [
    {
-    "fin": "2027-09-29",
+    "fin": "2027-10-07",
     "pays": "Kenya",
-    "debut": "2027-09-27",
+    "debut": "2027-10-05",
     "ville": "Mombasa"
    }
   ],
@@ -383,15 +383,15 @@
   "intitule_en": "AI-enhanced port security: anomaly detection and video analytics",
   "lieu": "Kenya, Mombasa",
   "lieu_en": "Mombasa (Kenya)",
-  "periode": "30 septembre – 1er octobre 2027",
-  "periode_en": "30 September – 1 October 2027",
+  "periode": "30 novembre – 1er décembre 2027",
+  "periode_en": "30 November – 1 December 2027",
   "cout": null,
   "cout_en": "On request",
   "sessions": [
    {
-    "fin": "2027-10-01",
+    "fin": "2027-12-01",
     "pays": "Kenya",
-    "debut": "2027-09-30",
+    "debut": "2027-11-30",
     "ville": "Mombasa"
    }
   ],
@@ -425,15 +425,15 @@
   "intitule_en": "Cybersecurity of port industrial systems: cranes, gantries, TOS",
   "lieu": "Kenya, Mombasa",
   "lieu_en": "Mombasa (Kenya)",
-  "periode": "27–29 septembre 2027",
-  "periode_en": "27–29 September 2027",
+  "periode": "12–14 octobre 2027",
+  "periode_en": "12–14 October 2027",
   "cout": null,
   "cout_en": "On request",
   "sessions": [
    {
-    "fin": "2027-09-29",
+    "fin": "2027-10-14",
     "pays": "Kenya",
-    "debut": "2027-09-27",
+    "debut": "2027-10-12",
     "ville": "Mombasa"
    }
   ],
@@ -509,15 +509,15 @@
   "intitule_en": "Port community system and single window: design, govern, interconnect",
   "lieu": "Dar es Salaam (Tanzanie)",
   "lieu_en": "Dar es Salaam (Tanzania)",
-  "periode": "20–22 octobre 2027",
-  "periode_en": "20–22 October 2027",
+  "periode": "7–9 septembre 2027",
+  "periode_en": "7–9 September 2027",
   "cout": null,
   "cout_en": "On request",
   "sessions": [
    {
-    "fin": "2027-10-22",
+    "fin": "2027-09-09",
     "pays": "Tanzanie",
-    "debut": "2027-10-20",
+    "debut": "2027-09-07",
     "ville": "Dar es Salaam"
    }
   ],
@@ -687,15 +687,15 @@
   "intitule_en": "Port marketing and commercial attractiveness in the age of AI",
   "lieu": "Dakar (Sénégal)",
   "lieu_en": "Dakar (Senegal)",
-  "periode": "17–20 mai 2027",
-  "periode_en": "17–20 May 2027",
+  "periode": "24–27 mai 2027",
+  "periode_en": "24–27 May 2027",
   "cout": "3 000 € par participant",
   "cout_en": "€3,000 per participant",
   "sessions": [
    {
-    "fin": "2027-05-20",
+    "fin": "2027-05-27",
     "pays": "Sénégal",
-    "debut": "2027-05-17",
+    "debut": "2027-05-24",
     "ville": "Dakar"
    }
   ],

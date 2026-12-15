@@ -107,13 +107,14 @@ export const PARTIE3_EN = {
 };
 
 export const CALENDRIER_RAISONS_EN = [
-  { periode: '25 March', lieu: 'Online', sessions: 'W1 (webinar)', raison: 'After Eid al-Fitr (9–10 March): opens registrations for Dubai.' },
-  { periode: '12–13 April', lieu: 'Dubai (United Arab Emirates)', sessions: 'T1 · Directors general & Board', raison: 'After Ramadan and Easter; before the Dakar congress (27–29 April) and Eid al-Adha (15–18 May).' },
-  { periode: '4–6 May', lieu: 'Dakar (Senegal)', sessions: 'T3 · Sales and marketing directors', raison: 'Just after the ports and logistics congress (27–29 April); before Tabaski; dry season.' },
-  { periode: 'June & July', lieu: 'Online & Morocco (Casablanca) for T2', sessions: 'W2 (webinar); T2 (22–23 July) · IT directors', raison: 'Budget closing in East Africa and AFCON 2027 (19 June–17 July): online format for the webinar and T2 held just after AFCON.' },
-  { periode: '20–23 Sept.', lieu: 'Morocco (Casablanca)', sessions: 'T4 · HR directors', raison: 'Back to work, outside the August holidays; Tanger Med as a site visit.' },
-  { periode: '27 Sept.–1 Oct.', lieu: 'Kenya (Mombasa)', sessions: 'C4, C6 (27–29), C5 (30 Sept.–1 Oct.) · Technical managers', raison: 'Dry season, after AFCON 2027; home of the PMAESA secretariat.' },
-  { periode: '18–22 Oct.', lieu: 'Dar es Salaam (Tanzania)', sessions: 'C1, C3 (18–19), C8 (20–22) · Steering teams', raison: 'Before the short rains; to be aligned with the PMAESA 2027 forum (dates not published).' },
-  { periode: '8–9 Nov.', lieu: 'Dubai (United Arab Emirates)', sessions: 'C9 · Directors general', raison: 'Favourable climate; second meeting of the year for directors general.' },
-  { periode: '6–7 Dec.', lieu: 'Zanzibar (Tanzania)', sessions: 'C7 · Port community (residential)', raison: 'Dry season; before the peak tourist season and the budget closing.' },
+  { periode: '12–14 April', lieu: 'Dubai (United Arab Emirates)', sessions: 'T1 · Directors general, Board & other managers', raison: 'After Ramadan, Eid al-Fitr and Easter.' },
+  { periode: '24–27 May', lieu: 'Dakar (Senegal)', sessions: 'T3 · Sales and marketing directors', raison: 'After Tabaski, Whit Monday and the return from Hajj.' },
+  { periode: '19 June – 17 July', lieu: '—', sessions: 'No course', raison: 'AFCON 2027.' },
+  { periode: '27–29 July', lieu: 'Casablanca (Morocco)', sessions: 'T2 · IT directors (AGPAOC 2027 programme)', raison: 'Dates of the AGPAOC 2027 training programme; after AFCON.' },
+  { periode: '30 Aug. – 9 Sept.', lieu: 'Dar es Salaam (Tanzania)', sessions: 'C1 (30–31 Aug.), C3 (2–3 Sept.), C8 (7–9 Sept.) · Steering teams', raison: 'After Mawlid; dry season.' },
+  { periode: '20–23 Sept.', lieu: 'Casablanca (Morocco)', sessions: 'T4 · HR directors', raison: 'Back to work, outside the August holidays.' },
+  { periode: '5–14 Oct.', lieu: 'Kenya (Mombasa)', sessions: 'C4 (5–7), C6 (12–14) · Technical managers', raison: 'After the Kenyan general election; 11 October public holiday avoided.' },
+  { periode: '20–22 Oct.', lieu: 'Lomé (Togo)', sessions: 'T6 · Finance, planning and project directors (AGPAOC 2027 programme)', raison: 'Dates of the AGPAOC 2027 training programme.' },
+  { periode: '8–9 Nov.', lieu: 'Dubai (United Arab Emirates)', sessions: 'C9 · Directors general', raison: 'One week after All Saints’ Day; second meeting of the year for directors general.' },
+  { periode: '30 Nov. – 7 Dec.', lieu: 'Kenya (Mombasa), then Zanzibar (Tanzania)', sessions: 'C5 (30 Nov.–1 Dec.) · Technical managers; C7 (6–7 Dec.) · Port community', raison: 'Before the 9 and 12 December national holidays and the end of the year.' },
 ];
