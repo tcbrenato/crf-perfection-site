@@ -14,10 +14,10 @@ const aConvenir = 'To be agreed after the preliminary assessment';
 const surDevis = 'Quotation after preliminary assessment';
 
 export const FORMATIONS_EN: Record<string, FormationEN> = {
-  T1: { intitule: 'Steering a technology-driven port: strategy, governance, data, AI and performance', cible: 'Directors General, Board & other managers', duree: jours(2), lieu: 'Dubai (United Arab Emirates)', periode: '12–13 April 2027', cout: 'DG: €5,000 · Others: €4,000' },
+  T1: { intitule: 'Steering a technology-driven port: strategy, governance, data, AI and performance', cible: 'Directors General, Board & other managers', duree: jours(2), lieu: 'Dubai (United Arab Emirates)', periode: '12–13 April 2027', cout: parPart('€3,500') },
   T2: { intitule: 'Port cyber-resilience: prevent, manage the crisis, ensure continuity', cible: 'IT & Digital Directors', duree: jours(2), lieu: 'Casablanca (Morocco)', periode: '22–23 July 2027', cout: parPart('€4,000') },
-  T3: { intitule: 'Port marketing and commercial attractiveness in the age of AI', cible: 'Sales and marketing directors', duree: jours(3), lieu: 'Dakar (Senegal)', periode: '4–6 May 2027', cout: parPart('€4,000') },
-  T4: { intitule: 'Port talent and jobs in the face of AI and automation', cible: 'Human resources directors', duree: jours(2), lieu: 'Casablanca (Morocco)', periode: '20–21 September 2027', cout: parPart('€4,000') },
+  T3: { intitule: 'Port marketing and commercial attractiveness in the age of AI', cible: 'Sales and marketing directors', duree: jours(3), lieu: 'Dakar (Senegal)', periode: '4–6 May 2027', cout: parPart('€3,000') },
+  T4: { intitule: 'Port talent and jobs in the face of AI and automation', cible: 'Human resources directors', duree: jours(2), lieu: 'Casablanca (Morocco)', periode: '20–21 September 2027', cout: parPart('€3,000') },
   T5: { intitule: 'Running a digitalised port: data, AI and performance', cible: 'Other managers', duree: jours(3), lieu: 'Tangier (Morocco)', periode: '13–15 September 2027', cout: parPart('€4,000') },
   W1: { intitule: 'Shipping routes, geopolitical risks and hub strategy', cible: 'Directors general and sales directors', duree: jours(1), lieu: 'Online (webinar)', periode: '25 March 2027', cout: parPart('€2,000') },
   W2: { intitule: 'Decarbonisation and IMO compliance: getting ready', cible: 'Directors general and operations managers', duree: jours(1), lieu: 'Online (webinar)', periode: 'June 2027', cout: parPart('€2,000') },

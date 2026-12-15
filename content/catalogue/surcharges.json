@@ -595,8 +595,8 @@
   "lieu_en": "Dubai (United Arab Emirates)",
   "periode": "12–14 avril 2027",
   "periode_en": "12–14 April 2027",
-  "cout": "DG : 3 000 € · Autres : 4 000 €",
-  "cout_en": "DG: €5,000 · Others: €4,000",
+  "cout": "3 500 € par participant",
+  "cout_en": "€3,500 per participant",
   "sessions": [
    {
     "fin": "2027-04-14",
@@ -607,12 +607,8 @@
   ],
   "tarifs": [
    {
-    "libelle": "DG",
+    "libelle": "par participant",
     "montant": 3500
-   },
-   {
-    "libelle": "Autres participants",
-    "montant": 3000
    }
   ],
   "etat": "ouverte",
@@ -693,8 +689,8 @@
   "lieu_en": "Dakar (Senegal)",
   "periode": "17–20 mai 2027",
   "periode_en": "17–20 May 2027",
-  "cout": "4 000 € par participant",
-  "cout_en": "€4,000 per participant",
+  "cout": "3 000 € par participant",
+  "cout_en": "€3,000 per participant",
   "sessions": [
    {
     "fin": "2027-05-20",
@@ -706,7 +702,7 @@
   "tarifs": [
    {
     "libelle": "par participant",
-    "montant": 4000
+    "montant": 3000
    }
   ],
   "etat": "ouverte",
@@ -740,8 +736,8 @@
   "lieu_en": "Casablanca (Morocco)",
   "periode": "20–23 septembre 2027",
   "periode_en": "20–23 September 2027",
-  "cout": "4 000 € par participant",
-  "cout_en": "€4,000 per participant",
+  "cout": "3 000 € par participant",
+  "cout_en": "€3,000 per participant",
   "sessions": [
    {
     "fin": "2027-09-23",
@@ -753,7 +749,7 @@
   "tarifs": [
    {
     "libelle": "par participant",
-    "montant": 4000
+    "montant": 3000
    }
   ],
   "etat": "ouverte",
