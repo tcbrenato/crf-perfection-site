@@ -1,7 +1,7 @@
 import { ETATS, fermee } from '@/components/FormationCard';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Users, Building2, MonitorPlay, Anchor, MessageCircleQuestion, Check, CheckCircle2, Download, ArrowLeft, ArrowRight, Search } from 'lucide-react';
+import { Users, Building2, MonitorPlay, Anchor, MessageCircleQuestion, Check, CheckCircle2, Download, ArrowLeft, ArrowRight, Search, Plus, X, Phone, MessageCircle } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { Drapeau } from '@/components/Drapeau';
 import { useI18n, langDe, type Lang } from '@/i18n';
@@ -12,6 +12,10 @@ import { nomOffre } from '@content/offres';
 import { PROFILS } from '@content/formateurs';
 
 type Formule = 'inter' | 'sur_mesure' | 'webinaire' | 'copaf' | 'conseil';
+type Pec = 'organisation' | 'participant' | 'mixte' | 'a_definir';
+const PECS: Pec[] = ['organisation', 'participant', 'mixte', 'a_definir'];
+interface Participant { prenom: string; nom: string; fonction: string; email: string }
+const PART_VIDE: Participant = { prenom: '', nom: '', fonction: '', email: '' };
 
 const FN_URL = `${import.meta.env.VITE_SUPABASE_URL ?? ''}/functions/v1/inscription`;
 const BROUILLON = 'crf-inscription-v2';
@@ -36,7 +40,7 @@ const TX = {
     nom: 'Nom et prénom', fonction: 'Fonction', organisation: 'Entreprise ou organisation', pays: 'Pays', email: 'E-mail professionnel', tel: 'Téléphone', message: 'Message (facultatif)',
     obligatoire: 'champ obligatoire', consent: 'J’accepte que mes données soient utilisées pour traiter ma demande, conformément à la', politique: 'politique de confidentialité',
     continuer: 'Continuer', retour: 'Retour', envoyer: 'Envoyer ma demande', envoi: 'Envoi en cours…',
-    erreurs: { formule: 'Choisissez une formule.', formation: 'Choisissez au moins une formation.', coord: 'Renseignez votre nom, votre organisation et un e-mail valide.', consent: 'Merci d’accepter la politique de confidentialité.', envoi: 'L’envoi a échoué. Réessayez ou écrivez-nous à contact@crfperfection.pro.', limite: 'Trop de demandes depuis cette adresse. Réessayez dans une heure.' },
+    erreurs: { participant: 'L’e-mail d’un participant n’est pas valide.', suivi: 'L’e-mail de la personne qui suit l’inscription n’est pas valide.', formule: 'Choisissez une formule.', formation: 'Choisissez au moins une formation.', coord: 'Renseignez votre nom, votre organisation et un e-mail valide.', consent: 'Merci d’accepter la politique de confidentialité.', envoi: 'L’envoi a échoué. Réessayez ou écrivez-nous à contact@crfperfection.pro.', limite: 'Trop de demandes depuis cette adresse. Réessayez dans une heure.' },
     recu: 'Demande reçue', numero: 'Votre numéro de demande', merci: (e: string) => `Merci. Notre équipe vous contacte sous 24 heures pour finaliser votre inscription (participants, tarifs et modalités). Un récapitulatif est envoyé à ${e}.`,
     merciSansMail: 'Merci. Notre équipe vous contacte sous 24 heures pour finaliser votre inscription (participants, tarifs et modalités).',
     pdf: 'Télécharger le récapitulatif (PDF)', autre: 'Faire une autre demande', catalogue: 'Retour au catalogue',
@@ -45,6 +49,13 @@ const TX = {
     formation: 'Formation', jours: 'jours', choisie: 'Sélectionnée', choisir: 'Choisir',
     autresFormules: 'Autres formules', autresD: 'Autre formation du catalogue, formation sur mesure, COPAF ou demande de proposition.',
     continuerN: (n: number) => `Continuer avec ${n} formation${n > 1 ? 's' : ''}`,
+    inclus: { heb: 'Hébergement non inclus', tlIn: 'Transport local inclus', tlOut: 'Transport local non inclus' },
+    participantsT: 'Participants', participantsD: 'Indiquez les personnes à inscrire (vous pourrez compléter plus tard avec notre équipe).',
+    prenom: 'Prénom', nomP: 'Nom', emailP: 'E-mail', ajouter: 'Ajouter un participant', retirer: 'Retirer', maxParts: '30 participants au maximum par demande.',
+    pecT: 'Prise en charge des frais', pecs: { organisation: 'Par l’organisation (port, entreprise)', participant: 'Par le participant', mixte: 'Mixte', a_definir: 'À définir' } as Record<Pec, string>,
+    suiviCase: 'Une autre personne suit l’inscription (assistant·e, service formation, achats…)', suiviT: 'Personne qui suit l’inscription',
+    aideT: 'Avez-vous besoin d’aide ?', aideHeb: 'Pour l’hébergement (réservation d’hôtel)', aideVisa: 'Pour le visa (lettre d’invitation)',
+    contactT: 'Vous préférez appeler ?', contactD: 'Notre équipe répond à vos questions.', whatsapp: 'WhatsApp',
   },
   en: {
     seoT: 'Course registration', seoD: 'Choose your CRF Perfection training option: open course, tailored in-house training, webinar or COPAF 2027. Our team will contact you within 24 hours.',
@@ -65,7 +76,7 @@ const TX = {
     nom: 'Full name', fonction: 'Position', organisation: 'Company or organisation', pays: 'Country', email: 'Work email', tel: 'Phone', message: 'Message (optional)',
     obligatoire: 'required', consent: 'I agree that my data may be used to process my request, in accordance with the', politique: 'privacy policy',
     continuer: 'Continue', retour: 'Back', envoyer: 'Send my request', envoi: 'Sending…',
-    erreurs: { formule: 'Please choose an option.', formation: 'Please choose at least one course.', coord: 'Please enter your name, your organisation and a valid email.', consent: 'Please accept the privacy policy.', envoi: 'Sending failed. Please try again or email contact@crfperfection.pro.', limite: 'Too many requests from this address. Please try again in an hour.' },
+    erreurs: { participant: 'A participant’s email is not valid.', suivi: 'The follow-up contact’s email is not valid.', formule: 'Please choose an option.', formation: 'Please choose at least one course.', coord: 'Please enter your name, your organisation and a valid email.', consent: 'Please accept the privacy policy.', envoi: 'Sending failed. Please try again or email contact@crfperfection.pro.', limite: 'Too many requests from this address. Please try again in an hour.' },
     recu: 'Request received', numero: 'Your request number', merci: (e: string) => `Thank you. Our team will contact you within 24 hours to finalise your registration (participants, fees and arrangements). A summary has been sent to ${e}.`,
     merciSansMail: 'Thank you. Our team will contact you within 24 hours to finalise your registration (participants, fees and arrangements).',
     pdf: 'Download the summary (PDF)', autre: 'Make another request', catalogue: 'Back to the catalogue',
@@ -74,6 +85,13 @@ const TX = {
     formation: 'Course', jours: 'days', choisie: 'Selected', choisir: 'Select',
     autresFormules: 'Other options', autresD: 'Another catalogue course, tailored training, COPAF or a request for a proposal.',
     continuerN: (n: number) => `Continue with ${n} course${n > 1 ? 's' : ''}`,
+    inclus: { heb: 'Accommodation not included', tlIn: 'Local transport included', tlOut: 'Local transport not included' },
+    participantsT: 'Participants', participantsD: 'List the people to register (you can complete this later with our team).',
+    prenom: 'First name', nomP: 'Last name', emailP: 'Email', ajouter: 'Add a participant', retirer: 'Remove', maxParts: 'Up to 30 participants per request.',
+    pecT: 'Who pays the fees?', pecs: { organisation: 'The organisation (port, company)', participant: 'The participant', mixte: 'Shared', a_definir: 'To be decided' },
+    suiviCase: 'Someone else follows up on this registration (assistant, training or purchasing department…)', suiviT: 'Person following up the registration',
+    aideT: 'Do you need help?', aideHeb: 'With accommodation (hotel booking)', aideVisa: 'With the visa (invitation letter)',
+    contactT: 'Prefer to call?', contactD: 'Our team will answer your questions.', whatsapp: 'WhatsApp',
   },
 };
 
@@ -85,8 +103,17 @@ interface Etat {
   formule: Formule | ''; codes: string[]; nb: string; theme: string;
   nom: string; fonction: string; organisation: string; pays: string; email: string; telephone: string; message: string;
   consentement: boolean; site_web: string;
+  participants: Participant[]; prise_en_charge: Pec | ''; autreSuivi: boolean;
+  suivi_nom: string; suivi_fonction: string; suivi_email: string; suivi_telephone: string;
+  aide_hebergement: boolean; aide_visa: boolean;
 }
-const VIDE: Etat = { formule: '', codes: [], nb: '', theme: '', nom: '', fonction: '', organisation: '', pays: '', email: '', telephone: '', message: '', consentement: false, site_web: '' };
+const VIDE: Etat = {
+  formule: '', codes: [], nb: '', theme: '', nom: '', fonction: '', organisation: '', pays: '', email: '', telephone: '', message: '', consentement: false, site_web: '',
+  participants: [{ ...PART_VIDE }], prise_en_charge: '', autreSuivi: false, suivi_nom: '', suivi_fonction: '', suivi_email: '', suivi_telephone: '', aide_hebergement: false, aide_visa: false,
+};
+const EMAIL_OK = /^\S+@\S+\.\S+$/;
+/** Ce que comprend l'inscription (deck validé par la DG : hébergement non inclus ; transport local inclus pour T2 et T6, d'après le coût affiché). */
+const transportInclus = (f: Formation) => /transport local inclus/i.test(f.cout ?? '');
 
 const titreDe = (f: Formation, lang: Lang) => (lang === 'en' ? FORMATIONS_EN[f.code].intitule : f.intitule);
 const detailDe = (f: Formation, lang: Lang) => { const e = FORMATIONS_EN[f.code]; return lang === 'en' ? `${e.periode} · ${e.lieu}` : `${f.periode} · ${f.lieu}`; };
@@ -114,7 +141,7 @@ export function Inscription() {
   // Brouillon local + préremplissage (?code=T2,C6 ou ?formule=copaf)
   useEffect(() => {
     let base = VIDE;
-    try { const b = localStorage.getItem(BROUILLON); if (b) base = { ...VIDE, ...JSON.parse(b), consentement: false, site_web: '' }; } catch { /* ignore */ }
+    try { const b = localStorage.getItem(BROUILLON); if (b) { base = { ...VIDE, ...JSON.parse(b), consentement: false, site_web: '' }; if (!Array.isArray(base.participants) || !base.participants.length) base.participants = [{ ...PART_VIDE }]; } } catch { /* ignore */ }
     const codes = (params.get('code') ?? '').split(',').map((c) => c.trim().toUpperCase()).filter((c) => FORMATIONS.some((x) => x.code === c));
     if (base.formule === 'webinaire') base = { ...base, formule: 'inter', codes: [] };
     const f = params.get('formule') as Formule | null;
@@ -142,11 +169,19 @@ export function Inscription() {
     return fams.map((k) => ({ k, items: FORMATIONS.filter((f) => f.famille === k && (!n || norm(`${f.code} ${f.intitule} ${FORMATIONS_EN[f.code].intitule}`).includes(n))) }));
   }, [e.formule, q]);
   const choisies = e.codes.map(parCode).filter(Boolean) as Formation[];
+  /** Participants, prise en charge et suivi : pour les formations (pas pour la COPAF ni une demande de proposition). */
+  const avecParticipants = e.formule === 'inter' || e.formule === 'sur_mesure' || e.formule === 'webinaire';
+  /** Aide hébergement / visa : seulement pour une formation en présentiel hors de chez soi. */
+  const avecAide = e.formule === 'inter';
+  const nommes = e.participants.filter((x) => x.nom.trim());
+  const upPart = (i: number, p: Partial<Participant>) => setE((x) => ({ ...x, participants: x.participants.map((y, j) => (j === i ? { ...y, ...p } : y)) }));
 
   const valider = (s: number) => {
     if (s === 0 && !e.formule) return t.erreurs.formule;
     if (s === 1 && (e.formule === 'inter' || e.formule === 'webinaire') && e.codes.length === 0) return t.erreurs.formation;
-    if (s === 2 && (!e.nom.trim() || !e.organisation.trim() || !/^\S+@\S+\.\S+$/.test(e.email))) return t.erreurs.coord;
+    if (s === 2 && (!e.nom.trim() || !e.organisation.trim() || !EMAIL_OK.test(e.email))) return t.erreurs.coord;
+    if (s === 2 && avecParticipants && e.participants.some((x) => x.email.trim() && !EMAIL_OK.test(x.email.trim()))) return t.erreurs.participant;
+    if (s === 2 && avecParticipants && e.autreSuivi && e.suivi_email.trim() && !EMAIL_OK.test(e.suivi_email.trim())) return t.erreurs.suivi;
     if (s === 2 && !e.consentement) return t.erreurs.consent;
     return '';
   };
@@ -166,7 +201,15 @@ export function Inscription() {
     try {
       const r = await fetch(FN_URL, {
         method: 'POST', headers: { 'Content-Type': 'application/json', apikey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '' },
-        body: JSON.stringify({ ...e, nb_participants: e.nb ? Number(e.nb) : null, codes: e.formule === 'inter' || e.formule === 'webinaire' ? e.codes : [], langue: lang }),
+        body: JSON.stringify({
+          ...e, autreSuivi: undefined,
+          nb_participants: Math.max(e.nb ? Number(e.nb) : 0, avecParticipants ? nommes.length : 0) || null,
+          codes: e.formule === 'inter' || e.formule === 'webinaire' ? e.codes : [], langue: lang,
+          participants: avecParticipants ? nommes.map((x) => ({ prenom: x.prenom.trim(), nom: x.nom.trim(), fonction: x.fonction.trim(), email: x.email.trim() })) : [],
+          prise_en_charge: avecParticipants && e.prise_en_charge ? e.prise_en_charge : null,
+          ...(avecParticipants && e.autreSuivi ? {} : { suivi_nom: '', suivi_fonction: '', suivi_email: '', suivi_telephone: '' }),
+          aide_hebergement: avecAide && e.aide_hebergement, aide_visa: avecAide && e.aide_visa,
+        }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(String(d?.erreur ?? ''));
@@ -174,7 +217,8 @@ export function Inscription() {
       try { localStorage.removeItem(BROUILLON); } catch { /* ignore */ }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (x) {
-      setErr(String((x as Error).message).includes('trop_de_demandes') ? t.erreurs.limite : t.erreurs.envoi);
+      const m = String((x as Error).message);
+      setErr(m.includes('trop_de_demandes') ? t.erreurs.limite : m.includes('participant_invalide') ? t.erreurs.participant : t.erreurs.envoi);
     } finally { setSending(false); }
   };
 
@@ -239,6 +283,7 @@ export function Inscription() {
                             <strong>{courtDe(f, lang)}</strong>
                             <span className="ins__plieu">{s0 && ISO[s0.pays] && <Drapeau code={ISO[s0.pays]} nom={s0.pays} />}<b>{s0?.ville}</b> · {lang === 'en' ? FORMATIONS_EN[f.code].periode : f.periode} · {f.jours} {t.jours}</span>
                             <span className="ins__pcible">{lang === 'en' ? FORMATIONS_EN[f.code].cible : f.cible}</span>
+                            <span className="ins__pinclus"><span className={transportInclus(f) ? 'is-in' : ''}>{transportInclus(f) ? t.inclus.tlIn : t.inclus.tlOut}</span><span>{t.inclus.heb}</span></span>
                             {f.etat !== 'ouverte' && <em className={`etat-formation__badge etat-formation__badge--${f.etat}`}>{ETATS[f.etat][lang]}</em>}
                           </span>
                           <span className="ins__pcheck"><Check aria-hidden="true" /><span>{on ? t.choisie : t.choisir}</span></span>
@@ -281,6 +326,7 @@ export function Inscription() {
                                 <input type="checkbox" checked={e.codes.includes(f.code)} disabled={fermee(f) && !e.codes.includes(f.code)} onChange={() => up({ codes: e.codes.includes(f.code) ? e.codes.filter((c) => c !== f.code) : [...e.codes, f.code] })} />
                                 <span className="code code--navy">{f.code}</span>
                                 <span className="ins__itext"><strong>{titreDe(f, lang)}</strong><span>{detailDe(f, lang)}</span>
+                                  {estPhare(f.code) && <span className="ins__pinclus"><span className={transportInclus(f) ? 'is-in' : ''}>{transportInclus(f) ? t.inclus.tlIn : t.inclus.tlOut}</span><span>{t.inclus.heb}</span></span>}
                                   {f.etat !== 'ouverte' && <em className={`etat-formation__badge etat-formation__badge--${f.etat}`}>{ETATS[f.etat][lang]}</em>}</span>
                               </label>
                             ))}
@@ -326,6 +372,57 @@ export function Inscription() {
                       <label className="field field--block field--wide"><span>{e.formule === 'conseil' ? t.theme : t.message}</span>
                         <textarea rows={4} value={e.formule === 'conseil' ? e.theme : e.message} onChange={(x) => up(e.formule === 'conseil' ? { theme: x.target.value } : { message: x.target.value })} /></label>
                     </div>
+
+                    {avecParticipants && (
+                      <fieldset className="ins__bloc">
+                        <legend><strong className="ins__h">{t.participantsT}{nommes.length > 0 && <> ({nommes.length})</>}</strong> <span className="muted">{t.participantsD}</span></legend>
+                        {e.participants.map((p, i) => (
+                          <div key={i} className="ins__part">
+                            <span className="ins__pnum" aria-hidden="true">{i + 1}</span>
+                            {([['prenom', t.prenom, 'given-name', 'text'], ['nom', t.nomP, 'family-name', 'text'], ['fonction', t.fonction, 'organization-title', 'text'], ['email', t.emailP, 'email', 'email']] as const).map(([k, lab, ac, ty]) => (
+                              <label key={k} className="field field--block"><span>{lab}</span>
+                                <input type={ty} autoComplete={i === 0 ? ac : 'off'} value={p[k]} onChange={(x) => upPart(i, { [k]: x.target.value })} /></label>
+                            ))}
+                            {e.participants.length > 1 && <button type="button" className="ins__retirer" aria-label={`${t.retirer} ${i + 1}`} title={t.retirer}
+                              onClick={() => up({ participants: e.participants.filter((_, j) => j !== i) })}><X aria-hidden="true" /></button>}
+                          </div>
+                        ))}
+                        {e.participants.length < 30
+                          ? <button type="button" className="btn btn--outline btn--sm" onClick={() => up({ participants: [...e.participants, { ...PART_VIDE }] })}><Plus aria-hidden="true" /> {t.ajouter}</button>
+                          : <p className="muted">{t.maxParts}</p>}
+                      </fieldset>
+                    )}
+
+                    {avecParticipants && (
+                      <fieldset className="ins__bloc">
+                        <legend><strong className="ins__h">{t.pecT}</strong></legend>
+                        <div className="ins__pecs">
+                          {PECS.map((k) => (
+                            <label key={k} className={`ins__pec${e.prise_en_charge === k ? ' is-checked' : ''}`}>
+                              <input type="radio" name="pec" checked={e.prise_en_charge === k} onChange={() => up({ prise_en_charge: k })} /><span>{t.pecs[k]}</span></label>
+                          ))}
+                        </div>
+                        <label className="check"><input type="checkbox" checked={e.autreSuivi} onChange={(x) => up({ autreSuivi: x.target.checked })} /><span>{t.suiviCase}</span></label>
+                        {e.autreSuivi && (
+                          <div className="form-grid ins__suivi">
+                            <p className="ins__rappel field--wide">{t.suiviT}</p>
+                            {([['suivi_nom', t.nom, 'text'], ['suivi_fonction', t.fonction, 'text'], ['suivi_email', t.email, 'email'], ['suivi_telephone', t.tel, 'tel']] as const).map(([k, lab, ty]) => (
+                              <label key={k} className="field field--block"><span>{lab}</span>
+                                <input type={ty} autoComplete="off" value={e[k]} onChange={(x) => up({ [k]: x.target.value } as Partial<Etat>)} /></label>
+                            ))}
+                          </div>
+                        )}
+                      </fieldset>
+                    )}
+
+                    {avecAide && (
+                      <fieldset className="ins__bloc">
+                        <legend><strong className="ins__h">{t.aideT}</strong></legend>
+                        <label className="check"><input type="checkbox" checked={e.aide_hebergement} onChange={(x) => up({ aide_hebergement: x.target.checked })} /><span>{t.aideHeb}</span></label>
+                        <label className="check"><input type="checkbox" checked={e.aide_visa} onChange={(x) => up({ aide_visa: x.target.checked })} /><span>{t.aideVisa}</span></label>
+                      </fieldset>
+                    )}
+
                     <label className="check"><input type="checkbox" checked={e.consentement} onChange={(x) => up({ consentement: x.target.checked })} />
                       <span>{t.consent} <Link to={l('confidentialite')} target="_blank">{t.politique}</Link>. *</span></label>
                   </div>
@@ -339,6 +436,16 @@ export function Inscription() {
                   </button>
                 </div>
               </form>
+
+              <aside className="ins__contact" aria-label={t.contactT}>
+                <div><strong>{t.contactT}</strong> <span className="muted">{t.contactD}</span></div>
+                <div className="ins__contact-btns">
+                  {SITE.contact.whatsapp && <a className="btn btn--primary btn--sm" href={`https://wa.me/${SITE.contact.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener"><MessageCircle aria-hidden="true" /> {t.whatsapp}</a>}
+                  {SITE.contact.telephones.map((x) => (
+                    <a key={x.tel} className="btn btn--outline btn--sm" href={`tel:${x.tel}`}><Phone aria-hidden="true" /> {x.affiche} <span className="muted">· {x.libelle}</span></a>
+                  ))}
+                </div>
+              </aside>
             </>
           )}
         </div>

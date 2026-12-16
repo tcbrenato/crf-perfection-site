@@ -109,7 +109,7 @@ Deno.serve(async (req) => {
   });
 
   async function pdfDe(id: number) {
-    const [i] = await db(`inscriptions?id=eq.${Number(id)}&select=*,inscription_items(code,formations(intitule,intitule_en,lieu,lieu_en,periode,periode_en))`);
+    const [i] = await db(`inscriptions?id=eq.${Number(id)}&select=*,inscription_items(code,formations(intitule,intitule_en,lieu,lieu_en,periode,periode_en)),participants(prenom,nom,fonction,email)`);
     if (!i) return null;
     const lang = i.langue === 'en' ? 'en' : 'fr';
     const items = (i.inscription_items ?? []).map((it: any) => ({
@@ -118,7 +118,9 @@ Deno.serve(async (req) => {
     }));
     const d = { formule: i.formule ?? (i.type_demande === 'copaf' ? 'copaf' : i.type_demande === 'sur_mesure' ? 'sur_mesure' : 'inter'),
       nom: i.contact_nom, fonction: i.contact_fonction, organisation: i.organisation, pays: i.pays, email: i.contact_email, telephone: i.contact_telephone,
-      nb_participants: i.nb_participants_estime, theme: i.theme ?? i.besoins, message: i.message };
+      nb_participants: i.nb_participants_estime, theme: i.theme ?? i.besoins, message: i.message, participants: i.participants ?? [],
+      prise_en_charge: i.prise_en_charge, suivi_nom: i.suivi_nom, suivi_fonction: i.suivi_fonction, suivi_email: i.suivi_email, suivi_telephone: i.suivi_telephone,
+      aide_hebergement: i.aide_hebergement, aide_visa: i.aide_visa };
     return { nom: `CRF-Perfection-${i.numero}.pdf`, numero: i.numero as string, b64: await pdf(d, items, i.numero, lang) };
   }
 

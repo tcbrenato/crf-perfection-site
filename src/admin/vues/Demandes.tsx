@@ -120,6 +120,9 @@ function Fiche({ d, data, aller, fermer, actualiser }: { d: Demande; data: Donne
   const lignes: [string, React.ReactNode][] = ([
     ['Formule', formuleDe(d)],
     ['Participants (estimation)', d.nb_participants_estime ?? (d.participants.length || null)],
+    ['Prise en charge', d.prise_en_charge ? ({ organisation: 'Par l’organisation', participant: 'Par le participant', mixte: 'Mixte', a_definir: 'À définir' } as const)[d.prise_en_charge] : null],
+    ['Suivi de l’inscription', d.suivi_nom || d.suivi_email ? [d.suivi_nom, d.suivi_fonction, d.suivi_email, d.suivi_telephone].filter(Boolean).join(' · ') : null],
+    ['Aide demandée', [d.aide_hebergement && 'Hébergement', d.aide_visa && 'Visa'].filter(Boolean).join(', ') || null],
     ['Besoin exprimé', d.theme ?? d.besoins],
     ['Message', d.message],
     ['Type d’organisation', d.type_organisation],

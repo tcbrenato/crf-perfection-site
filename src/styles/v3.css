@@ -277,6 +277,34 @@ a.npanel:hover { background: var(--c-navy-800); }
 .ins__pgo { justify-self: end; position: sticky; bottom: var(--s-2); z-index: 2; box-shadow: 0 8px 24px rgb(0 0 0 / 0.18); }
 .ins__chip { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.25em 0.7em 0.25em 0.25em; border: 1px solid var(--border); border-radius: var(--radius-pill); color: var(--text); font-weight: 600; }
 .ins-hero { padding-block: clamp(3.5rem, 2.5rem + 3vw, 5.5rem); }
+.ins__pinclus { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.ins__pinclus span { display: inline-block; padding: 2px 9px; border-radius: var(--radius-pill); font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); background: var(--bg-light); border: 1px solid var(--border); }
+.ins__pinclus span.is-in { color: var(--c-navy); border-color: var(--c-navy-200); background: var(--c-white); }
+.ins__itext .ins__pinclus span { color: var(--text-muted); }
+.ins__itext .ins__pinclus span.is-in { color: var(--c-navy); }
+.ins__bloc { border: 0; border-top: 1px solid var(--border); padding: var(--s-3) 0 0; margin: 0; display: grid; gap: var(--s-2); }
+.ins__bloc legend { display: contents; }
+.ins__bloc > .ins__h, .ins__bloc legend .ins__h { display: block; }
+.ins__bloc > .btn { justify-self: start; }
+.ins__part { position: relative; display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)) auto; gap: var(--s-2); align-items: end; }
+.ins__part .ins__pnum { width: 32px; height: 32px; font-size: 0.95rem; align-self: end; margin-bottom: 8px; }
+.ins__retirer { width: 36px; height: 36px; margin-bottom: 6px; border-radius: 50%; border: 1px solid var(--border); background: var(--c-white); color: var(--text-muted); display: grid; place-items: center; cursor: pointer; }
+.ins__retirer:hover { color: var(--c-bordeaux); border-color: var(--c-bordeaux); }
+.ins__retirer svg { width: 16px; height: 16px; }
+.ins__pecs { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.ins__pec { display: inline-flex; align-items: center; gap: 0.5em; padding: 0.5em 1em; border: 1.5px solid var(--border); border-radius: var(--radius-pill); cursor: pointer; font-size: var(--fs-sm); font-weight: 600; }
+.ins__pec input { accent-color: var(--c-navy); }
+.ins__pec.is-checked { border-color: var(--c-navy); background: var(--bg-light); color: var(--c-navy); }
+.ins__suivi { padding: var(--s-2); border-radius: 12px; background: var(--bg-light); }
+.ins__contact { margin-top: var(--s-3); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); padding: var(--s-2) var(--s-3); border: 1px dashed var(--c-navy-200); border-radius: 16px; font-size: var(--fs-sm); }
+.ins__contact-btns { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.ins__contact-btns svg { width: 16px; height: 16px; }
+@media (max-width: 760px) {
+  .ins__part { grid-template-columns: auto 1fr 1fr; padding-bottom: var(--s-2); border-bottom: 1px dashed var(--border); }
+  .ins__part .ins__pnum { grid-row: span 2; align-self: start; margin: 0; }
+  .ins__retirer { position: absolute; top: 0; right: 0; margin: 0; }
+  .ins__part .field:nth-of-type(1) { grid-column: 2; }
+}
 @media (max-width: 640px) {
   .ins__label { display: none; }
   .ins__steps li.is-current .ins__label { display: inline; }

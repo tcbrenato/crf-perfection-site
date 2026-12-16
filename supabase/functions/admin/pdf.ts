@@ -15,6 +15,9 @@ export const T = {
     formations: 'Formation(s) demandée(s)', code: 'Code', intitule: 'Intitulé', dates: 'Dates et lieu', part: 'Participants (estimation)',
     theme: 'Thème ou besoin', message: 'Message', coord: 'Vos coordonnées', nom: 'Nom', fonction: 'Fonction', org: 'Organisation',
     pays: 'Pays', email: 'E-mail', tel: 'Téléphone', suite: 'Et maintenant ?',
+    participants: 'Participants', organisation: 'Organisation et suivi', pec: 'Prise en charge des frais', suivi: 'Suivi du dossier', aide: 'Aide demandée',
+    pecs: { organisation: 'Par l’organisation (port, entreprise)', participant: 'Par le participant', mixte: 'Mixte', a_definir: 'À définir' } as Record<string, string>,
+    heb: 'Hébergement', visa: 'Visa',
     suiteTxt: 'Notre équipe vous contacte sous 24 heures pour finaliser votre inscription : participants, tarifs et modalités. Aucun paiement n’est demandé à ce stade.',
     pied: 'CRF Perfection · Centre de Recherche et de Formation · contact@crfperfection.pro · +229 01 69 30 30 19 · crfperfection.pro',
     formules: { inter: 'Formation inter-entreprises', sur_mesure: 'Formation sur mesure', webinaire: 'Webinaire', copaf: 'COPAF 2027 (pré-inscription)', conseil: 'Demande de proposition' } as Record<string, string>,
@@ -26,6 +29,9 @@ export const T = {
     formations: 'Requested course(s)', code: 'Code', intitule: 'Title', dates: 'Dates and venue', part: 'Participants (estimate)',
     theme: 'Topic or need', message: 'Message', coord: 'Your details', nom: 'Name', fonction: 'Position', org: 'Organisation',
     pays: 'Country', email: 'Email', tel: 'Phone', suite: 'What happens next?',
+    participants: 'Participants', organisation: 'Funding and follow-up', pec: 'Fees paid by', suivi: 'Follow-up contact', aide: 'Assistance requested',
+    pecs: { organisation: 'The organisation (port, company)', participant: 'The participant', mixte: 'Shared', a_definir: 'To be decided' } as Record<string, string>,
+    heb: 'Accommodation', visa: 'Visa',
     suiteTxt: 'Our team will contact you within 24 hours to finalise your registration: participants, fees and arrangements. No payment is required at this stage.',
     pied: 'CRF Perfection · Centre de Recherche et de Formation · contact@crfperfection.pro · +229 01 69 30 30 19 · crfperfection.pro',
     formules: { inter: 'Open (multi-company) course', sur_mesure: 'Tailored in-house training', webinaire: 'Webinar', copaf: 'COPAF 2027 (pre-registration)', conseil: 'Request for a proposal' } as Record<string, string>,
@@ -127,6 +133,21 @@ export async function pdf(d: Record<string, any>, items: any[], numero: string, 
   }
   if (d.nb_participants || d.theme || d.message) {
     champ(t.part, d.nb_participants); champ(t.theme, d.theme); champ(t.message, d.message); y -= 8;
+  }
+  const parts = (Array.isArray(d.participants) ? d.participants : []).filter((x: any) => String(x?.nom ?? '').trim());
+  if (parts.length) {
+    titreSection(`${t.participants} (${parts.length})`);
+    parts.forEach((x: any, i: number) => {
+      const qui = [x.prenom, x.nom].filter(Boolean).join(' ');
+      champ(`${i + 1}.`, [qui, x.fonction, x.email].filter(Boolean).join(' · '));
+    });
+    y -= 6;
+  }
+  const aides = [d.aide_hebergement ? t.heb : '', d.aide_visa ? t.visa : ''].filter(Boolean).join(', ');
+  const suivi = [d.suivi_nom, d.suivi_fonction, d.suivi_email, d.suivi_telephone].filter(Boolean).join(' · ');
+  if (d.prise_en_charge || suivi || aides) {
+    titreSection(t.organisation);
+    champ(t.pec, d.prise_en_charge ? t.pecs[d.prise_en_charge] ?? d.prise_en_charge : null); champ(t.suivi, suivi); champ(t.aide, aides); y -= 6;
   }
   titreSection(t.coord);
   champ(t.nom, d.nom); champ(t.fonction, d.fonction); champ(t.org, d.organisation); champ(t.pays, d.pays); champ(t.email, d.email); champ(t.tel, d.telephone);

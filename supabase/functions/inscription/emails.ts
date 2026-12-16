@@ -6,6 +6,9 @@ export interface Demande {
   numero: string; formule: string; lang: Lang; items: Ligne[];
   nom?: string; fonction?: string; organisation?: string; pays?: string; email?: string; telephone?: string;
   nb_participants?: number | string | null; theme?: string; message?: string;
+  participants?: { prenom?: string; nom?: string; fonction?: string; email?: string }[];
+  prise_en_charge?: string | null; suivi_nom?: string; suivi_fonction?: string; suivi_email?: string; suivi_telephone?: string;
+  aide_hebergement?: boolean; aide_visa?: boolean;
 }
 
 const SITE = 'https://crfperfection.pro';
@@ -62,6 +65,27 @@ const PROPOSITION = {
     paiement: 'No commitment is made at this stage.',
   },
 };
+const PEC: Record<Lang, Record<string, string>> = {
+  fr: { organisation: 'Par l’organisation (port, entreprise)', participant: 'Par le participant', mixte: 'Mixte', a_definir: 'À définir' },
+  en: { organisation: 'The organisation (port, company)', participant: 'The participant', mixte: 'Shared', a_definir: 'To be decided' },
+};
+const X = {
+  fr: { participants: 'Participants', pec: 'Prise en charge des frais', suivi: 'Suivi du dossier', aide: 'Aide demandée', heb: 'Hébergement', visa: 'Visa' },
+  en: { participants: 'Participants', pec: 'Fees paid by', suivi: 'Follow-up contact', aide: 'Assistance requested', heb: 'Accommodation', visa: 'Visa' },
+};
+/** Lignes communes : participants nommés, prise en charge, suivi, aide hébergement / visa. */
+function complements(d: Demande, lang: Lang) {
+  const x = X[lang];
+  const parts = (d.participants ?? []).filter((p) => String(p?.nom ?? '').trim());
+  const aides = [d.aide_hebergement ? x.heb : '', d.aide_visa ? x.visa : ''].filter(Boolean).join(', ');
+  const suivi = [d.suivi_nom, d.suivi_fonction, d.suivi_email, d.suivi_telephone].filter(Boolean).map(esc).join('<br>');
+  return [
+    parts.length ? rangee(`${x.participants} (${parts.length})`, parts.map((p, i) => `${i + 1}. ${esc([p.prenom, p.nom].filter(Boolean).join(' '))}${p.fonction ? ` · ${esc(p.fonction)}` : ''}${p.email ? ` · ${esc(p.email)}` : ''}`).join('<br>')) : '',
+    d.prise_en_charge ? rangee(x.pec, esc(PEC[lang][d.prise_en_charge] ?? d.prise_en_charge)) : '',
+    suivi ? rangee(x.suivi, suivi) : '',
+    aides ? rangee(x.aide, `<span style="color:${C.bordeaux}">${esc(aides)}</span>`) : '',
+  ].join('');
+}
 const textesMail = (lang: Lang, formule: string) => (formule === 'conseil' ? { ...L[lang], ...PROPOSITION[lang] } : L[lang]);
 
 /* — Briques — */
@@ -118,6 +142,7 @@ export function mailClient(d: Demande) {
     d.nb_participants ? rangee(t.part, esc(d.nb_participants)) : '',
     d.theme ? rangee(t.besoin, nl2br(d.theme)) : '',
     d.message ? rangee(t.message, nl2br(d.message)) : '',
+    complements(d, d.lang),
   ].join('');
   const coord = [d.nom, d.fonction, d.organisation, d.pays, d.email, d.telephone].filter(Boolean).map(esc).join('<br>');
   const contenu = `<tr><td style="padding:34px 32px 8px;${FONT}">
@@ -155,6 +180,7 @@ export function mailEquipe(d: Demande) {
     d.nb_participants ? rangee('Participants (estimation)', esc(d.nb_participants)) : '',
     d.theme ? rangee('Besoin exprimé', nl2br(d.theme)) : '',
     d.message ? rangee('Message', nl2br(d.message)) : '',
+    complements(d, 'fr'),
     rangee('Langue du site', d.lang === 'en' ? 'Anglais' : 'Français'),
   ].join('');
   const contact = [

@@ -10,6 +10,9 @@ export interface Demande {
   nb_participants_estime: number | null; theme: string | null; message: string | null; besoins: string | null; langue: string;
   inscription_items: { code: string; nb_participants: number }[];
   participants: { nom: string; prenom: string; email: string; fonction: string | null }[];
+  prise_en_charge: 'organisation' | 'participant' | 'mixte' | 'a_definir' | null;
+  suivi_nom: string | null; suivi_fonction: string | null; suivi_email: string | null; suivi_telephone: string | null;
+  aide_hebergement: boolean; aide_visa: boolean;
 }
 export interface Participant {
   id: number; inscription_id: number; created_at: string; civilite: string | null; nom: string; prenom: string; fonction: string | null;
