@@ -20,8 +20,8 @@ export const SITE = {
       { libelle: 'Bénin', affiche: '+229 01 69 30 30 19', tel: '+2290169303019' },
       { libelle: 'États-Unis', affiche: '+1 (240) 978-4155', tel: '+12409784155' },
     ],
-    /** Numéro WhatsApp (format international) : à renseigner quand la direction l'aura confirmé ; bouton masqué tant qu'il vaut null. */
-    whatsapp: null as string | null,
+    /** Numéro WhatsApp (format international) : celui du Bénin, confirmé par la direction. Bouton masqué si null. */
+    whatsapp: '+2290169303019' as string | null,
     emailCopaf: 'contact@copaf-ports.com',
     /** Adresse postale : deux adresses contradictoires sur l'ancien site (voir QUESTIONS). */
     adresse: null as string | null,
