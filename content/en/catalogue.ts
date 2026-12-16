@@ -62,6 +62,9 @@ export const FORMATIONS_EN_LISTE: Formation[] = FORMATIONS.map((f) => {
     ...(d ?? {}),
     ...(c ? { intitule: c.intitule, cible: c.cible, duree: c.duree, lieu: c.lieu, periode: c.periode, cout: c.cout, annonce: c.annonce ?? null, cadre: c.cadre ?? null } : {}),
     contenu: d?.contenu ?? f.contenu,
+    // English objective and content typed in the admin panel replace the translated Word text.
+    ...(SURCHARGES[f.code]?.objectif_en?.trim() ? { objectif: SURCHARGES[f.code].objectif_en!.trim() } : {}),
+    ...(SURCHARGES[f.code]?.contenu_en?.some((l) => l.trim()) ? { contenu: SURCHARGES[f.code].contenu_en!.filter((l) => l.trim()) } : {}),
     sessions: f.sessions.map(sessionEn),
   };
 });

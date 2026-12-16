@@ -78,6 +78,9 @@ function surcharge(code: string): Partial<Formation> {
   if (x.periode) o.periode = x.periode;
   if (x.cout) o.cout = x.cout;
   if (x.duree) o.duree = x.duree;
+  // Objectif et contenu saisis dans l'administration : ils remplacent le texte du Word.
+  if (x.objectif?.trim()) o.objectif = x.objectif.trim();
+  if (Array.isArray(x.contenu) && x.contenu.some((l) => l.trim())) o.contenu = x.contenu.filter((l) => l.trim());
   if (Array.isArray(x.sessions)) {
     o.sessions = x.sessions;
     const j = joursDe(x.sessions);

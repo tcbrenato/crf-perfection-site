@@ -717,16 +717,30 @@
   "cadre_en": null,
   "cible": null,
   "cible_en": null,
-  "objectif": null,
-  "objectif_en": null,
+  "objectif": "Concevoir une stratégie de marketing portuaire fondée sur les données et l'IA, afin d'attirer et de fidéliser les armateurs, les chargeurs et les opérateurs logistiques.",
+  "objectif_en": "Design a port marketing strategy based on data and AI, in order to attract and retain shipping lines, shippers and logistics operators.",
   "public_cible": null,
   "public_cible_en": null,
   "format": null,
   "format_en": null,
   "prerequis": null,
   "prerequis_en": null,
-  "contenu": null,
-  "contenu_en": null
+  "contenu": [
+   "Positionnement et proposition de valeur : diagnostic de compétitivité du port, analyse de l'hinterland et de la concurrence, avantages différenciants.",
+   "Connaissance des clients et des marchés : segmentation des armateurs et chargeurs, analyse des flux, anticipation de la demande grâce à l'IA.",
+   "Offre commerciale et tarification : services à valeur ajoutée, politique tarifaire et incitations, guichet unique et facilitation des procédures.",
+   "Outils numériques et IA : CRM portuaire, analyse prédictive, automatisation de la relation client, communication digitale et présence en ligne.",
+   "Promotion et partenariats : prospection des lignes maritimes, salons et missions commerciales, partenariats avec les opérateurs et corridors logistiques.",
+   "Suivi de la performance commerciale : indicateurs (parts de marché, trafic, nouvelles lignes, satisfaction clients) et plan d'action."
+  ],
+  "contenu_en": [
+   "Positioning and value proposition: assessment of the port's competitiveness, analysis of the hinterland and the competition, differentiating advantages.",
+   "Knowledge of customers and markets: segmentation of shipping lines and shippers, flow analysis, anticipating demand with AI.",
+   "Commercial offer and pricing: value-added services, pricing policy and incentives, single window and simplification of procedures.",
+   "Digital tools and AI: port CRM, predictive analytics, automated customer relations, digital communication and online presence.",
+   "Promotion and partnerships: prospecting shipping lines, trade fairs and business missions, partnerships with operators and logistics corridors.",
+   "Monitoring commercial performance: indicators (market share, traffic, new lines, customer satisfaction) and action plan."
+  ]
  },
  "T4": {
   "famille": "T",
@@ -764,16 +778,30 @@
   "cadre_en": null,
   "cible": null,
   "cible_en": null,
-  "objectif": null,
-  "objectif_en": null,
+  "objectif": "Permettre aux dirigeants et cadres d'anticiper l'évolution des métiers portuaires sous l'effet de l'IA et de l'automatisation, et de bâtir une stratégie de gestion des talents qui accompagne la transformation du port.",
+  "objectif_en": "Enable executives and managers to anticipate how port jobs will change under the effect of AI and automation, and to build a talent management strategy that supports the port's transformation.",
   "public_cible": null,
   "public_cible_en": null,
   "format": null,
   "format_en": null,
   "prerequis": null,
   "prerequis_en": null,
-  "contenu": null,
-  "contenu_en": null
+  "contenu": [
+   "Impact de l'IA et de l'automatisation sur les métiers : tâches transformées, métiers menacés, métiers émergents (exploitation, maintenance, manutention, fonctions administratives et logistiques).",
+   "Cartographie des compétences : diagnostic des compétences actuelles, identification des écarts et des besoins futurs (gestion prévisionnelle des emplois et des compétences).",
+   "Plan de formation et de montée en compétences : requalification, reconversion, partenariats avec les écoles et instituts de formation, formation aux outils numériques.",
+   "Attraction et fidélisation des talents : marque employeur, jeunes et femmes dans les métiers portuaires, parcours de carrière, relève des cadres.",
+   "Dialogue social et conduite du changement : association des syndicats et des communautés portuaires, communication, acceptabilité de l'automatisation.",
+   "Atelier pratique : élaboration d'un plan d'action de gestion des talents pour un port, à partir d'un cas réel."
+  ],
+  "contenu_en": [
+   "Impact of AI and automation on jobs: transformed tasks, jobs at risk, emerging jobs (operations, maintenance, cargo handling, administrative and logistics functions).",
+   "Skills mapping: assessment of current skills, identification of gaps and future needs (strategic workforce and skills planning).",
+   "Training and upskilling plan: requalification, career conversion, partnerships with schools and training institutes, training in digital tools.",
+   "Attracting and retaining talent: employer brand, young people and women in port jobs, career paths, succession of managers.",
+   "Social dialogue and change management: involving trade unions and port communities, communication, acceptance of automation.",
+   "Practical workshop: drawing up a talent management action plan for a port, based on a real case."
+  ]
  },
  "T5": {
   "famille": "T",
@@ -858,8 +886,8 @@
   "cadre_en": "AGPAOC 2027 training programme · Pillar 4: bankable projects",
   "cible": "Directeurs financiers, de la planification et des projets",
   "cible_en": "Finance, planning and project directors",
-  "objectif": "Construire un dossier d'investissement défendable devant un conseil d'administration ou un bailleur.",
-  "objectif_en": "Build an investment case that can be defended before a board of directors or a funder.",
+  "objectif": "Construire un dossier d'investissement défendable devant un conseil d'administration, un bailleur ou un partenaire PPP, en structurant le projet, en mesurant sa rentabilité et en maîtrisant ses risques.",
+  "objectif_en": "Build an investment case that can be defended before a board of directors, a funder or a PPP partner, by structuring the project, measuring its profitability and managing its risks.",
   "public_cible": "Directeurs financiers, de la planification et des projets",
   "public_cible_en": "Finance, planning and project directors",
   "format": "Atelier de montage d'un dossier à partir d'un projet réel du participant",
@@ -867,16 +895,20 @@
   "prerequis": "Avoir un projet technologique en préparation ou à justifier",
   "prerequis_en": "Have a technology project in preparation or to be justified",
   "contenu": [
-   "Chiffrer coûts et bénéfices (TOS, système communautaire, équipements, IA)",
-   "Indicateurs de retour : temps d'escale, séjour des conteneurs, recettes",
-   "Risques, phasage et conditions de réussite",
-   "Présenter le dossier aux bailleurs et partenaires PPP"
+   "Cadrage et construction du dossier : besoins, enjeux stratégiques, analyse des options, budget, calendrier et gouvernance.",
+   "Chiffrage des coûts et bénéfices : TOS, système communautaire portuaire, équipements, IA, coûts d'investissement et d'exploitation.",
+   "Indicateurs de retour : ROI, VAN, TRI, délai de récupération, ainsi que les indicateurs portuaires (temps d'escale, séjour des conteneurs, recettes).",
+   "Risques, phasage et conditions de réussite : risques technologiques, financiers et opérationnels, scénarios et analyse de sensibilité.",
+   "Financement et présentation : fonds propres, bailleurs et partenariats PPP, techniques de présentation aux instances de décision.",
+   "Atelier pratique : élaboration d'un mini-dossier à partir d'un cas portuaire réel."
   ],
   "contenu_en": [
-   "Costing benefits and expenses (TOS, community system, equipment, AI)",
-   "Return indicators: port call time, container dwell time, revenue",
-   "Risks, phasing and conditions for success",
-   "Presenting the case to funders and PPP partners"
+   "Scoping and building the case: needs, strategic stakes, analysis of options, budget, timetable and governance.",
+   "Costing expenses and benefits: TOS, port community system, equipment, AI, investment and operating costs.",
+   "Return indicators: ROI, NPV, IRR, payback period, as well as port indicators (port call time, container dwell time, revenue).",
+   "Risks, phasing and conditions for success: technological, financial and operational risks, scenarios and sensitivity analysis.",
+   "Financing and presentation: equity, funders and PPP partnerships, techniques for presenting to decision-making bodies.",
+   "Practical workshop: drawing up a mini investment case based on a real port case."
   ]
  },
  "W1": {
