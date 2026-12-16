@@ -670,16 +670,30 @@
   "cadre_en": "AGPAOC 2027 training programme · Pillar 3: cybersecurity",
   "cible": null,
   "cible_en": null,
-  "objectif": null,
-  "objectif_en": null,
+  "objectif": "Préparer les DSI et responsables du numérique à faire face à une cyberattaque contre le port : détecter, décider en situation de crise et rétablir les opérations, par des simulations et des exercices pratiques.",
+  "objectif_en": "Prepare IT and digital managers to deal with a cyberattack on the port: detect, decide in a crisis and restore operations, through simulations and practical exercises.",
   "public_cible": null,
   "public_cible_en": null,
   "format": null,
   "format_en": null,
   "prerequis": null,
   "prerequis_en": null,
-  "contenu": null,
-  "contenu_en": null
+  "contenu": [
+   "Menaces et points faibles du port : rançongiciels, piratage des systèmes d'exploitation (TOS, système communautaire portuaire), fraude documentaire. Exercice : cartographie des risques d'un port type.",
+   "Études de cas d'incidents réels : attaques ayant touché des ports et des armateurs, chronologie, erreurs commises et décisions qui ont limité les dégâts.",
+   "Simulation de crise en temps réel : attaque par rançongiciel sur un terminal, avec des rebondissements successifs. Chaque participant tient un rôle dans la cellule de crise (direction, DSI, exploitation, communication, juridique).",
+   "Continuité et reprise d'activité : mode dégradé, sauvegardes, priorités de redémarrage. Atelier : rédaction des fiches réflexes du port.",
+   "Communication de crise et obligations : responsabilité du dirigeant, Code ISPS, relations avec les autorités, les assureurs, les clients et les médias. Exercice de déclaration d'incident et de prise de parole.",
+   "Retour d'expérience et plan d'action : débriefing de la simulation et feuille de route de cyber-résilience à 12 mois pour le port de chaque participant."
+  ],
+  "contenu_en": [
+   "Threats and weak points of the port: ransomware, hacking of operating systems (TOS, port community system), document fraud. Exercise: risk mapping of a model port.",
+   "Case studies of real incidents: attacks on ports and shipping lines, timeline, mistakes made and decisions that limited the damage.",
+   "Real-time crisis simulation: ransomware attack on a terminal, with successive twists. Each participant plays a role in the crisis unit (management, IT, operations, communication, legal).",
+   "Business continuity and recovery: degraded mode, backups, restart priorities. Workshop: drafting the port's quick-reaction sheets.",
+   "Crisis communication and obligations: executive responsibility, ISPS Code, relations with the authorities, insurers, customers and the media. Exercise: incident notification and speaking to the press.",
+   "Lessons learned and action plan: simulation debriefing and a 12-month cyber-resilience roadmap for each participant's port."
+  ]
  },
  "T3": {
   "famille": "T",
