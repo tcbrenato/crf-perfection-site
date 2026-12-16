@@ -90,13 +90,9 @@ const VIDE: Etat = { formule: '', codes: [], nb: '', theme: '', nom: '', fonctio
 
 const titreDe = (f: Formation, lang: Lang) => (lang === 'en' ? FORMATIONS_EN[f.code].intitule : f.intitule);
 const detailDe = (f: Formation, lang: Lang) => { const e = FORMATIONS_EN[f.code]; return lang === 'en' ? `${e.periode} · ${e.lieu}` : `${f.periode} · ${f.lieu}`; };
-/** Formations phares (axe 1), dans l'ordre du calendrier, avec les titres courts de la brochure. */
+/** Formations phares (axe 1), dans l'ordre du calendrier. Titre court = intitulé officiel avant « : » (comme la brochure). */
 const PHARES = FORMATIONS.filter((f) => f.famille === 'T');
-const COURTS: Record<string, string> = {
-  T1: 'Piloter un port technologique', T3: 'Marketing portuaire et attractivité commerciale', T2: 'Cyber-résilience portuaire',
-  T4: 'Talents et métiers portuaires face à l’IA', T6: 'Dossier d’investissement et ROI d’un projet technologique',
-};
-const courtDe = (f: Formation, lang: Lang) => (lang === 'en' ? FORMATIONS_EN[f.code].intitule.split(':')[0].trim() : COURTS[f.code] ?? f.intitule.split(' : ')[0]);
+const courtDe = (f: Formation, lang: Lang) => (lang === 'en' ? FORMATIONS_EN[f.code].intitule : f.intitule).split(/\s:\s|:\s/)[0].trim();
 const ISO: Record<string, string> = { 'Émirats arabes unis': 'ae', Sénégal: 'sn', Maroc: 'ma', Togo: 'tg', 'Côte d’Ivoire': 'ci', Nigéria: 'ng' };
 const moisDe = (d: string, lang: Lang) => new Date(`${d}T12:00:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { month: 'long' });
 const estPhare = (c: string) => PHARES.some((f) => f.code === c);
