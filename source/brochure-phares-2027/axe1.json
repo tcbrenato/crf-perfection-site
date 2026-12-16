@@ -1,0 +1,260 @@
+[
+ {
+  "code": "T1",
+  "titreWord": "Thème 1 · Piloter un port technologique : stratégie, gouvernance, données, IA et performance",
+  "intitule": "Piloter un port technologique : stratégie, gouvernance, données, IA et performance",
+  "filAriane": "PARTIE 2 · CATALOGUE DE FORMATION 2027 · CIBLE 1 · DIRECTEURS GÉNÉRAUX",
+  "objectif": "Définir et conduire une feuille de route de transformation numérique et d'IA pour le port. Améliorer la performance des opérations grâce aux outils numériques.",
+  "duree": "3 jours",
+  "format": "Présentiel, séminaire exécutif avec études de cas et ateliers sur tableaux de bord et indicateurs",
+  "public": "Directeurs généraux et adjoints d'autorités portuaires et de sociétés d'exploitation ; cadres de l'exploitation, de la planification, de la maintenance, de la logistique et de la qualité",
+  "prerequis": "Aucun prérequis technique ; poste de direction, ou deux ans d'expérience en exploitation portuaire",
+  "lieu": "Dubaï (Émirats arabes unis)",
+  "periode": "12–14 avril 2027",
+  "cout": "3 500 € par participant",
+  "hebergement": "Non inclus",
+  "problematique": "L'intégration accélérée des nouvelles technologies dans des infrastructures critiques redéfinit la gouvernance du port et l'expose à de nouveaux risques. La saturation des espaces et l'exigence de fluidité imposent une supervision en temps réel et une maintenance prédictive des équipements.",
+  "competences": "Définir une feuille de route IA à l'échelle de l'autorité portuaire, instaurer un cadre de gouvernance de la donnée, arbitrer les investissements et conduire la culture du changement au niveau exécutif. Déployer des outils d'IA pour la gestion prédictive des escales, exploiter la donnée opérationnelle pour réduire les attentes à quai, optimiser la coordination intermodale.",
+  "contenu": [
+   "Cas d'usage de l'IA : planification des escales, prévision du trafic, maintenance prédictive",
+   "Gouvernance des données et éthique de l'IA",
+   "Arbitrage des investissements et mesure du retour sur investissement",
+   "Partenariats avec les opérateurs, les acteurs technologiques et les autres ports africains",
+   "Systèmes d'exploitation de terminal (TOS) et plateformes communautaires portuaires",
+   "Tableaux de bord et indicateurs de performance",
+   "Maintenance prédictive et optimisation des flux",
+   "Conduite du changement dans les équipes"
+  ],
+  "slug": "t1-port-technologique-strategie-gouvernance-donnees-ia",
+  "cible": "Directeurs généraux, Board & autres cadres",
+  "profils": [
+   "dg",
+   "exploitation"
+  ],
+  "formatType": "presentiel",
+  "jours": 3,
+  "sessions": [
+   {
+    "fin": "2027-04-14",
+    "pays": "Émirats arabes unis",
+    "debut": "2027-04-12",
+    "ville": "Dubaï"
+   }
+  ],
+  "tarifs": [
+   {
+    "libelle": "par participant",
+    "montant": 3500
+   }
+  ],
+  "famille": "T",
+  "reference": "CRF-27-T1",
+  "surDevis": false,
+  "etat": "ouverte",
+  "annonce": null,
+  "cadre": null
+ },
+ {
+  "code": "T3",
+  "titreWord": "Thème 3 · Marketing portuaire et attractivité commerciale à l'ère de l'IA",
+  "intitule": "Marketing portuaire et attractivité commerciale à l'ère de l'IA",
+  "filAriane": "PARTIE 2 · CATALOGUE DE FORMATION 2027 · CIBLE 3 · DIRECTEURS COMMERCIAUX ET MARKETING",
+  "objectif": "Concevoir une stratégie de marketing portuaire fondée sur les données et l'IA, afin d'attirer et de fidéliser les armateurs, les chargeurs et les opérateurs logistiques.",
+  "duree": "4 jours",
+  "format": "Présentiel, alternance d'exposés et d'ateliers de positionnement",
+  "public": "Directeurs commerciaux, directeurs marketing, responsables du développement (autorités portuaires, terminaux)",
+  "prerequis": "Expérience en développement commercial ou marketing ; aucune compétence technique en IA",
+  "lieu": "Dakar (Sénégal)",
+  "periode": "24–27 mai 2027",
+  "cout": "3 000 € par participant",
+  "hebergement": "Non inclus",
+  "problematique": "La concurrence entre hubs exige de passer du marketing traditionnel à des services digitaux personnalisés et prédictifs pour capter les flux de fret.",
+  "competences": "Exploiter la donnée marchande pour anticiper la demande, concevoir des services digitaux à valeur ajoutée et structurer une démarche centrée client assistée par l'IA.",
+  "contenu": [
+   "Positionnement et proposition de valeur : diagnostic de compétitivité du port, analyse de l'hinterland et de la concurrence, avantages différenciants.",
+   "Connaissance des clients et des marchés : segmentation des armateurs et chargeurs, analyse des flux, anticipation de la demande grâce à l'IA.",
+   "Offre commerciale et tarification : services à valeur ajoutée, politique tarifaire et incitations, guichet unique et facilitation des procédures.",
+   "Outils numériques et IA : CRM portuaire, analyse prédictive, automatisation de la relation client, communication digitale et présence en ligne.",
+   "Promotion et partenariats : prospection des lignes maritimes, salons et missions commerciales, partenariats avec les opérateurs et corridors logistiques.",
+   "Suivi de la performance commerciale : indicateurs (parts de marché, trafic, nouvelles lignes, satisfaction clients) et plan d'action."
+  ],
+  "slug": "t3-marketing-portuaire-attractivite-ia",
+  "cible": "Directeurs commerciaux et marketing",
+  "profils": [
+   "commercial"
+  ],
+  "formatType": "presentiel",
+  "jours": 4,
+  "sessions": [
+   {
+    "fin": "2027-05-27",
+    "pays": "Sénégal",
+    "debut": "2027-05-24",
+    "ville": "Dakar"
+   }
+  ],
+  "tarifs": [
+   {
+    "libelle": "par participant",
+    "montant": 3000
+   }
+  ],
+  "famille": "T",
+  "reference": "CRF-27-T3",
+  "surDevis": false,
+  "etat": "ouverte",
+  "annonce": null,
+  "cadre": null
+ },
+ {
+  "code": "T2",
+  "titreWord": "Thème 2 · Cyber-résilience portuaire : prévenir, gérer la crise, assurer la continuité",
+  "intitule": "Cyber-résilience portuaire : prévenir, gérer la crise, assurer la continuité",
+  "filAriane": "PARTIE 2 · CATALOGUE DE FORMATION 2027 · CIBLE 2 · DIRECTEURS SYSTÈMES INFORMATIQUES ET NUMÉRIQUES",
+  "objectif": "Préparer les DSI et responsables du numérique à faire face à une cyberattaque contre le port : détecter, décider en situation de crise et rétablir les opérations, par des simulations et des exercices pratiques.",
+  "duree": "3 jours",
+  "format": "Présentiel, avec atelier de simulation de crise cyber",
+  "public": "Directeurs des systèmes d'information et du numérique",
+  "prerequis": "Aucun prérequis technique ; connaissance générale de l'organisation du port",
+  "lieu": "Maroc, Casablanca",
+  "periode": "27–29 juillet 2027",
+  "cout": "3 500 € par participant (transport local inclus)",
+  "hebergement": "Non inclus",
+  "problematique": "Une cyberattaque par rançongiciel sur une infrastructure portuaire peut paralyser toute la chaîne d'approvisionnement en quelques minutes.",
+  "competences": "Piloter le risque cyber comme priorité stratégique, décider en situation de crise, activer un plan de continuité et conduire la réponse au niveau de la direction.",
+  "contenu": [
+   "Menaces et points faibles du port : rançongiciels, piratage des systèmes d'exploitation (TOS, système communautaire portuaire), fraude documentaire. Exercice : cartographie des risques d'un port type.",
+   "Études de cas d'incidents réels : attaques ayant touché des ports et des armateurs, chronologie, erreurs commises et décisions qui ont limité les dégâts.",
+   "Simulation de crise en temps réel : attaque par rançongiciel sur un terminal, avec des rebondissements successifs. Chaque participant tient un rôle dans la cellule de crise (direction, DSI, exploitation, communication, juridique).",
+   "Continuité et reprise d'activité : mode dégradé, sauvegardes, priorités de redémarrage. Atelier : rédaction des fiches réflexes du port.",
+   "Communication de crise et obligations : responsabilité du dirigeant, Code ISPS, relations avec les autorités, les assureurs, les clients et les médias. Exercice de déclaration d'incident et de prise de parole.",
+   "Retour d'expérience et plan d'action : débriefing de la simulation et feuille de route de cyber-résilience à 12 mois pour le port de chaque participant."
+  ],
+  "slug": "t2-cyber-resilience-portuaire",
+  "cible": "Directeurs Systèmes Informatiques & Numériques",
+  "profils": [
+   "dsi"
+  ],
+  "formatType": "presentiel",
+  "jours": 3,
+  "sessions": [
+   {
+    "fin": "2027-07-29",
+    "pays": "Maroc",
+    "debut": "2027-07-27",
+    "ville": "Casablanca"
+   }
+  ],
+  "tarifs": [
+   {
+    "libelle": "par participant",
+    "montant": 3500
+   }
+  ],
+  "famille": "T",
+  "reference": "CRF-27-T2",
+  "surDevis": false,
+  "etat": "ouverte",
+  "annonce": null,
+  "cadre": "Programme de formation AGPAOC 2027 · Pilier 3 : cybersécurité"
+ },
+ {
+  "code": "T4",
+  "titreWord": "Thème 4 · Talents et métiers portuaires face à l'IA et à l'automatisation",
+  "intitule": "Talents et métiers portuaires face à l'IA et à l'automatisation",
+  "filAriane": "PARTIE 2 · CATALOGUE DE FORMATION 2027 · CIBLE 4 · DIRECTEURS DES RESSOURCES HUMAINES",
+  "objectif": "Permettre aux dirigeants et cadres d'anticiper l'évolution des métiers portuaires sous l'effet de l'IA et de l'automatisation, et de bâtir une stratégie de gestion des talents qui accompagne la transformation du port.",
+  "duree": "4 jours",
+  "format": "Présentiel, avec étude de cas de GPEC",
+  "public": "DRH, responsables de la formation et du dialogue social des ports",
+  "prerequis": "Expérience en gestion des ressources humaines ; aucune compétence technique en IA",
+  "lieu": "Maroc, Casablanca",
+  "periode": "20–23 septembre 2027",
+  "cout": "3 000 € par participant",
+  "hebergement": "Non inclus",
+  "problematique": "L'automatisation des terminaux et la digitalisation transforment les besoins en compétences, avec des tensions d'attractivité et des réticences internes.",
+  "competences": "Cartographier l'impact de l'IA sur les métiers portuaires, concevoir des plans de reconversion et de montée en compétences, accompagner humainement la transformation.",
+  "contenu": [
+   "Impact de l'IA et de l'automatisation sur les métiers : tâches transformées, métiers menacés, métiers émergents (exploitation, maintenance, manutention, fonctions administratives et logistiques).",
+   "Cartographie des compétences : diagnostic des compétences actuelles, identification des écarts et des besoins futurs (gestion prévisionnelle des emplois et des compétences).",
+   "Plan de formation et de montée en compétences : requalification, reconversion, partenariats avec les écoles et instituts de formation, formation aux outils numériques.",
+   "Attraction et fidélisation des talents : marque employeur, jeunes et femmes dans les métiers portuaires, parcours de carrière, relève des cadres.",
+   "Dialogue social et conduite du changement : association des syndicats et des communautés portuaires, communication, acceptabilité de l'automatisation.",
+   "Atelier pratique : élaboration d'un plan d'action de gestion des talents pour un port, à partir d'un cas réel."
+  ],
+  "slug": "t4-talents-metiers-portuaires-ia",
+  "cible": "Directeurs des ressources humaines",
+  "profils": [
+   "drh"
+  ],
+  "formatType": "presentiel",
+  "jours": 4,
+  "sessions": [
+   {
+    "fin": "2027-09-23",
+    "pays": "Maroc",
+    "debut": "2027-09-20",
+    "ville": "Casablanca"
+   }
+  ],
+  "tarifs": [
+   {
+    "libelle": "par participant",
+    "montant": 3000
+   }
+  ],
+  "famille": "T",
+  "reference": "CRF-27-T4",
+  "surDevis": false,
+  "etat": "ouverte",
+  "annonce": null,
+  "cadre": null
+ },
+ {
+  "code": "T6",
+  "titreWord": "Dossier d'investissement et retour sur investissement d'un projet technologique",
+  "intitule": "Dossier d'investissement et retour sur investissement d'un projet technologique",
+  "objectif": "Construire un dossier d'investissement défendable devant un conseil d'administration, un bailleur ou un partenaire PPP, en structurant le projet, en mesurant sa rentabilité et en maîtrisant ses risques.",
+  "duree": "3 jours",
+  "format": "Atelier de montage d'un dossier à partir d'un projet réel du participant",
+  "public": "Directeurs financiers, de la planification et des projets",
+  "prerequis": "Avoir un projet technologique en préparation ou à justifier",
+  "lieu": "Lomé (Togo)",
+  "periode": "20–22 octobre 2027",
+  "cout": "2 400 € par participant (transport local inclus)",
+  "hebergement": null,
+  "contenu": [
+   "Cadrage et construction du dossier : besoins, enjeux stratégiques, analyse des options, budget, calendrier et gouvernance.",
+   "Chiffrage des coûts et bénéfices : TOS, système communautaire portuaire, équipements, IA, coûts d'investissement et d'exploitation.",
+   "Indicateurs de retour : ROI, VAN, TRI, délai de récupération, ainsi que les indicateurs portuaires (temps d'escale, séjour des conteneurs, recettes).",
+   "Risques, phasage et conditions de réussite : risques technologiques, financiers et opérationnels, scénarios et analyse de sensibilité.",
+   "Financement et présentation : fonds propres, bailleurs et partenariats PPP, techniques de présentation aux instances de décision.",
+   "Atelier pratique : élaboration d'un mini-dossier à partir d'un cas portuaire réel."
+  ],
+  "slug": "t6-dossier-investissement-roi-projet-technologique",
+  "cible": "Directeurs financiers, de la planification et des projets",
+  "profils": [],
+  "formatType": "presentiel",
+  "jours": 3,
+  "sessions": [
+   {
+    "fin": "2027-10-22",
+    "pays": "Togo",
+    "debut": "2027-10-20",
+    "ville": "Lomé"
+   }
+  ],
+  "tarifs": [
+   {
+    "libelle": "par participant",
+    "montant": 2400
+   }
+  ],
+  "famille": "T",
+  "reference": "CRF-27-T6",
+  "surDevis": false,
+  "etat": "ouverte",
+  "annonce": null,
+  "cadre": "Programme de formation AGPAOC 2027 · Pilier 4 : projets finançables"
+ }
+]
