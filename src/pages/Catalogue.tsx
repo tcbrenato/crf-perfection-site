@@ -7,6 +7,7 @@ import { FormationCard, inscriptionHref } from '@/components/FormationCard';
 import { CHIFFRES, AXES, type Famille, type Formation, type Profil, type Format } from '@content/catalogue';
 import { useI18n } from '@/i18n';
 const PDF = '/catalogue/CRF_Perfection_Catalogue_Formation_2027.pdf';
+const BROCHURE = '/catalogue/CRF_Perfection_Formations_phares_2027.pdf';
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 function filtrer(list: Formation[], p: URLSearchParams) {
@@ -65,6 +66,7 @@ export function Catalogue() {
             <div className="btn-row">
               <Link to={L('/inscription')} className="btn btn--white">{tr('S’inscrire', 'Register')}</Link>
               <a href={PDF} download className="btn btn--outline"><Download aria-hidden="true" /> {tr('Télécharger le PDF', 'Download the PDF (French)')}</a>
+              <a href={BROCHURE} download className="btn btn--outline"><Download aria-hidden="true" /> {tr('Brochure des formations phares (PDF)', 'Flagship courses brochure (PDF, French)')}</a>
             </div>
           </div>
           <dl className="kpis">
