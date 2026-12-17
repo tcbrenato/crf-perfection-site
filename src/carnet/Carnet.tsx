@@ -40,7 +40,7 @@ interface Exclusion { email: string; contact_id: string | null; nom: string | nu
 interface AVerifier { id: number; type: string; contact_id: string | null; nom: string | null; organisation: string | null; valeur: string | null; proposition: string | null; detail: string | null; sources: string | null; decision: string | null; traite_par: string | null; traite_le: string | null }
 
 const DECISIONS = ['À corriger', 'Conserver tel quel', 'Fusionner', 'Écarter'] as const;
-const CATEGORIES = ['Contact port / autorité portuaire', 'Participant COPAF', 'Intervenant COPAF', 'Exposant', 'Abonné newsletter', 'Lead brochure', 'Lead diagnostic', 'Interprète', 'Interne', 'À qualifier'];
+const CATEGORIES = ['Contact port / autorité portuaire', 'Participant COPAF', 'Intervenant COPAF', 'Exposant', 'Abonné newsletter', 'Lead brochure', 'Lead diagnostic', 'Interprète', 'Interne', 'Ancienne équipe', 'À qualifier'];
 const CONSENTEMENTS = ['Non documenté', 'Annuaire réseau : visible', 'Inscrit COPAF (relation existante)', 'Formulaire du site (demande)', 'Abonné newsletter', 'Interne'];
 const LANGUES = ['Français', 'Anglais', 'Portugais', 'Espagnol'];
 /** Classement des organisations décidé avec le DG : chaque famille à part. */
