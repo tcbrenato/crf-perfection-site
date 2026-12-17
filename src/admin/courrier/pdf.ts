@@ -1,8 +1,11 @@
 /** Courrier → PDF (pdf-lib). Page 1 : en-tête + filigrane + pied ; pages suivantes : pied seulement. */
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
-import { PAGE, MARGES, LARGEUR, IMAGES, TAILLE, INTERLIGNE, blocs, estImage, type Courrier, type Run } from './modele';
+import { PAGE, MARGES, LARGEUR, IMAGES, TAILLE, INTERLIGNE, TAILLE_TABLEAU, blocs, estImage, estTableau, largeursColonnes, type Courrier, type Run } from './modele';
 
 const NOIR = rgb(0.07, 0.09, 0.13);
+const TRAIT = rgb(0.55, 0.58, 0.63);
+const FOND_ENTETE = rgb(0.91, 0.92, 0.94);
+const PAD = 4; // marge intérieure des cellules (pt)
 const cache = new Map<string, Promise<ArrayBuffer>>();
 const charger = (src: string) => { if (!cache.has(src)) cache.set(src, fetch(src).then((r) => { if (!r.ok) throw new Error(src); return r.arrayBuffer(); })); return cache.get(src)!; };
 
@@ -79,6 +82,7 @@ export async function courrierPdf(c: Courrier, cachetPng: ArrayBuffer | null): P
   const hauteur = (i: number): number => {
     const b = liste[i];
     if (estImage(b)) return cachet ? (b.largeur * cachet.height) / cachet.width + 4 : 0;
+    if (estTableau(b)) return 0;
     const t = b.taille ?? TAILLE; const ih = INTERLIGNE * (t / TAILLE);
     return (b.avant ?? 0) + couper(p, b.runs, t, LARGEUR - (b.retrait ?? 0)).length * ih + (b.apres ?? 0);
   };
@@ -90,6 +94,38 @@ export async function courrierPdf(c: Courrier, cachetPng: ArrayBuffer | null): P
       let h = 0; let j = i;
       while (j < liste.length) { h += hauteur(j); const bj = liste[j]; if (!(bj.garder || estImage(bj))) break; j++; }
       if (y - h < bas && y < PAGE.h - MARGES.haut) nouvellePage();
+    }
+    if (estTableau(b)) {
+      const ih = INTERLIGNE * (TAILLE_TABLEAU / TAILLE);
+      const larg = largeursColonnes(b.tableau, LARGEUR);
+      const prep = b.tableau.map((r, ri) => {
+        const cellules = r.map((t, k) => couper(p, [{ t, b: ri === 0 }], TAILLE_TABLEAU, larg[k] - 2 * PAD));
+        return { cellules, h: Math.max(...cellules.map((c) => c.length)) * ih + 2 * PAD, entete: ri === 0 };
+      });
+      const dessiner = (rg: (typeof prep)[number]) => {
+        let x = MARGES.gauche;
+        if (rg.entete) page.drawRectangle({ x, y: y - rg.h, width: LARGEUR, height: rg.h, color: FOND_ENTETE });
+        rg.cellules.forEach((lignes, k) => {
+          page.drawRectangle({ x, y: y - rg.h, width: larg[k], height: rg.h, borderColor: TRAIT, borderWidth: 0.6 });
+          let yy = y - PAD;
+          for (const l of lignes) {
+            let xx = x + PAD;
+            l.mots.forEach((m, j) => { page.drawText(m.t, { x: xx, y: yy - TAILLE_TABLEAU, size: TAILLE_TABLEAU, font: police(p, m.run), color: NOIR }); xx += m.w + (j < l.mots.length - 1 ? m.espace : 0); });
+            yy -= ih;
+          }
+          x += larg[k];
+        });
+        y -= rg.h;
+      };
+      // L'en-tête et la première ligne restent ensemble ; l'en-tête est répété en haut de chaque nouvelle page.
+      if (y - (prep[0].h + (prep[1]?.h ?? 0)) < bas) nouvellePage();
+      dessiner(prep[0]);
+      for (const rg of prep.slice(1)) {
+        if (y - rg.h < bas) { nouvellePage(); dessiner(prep[0]); }
+        dessiner(rg);
+      }
+      y -= b.apres ?? 0;
+      continue;
     }
     if (estImage(b)) {
       if (!cachet) continue;

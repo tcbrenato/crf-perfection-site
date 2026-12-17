@@ -4,7 +4,7 @@
  * Le texte reste modifiable dans Word (police Arial 11, marges du papier à en-tête officiel).
  */
 import JSZip from 'jszip';
-import { IMAGES, PAGE, MARGES, TAILLE, blocs, estImage, type Courrier, type Para, type Run } from './modele';
+import { IMAGES, PAGE, MARGES, TAILLE, TAILLE_TABLEAU, LARGEUR, blocs, estImage, estTableau, largeursColonnes, type Courrier, type Para, type Run, type TableauBloc } from './modele';
 
 const EMU = 12700; // par point
 const TW = 20;     // twips par point
@@ -32,6 +32,15 @@ function paragraphe(b: Para) {
   return `<w:p>${ppr}${b.runs.map((r) => run(r, b.taille ?? TAILLE)).join('')}</w:p>`;
 }
 
+function tableau(b: TableauBloc) {
+  const larg = largeursColonnes(b.tableau, LARGEUR).map((w) => Math.round(w * TW));
+  const bord = (c: string) => `<w:${c} w:val="single" w:sz="4" w:space="0" w:color="8C939F"/>`;
+  const sz = Math.round(TAILLE_TABLEAU * 2);
+  const lignes = b.tableau.map((r, ri) => `<w:tr>${ri === 0 ? '<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>' : '<w:trPr><w:cantSplit/></w:trPr>'}${r.map((t, k) => `<w:tc><w:tcPr><w:tcW w:w="${larg[k]}" w:type="dxa"/>${ri === 0 ? '<w:shd w:val="clear" w:color="auto" w:fill="E8EBEF"/>' : ''}</w:tcPr>${(t || '').split('\n').map((x) => `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:rPr>${ri === 0 ? '<w:b/>' : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${esc(x)}</w:t></w:r></w:p>`).join('')}</w:tc>`).join('')}</w:tr>`).join('');
+  const tbl = `<w:tbl><w:tblPr><w:tblW w:w="${larg.reduce((x, y) => x + y, 0)}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(bord).join('')}</w:tblBorders><w:tblCellMar><w:top w:w="80" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${larg.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${lignes}</w:tbl>`;
+  return `${tbl}<w:p><w:pPr><w:spacing w:before="0" w:after="${Math.round((b.apres ?? 0) * TW)}"/></w:pPr></w:p>`;
+}
+
 export async function courrierDocx(c: Courrier, cachetPng: ArrayBuffer | null): Promise<Blob> {
   idDessin = 1;
   const [entete, filigrane, pied] = await Promise.all([IMAGES.entete, IMAGES.filigrane, IMAGES.pied].map((i) => fetch(i.src).then((r) => r.arrayBuffer())));
@@ -41,6 +50,7 @@ export async function courrierDocx(c: Courrier, cachetPng: ArrayBuffer | null): 
   // Corps du document
   let corps = '';
   for (const b of blocs(c)) {
+    if (estTableau(b)) { corps += tableau(b); continue; }
     if (estImage(b)) {
       if (!avecCachet) continue;
       const dim = await taillePng(cachetPng!);

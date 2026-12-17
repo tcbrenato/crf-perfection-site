@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, Plus, Save, FileDown, FileText, Printer, Copy, Trash2, ChevronLeft, X, Hash, Mail, RefreshCw, Paperclip } from 'lucide-react';
+import { Search, Plus, Save, FileDown, FileText, Printer, Copy, Trash2, ChevronLeft, X, Hash, Mail, RefreshCw, Paperclip, Table } from 'lucide-react';
 import { db, rpc, fichiers, telechargerCsv, sessionCourante } from '@/admin/session';
 import { dateCourte } from '@/admin/donnees';
 import { formatReference, nomFichier, dateLongue, type Courrier } from '@/admin/courrier/modele';
@@ -13,6 +13,15 @@ function cachetDg() {
   return cachetMemo;
 }
 const genererPdf = async (c: Courrier) => { const [{ courrierPdf }, cachet] = await Promise.all([import('@/admin/courrier/pdf'), c.cachet ? cachetDg() : Promise.resolve(null)]); return courrierPdf(c, cachet); };
+/** Les formations phares (axe 1) du catalogue publié : intitulé court, dates, lieu. Rien n'est saisi à la main. */
+const tableauPhares = async () => {
+  const { FORMATIONS } = await import('@content/catalogue');
+  const lignes = FORMATIONS.filter((f) => f.famille === 'T').map((f) => {
+    const s = f.sessions[0];
+    return `| ${f.intitule.split(' : ')[0]} | ${f.periode ?? ''} | ${s ? `${s.ville} (${s.pays})` : f.lieu ?? ''} |`;
+  });
+  return ['| Formation | Dates | Lieu |', ...lignes].join('\n');
+};
 const genererDocx = async (c: Courrier) => { const [{ courrierDocx }, cachet] = await Promise.all([import('@/admin/courrier/docx'), c.cachet ? cachetDg() : Promise.resolve(null)]); return courrierDocx(c, cachet); };
 
 /* — Courrier départ : registre + rédaction — */
@@ -165,6 +174,8 @@ function Editeur({ c0, parametres, liste, fermer }: { c0: Courrier; parametres: 
   const supprimer = () => window.confirm('Supprimer définitivement ce courrier ?') && faire(async () => { if (c.fichier_path) await fichiers.supprimer(c.fichier_path); await db.del(`courriers?id=eq.${c.id}`); fermer(); }, '');
   const origine = c.reponse_a ? liste.find((x) => x.id === c.reponse_a) : null;
   const st = statutCourrier(c.statut ?? 'brouillon');
+  /** Ajoute un bloc à la fin du texte, séparé par une ligne vide. */
+  const ajouterAuCorps = (bloc: string) => { const avant = (c.corps ?? '').replace(/\s+$/, ''); maj({ corps: `${avant}${avant ? '\n\n' : ''}${bloc}\n\n` }); };
   const champ = (k: keyof Courrier, label: string, o: { ph?: string; lignes?: number; aide?: string; type?: string } = {}) => (
     <label className="adm-champ"><span>{label}</span>
       {o.lignes ? <textarea rows={o.lignes} value={t(k)} placeholder={o.ph} onChange={(e) => maj({ [k]: e.target.value } as Partial<Courrier>)} />
@@ -213,7 +224,11 @@ function Editeur({ c0, parametres, liste, fermer }: { c0: Courrier; parametres: 
             {champ('objet', 'Objet')}
             {champ('pj', 'Pièces jointes (facultatif)', { ph: 'Ex. : Catalogue de formation 2027' })}
             {champ('salutation', 'Appel', { ph: 'Monsieur le Directeur Général,' })}
-            {champ('corps', 'Texte du courrier', { lignes: 14, aide: 'Laissez une ligne vide entre deux paragraphes. Au-delà d’une page, la suite passe automatiquement en page 2 (sans en-tête, avec le pied de page).' })}
+            {champ('corps', 'Texte du courrier', { lignes: 14, aide: 'Laissez une ligne vide entre deux paragraphes. Au-delà d’une page, la suite passe automatiquement en page 2 (sans en-tête, avec le pied de page). Tableau : collez-le depuis Word ou Excel, ou une ligne par rangée avec « | » entre les colonnes ; la première rangée sert d’en-tête.' })}
+            <div className="adm-actions-rapides">
+              <button type="button" className="adm-btn adm-btn--clair" onClick={() => ajouterAuCorps('| Formation | Dates | Lieu |\n| … | … | … |')}><Table aria-hidden="true" /> Insérer un tableau</button>
+              <button type="button" className="adm-btn adm-btn--clair" onClick={() => faire(async () => ajouterAuCorps(await tableauPhares()), '')}><Table aria-hidden="true" /> Tableau des formations phares</button>
+            </div>
             {champ('politesse', 'Formule de politesse', { lignes: 2, aide: '{salutation_courte} reprend l’appel sans la virgule.' })}
           </section>
 

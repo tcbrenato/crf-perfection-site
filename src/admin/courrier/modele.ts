@@ -35,8 +35,43 @@ export const CACHET_L = 190;         // largeur du cachet signé (≈ 6,7 cm)
 export interface Run { t: string; b?: boolean; u?: boolean; i?: boolean }
 export interface Para { runs: Run[]; align?: 'left' | 'right' | 'center' | 'justify'; retrait?: number; apres?: number; avant?: number; taille?: number; garder?: boolean }
 export interface ImageBloc { image: 'cachet'; largeur: number; retrait: number; garder?: boolean }
-export type Bloc = Para | ImageBloc;
+/** Tableau du corps : première ligne = en-tête (gras, fond gris, répétée en haut de page). */
+export interface TableauBloc { tableau: string[][]; apres?: number; garder?: boolean }
+export type Bloc = Para | ImageBloc | TableauBloc;
 export const estImage = (b: Bloc): b is ImageBloc => 'image' in b;
+export const estTableau = (b: Bloc): b is TableauBloc => 'tableau' in b;
+export const TAILLE_TABLEAU = 9.5;
+
+/** Largeur des colonnes (en points), selon la longueur du texte de chaque colonne ; au moins 12 % chacune. */
+export function largeursColonnes(tab: string[][], total: number): number[] {
+  const n = tab[0].length;
+  const poids = Array.from({ length: n }, (_, k) => Math.max(4, ...tab.map((r) => Math.min(60, (r[k] ?? '').length))));
+  const somme = poids.reduce((x, y) => x + y, 0);
+  let l = poids.map((w) => Math.max(total * 0.12, (total * w) / somme));
+  const f = total / l.reduce((x, y) => x + y, 0);
+  l = l.map((w) => w * f);
+  return l;
+}
+
+/**
+ * Un paragraphe du corps devient un tableau quand toutes ses lignes contiennent une tabulation
+ * (tableau copié depuis Word ou Excel) ou commencent par « | » (saisie à la main : | Formation | Dates | Lieu |).
+ * Les lignes de séparation « |---|---| » sont ignorées.
+ */
+export function lireTableau(p: string): string[][] | null {
+  const lignes = p.split('\n').map((l) => l.replace(/\s+$/, '')).filter((l) => l.trim());
+  if (!lignes.length) return null;
+  let rangs: string[][];
+  if (lignes.every((l) => l.trim().startsWith('|'))) {
+    rangs = lignes.filter((l) => !/^\s*\|?[\s:|-]+\|?\s*$/.test(l) || !/-/.test(l))
+      .map((l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((x) => x.trim()));
+  } else if (lignes.every((l) => l.includes('\t'))) {
+    rangs = lignes.map((l) => l.split('\t').map((x) => x.trim()));
+  } else return null;
+  const n = Math.max(...rangs.map((r) => r.length));
+  if (n < 2) return null;
+  return rangs.map((r) => [...r, ...Array(n - r.length).fill('')]);
+}
 
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 export function dateLongue(iso: string) {
@@ -88,6 +123,8 @@ export function blocs(c: Courrier): Bloc[] {
   // Corps
   if (c.salutation?.trim()) out.push({ runs: [{ t: c.salutation.trim() }], apres: 10 });
   for (const p of c.corps.replace(/\r/g, '').split(/\n\s*\n/)) {
+    const tab = lireTableau(p);
+    if (tab) { out.push({ tableau: tab, apres: 10 }); continue; }
     const t = p.trim();
     if (t) out.push({ runs: [{ t }], align: 'justify', apres: 8 });
   }
