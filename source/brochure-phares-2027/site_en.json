@@ -1,0 +1,1027 @@
+{
+ "formations": [
+  {
+   "code": "T1",
+   "titreWord": "Thème 1 · Piloter un port technologique : stratégie, gouvernance, données, IA et performance",
+   "intitule": "Steering a technology-driven port: strategy, governance, data, AI and performance",
+   "filAriane": "PARTIE 2 · CATALOGUE DE FORMATION 2027 · CIBLE 1 · DIRECTEURS GÉNÉRAUX",
+   "objectif": "Define and lead a digital transformation and AI roadmap for the port. Improve operational performance with digital tools.",
+   "duree": "3 days",
+   "format": "In person, executive seminar with case studies and workshops on dashboards and indicators",
+   "public": "Directors general and deputy directors general of port authorities and operating companies; managers in operations, planning, maintenance, logistics and quality",
+   "prerequis": "No technical prerequisite; management position, or two years of experience in port operations",
+   "lieu": "Dubai (United Arab Emirates)",
+   "periode": "12–14 April 2027",
+   "cout": "€3,500 per participant",
+   "hebergement": "Not included",
+   "problematique": "The rapid integration of new technologies into critical infrastructure is redefining port governance and exposing it to new risks. Saturated space and the need for fluid operations require real-time supervision and predictive maintenance of equipment.",
+   "competences": "Define an AI roadmap at port-authority level, set up a data governance framework, prioritise investments and lead the culture of change at executive level. Deploy AI tools for predictive port call management, use operational data to reduce waiting times at berth, optimise intermodal coordination.",
+   "contenu": [
+    "AI use cases: port call planning, traffic forecasting, predictive maintenance",
+    "Data governance and AI ethics",
+    "Prioritising investments and measuring return on investment",
+    "Partnerships with operators, technology players and other African ports",
+    "Terminal operating systems (TOS) and port community platforms",
+    "Dashboards and performance indicators",
+    "Predictive maintenance and flow optimisation",
+    "Leading change within teams"
+   ],
+   "slug": "t1-port-technologique-strategie-gouvernance-donnees-ia",
+   "cible": "Directors General, Board & other managers",
+   "profils": [
+    "dg",
+    "exploitation"
+   ],
+   "formatType": "presentiel",
+   "jours": 3,
+   "sessions": [
+    {
+     "fin": "2027-04-14",
+     "pays": "United Arab Emirates",
+     "debut": "2027-04-12",
+     "ville": "Dubai"
+    }
+   ],
+   "tarifs": [
+    {
+     "libelle": "par participant",
+     "montant": 3500
+    }
+   ],
+   "famille": "T",
+   "reference": "CRF-27-T1",
+   "surDevis": false,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": null,
+   "sessionsEn": [
+    {
+     "fin": "2027-04-14",
+     "pays": "United Arab Emirates",
+     "debut": "2027-04-12",
+     "ville": "Dubai",
+     "villeEn": "Dubai",
+     "paysEn": "United Arab Emirates"
+    }
+   ]
+  },
+  {
+   "code": "T3",
+   "titreWord": "Thème 3 · Marketing portuaire et attractivité commerciale à l'ère de l'IA",
+   "intitule": "Port marketing and commercial attractiveness in the age of AI",
+   "filAriane": "PARTIE 2 · CATALOGUE DE FORMATION 2027 · CIBLE 3 · DIRECTEURS COMMERCIAUX ET MARKETING",
+   "objectif": "Design a port marketing strategy based on data and AI, in order to attract and retain shipping lines, shippers and logistics operators.",
+   "duree": "4 days",
+   "format": "In person, alternating presentations and positioning workshops",
+   "public": "Sales directors, marketing directors, business development managers (port authorities, terminals)",
+   "prerequis": "Experience in business development or marketing; no technical knowledge of AI required",
+   "lieu": "Dakar (Senegal)",
+   "periode": "24–27 May 2027",
+   "cout": "€3,000 per participant",
+   "hebergement": "Not included",
+   "problematique": "Competition between hubs requires a shift from traditional marketing to personalised, predictive digital services to capture freight flows.",
+   "competences": "Use trade data to anticipate demand, design value-added digital services and build an AI-assisted, customer-centred approach.",
+   "contenu": [
+    "Positioning and value proposition: assessment of the port's competitiveness, analysis of the hinterland and the competition, differentiating advantages.",
+    "Knowledge of customers and markets: segmentation of shipping lines and shippers, flow analysis, anticipating demand with AI.",
+    "Commercial offer and pricing: value-added services, pricing policy and incentives, single window and simplification of procedures.",
+    "Digital tools and AI: port CRM, predictive analytics, automated customer relations, digital communication and online presence.",
+    "Promotion and partnerships: prospecting shipping lines, trade fairs and business missions, partnerships with operators and logistics corridors.",
+    "Monitoring commercial performance: indicators (market share, traffic, new lines, customer satisfaction) and action plan."
+   ],
+   "slug": "t3-marketing-portuaire-attractivite-ia",
+   "cible": "Sales and marketing directors",
+   "profils": [
+    "commercial"
+   ],
+   "formatType": "presentiel",
+   "jours": 4,
+   "sessions": [
+    {
+     "fin": "2027-05-27",
+     "pays": "Senegal",
+     "debut": "2027-05-24",
+     "ville": "Dakar"
+    }
+   ],
+   "tarifs": [
+    {
+     "libelle": "par participant",
+     "montant": 3000
+    }
+   ],
+   "famille": "T",
+   "reference": "CRF-27-T3",
+   "surDevis": false,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": null,
+   "sessionsEn": [
+    {
+     "fin": "2027-05-27",
+     "pays": "Senegal",
+     "debut": "2027-05-24",
+     "ville": "Dakar",
+     "villeEn": "Dakar",
+     "paysEn": "Senegal"
+    }
+   ]
+  },
+  {
+   "code": "T2",
+   "titreWord": "Thème 2 · Cyber-résilience portuaire : prévenir, gérer la crise, assurer la continuité",
+   "intitule": "Port cyber-resilience: prevent, manage the crisis, ensure continuity",
+   "filAriane": "PARTIE 2 · CATALOGUE DE FORMATION 2027 · CIBLE 2 · DIRECTEURS SYSTÈMES INFORMATIQUES ET NUMÉRIQUES",
+   "objectif": "Prepare IT and digital managers to deal with a cyberattack on the port: detect, decide in a crisis and restore operations, through simulations and practical exercises.",
+   "duree": "3 days",
+   "format": "In person, with a cyber-crisis simulation workshop",
+   "public": "Directors of information systems and digital",
+   "prerequis": "No technical prerequisite; general knowledge of how the port is organised",
+   "lieu": "Casablanca (Morocco)",
+   "periode": "27–29 July 2027",
+   "cout": "€3,500 per participant (local transport included)",
+   "hebergement": "Not included",
+   "problematique": "A ransomware attack on port infrastructure can paralyse the entire supply chain within minutes.",
+   "competences": "Manage cyber risk as a strategic priority, take decisions in a crisis, activate a business continuity plan and lead the response at management level.",
+   "contenu": [
+    "Threats and weak points of the port: ransomware, hacking of operating systems (TOS, port community system), document fraud. Exercise: risk mapping of a model port.",
+    "Case studies of real incidents: attacks on ports and shipping lines, timeline, mistakes made and decisions that limited the damage.",
+    "Real-time crisis simulation: ransomware attack on a terminal, with successive twists. Each participant plays a role in the crisis unit (management, IT, operations, communication, legal).",
+    "Business continuity and recovery: degraded mode, backups, restart priorities. Workshop: drafting the port's quick-reaction sheets.",
+    "Crisis communication and obligations: executive responsibility, ISPS Code, relations with the authorities, insurers, customers and the media. Exercise: incident notification and speaking to the press.",
+    "Lessons learned and action plan: simulation debriefing and a 12-month cyber-resilience roadmap for each participant's port."
+   ],
+   "slug": "t2-cyber-resilience-portuaire",
+   "cible": "IT & Digital Directors",
+   "profils": [
+    "dsi"
+   ],
+   "formatType": "presentiel",
+   "jours": 3,
+   "sessions": [
+    {
+     "fin": "2027-07-29",
+     "pays": "Morocco",
+     "debut": "2027-07-27",
+     "ville": "Casablanca"
+    }
+   ],
+   "tarifs": [
+    {
+     "libelle": "par participant",
+     "montant": 3500
+    }
+   ],
+   "famille": "T",
+   "reference": "CRF-27-T2",
+   "surDevis": false,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": "AGPAOC 2027 training programme · Pillar 3: cybersecurity",
+   "sessionsEn": [
+    {
+     "fin": "2027-07-29",
+     "pays": "Morocco",
+     "debut": "2027-07-27",
+     "ville": "Casablanca",
+     "villeEn": "Casablanca",
+     "paysEn": "Morocco"
+    }
+   ]
+  },
+  {
+   "code": "T4",
+   "titreWord": "Thème 4 · Talents et métiers portuaires face à l'IA et à l'automatisation",
+   "intitule": "Port talent and jobs in the face of AI and automation",
+   "filAriane": "PARTIE 2 · CATALOGUE DE FORMATION 2027 · CIBLE 4 · DIRECTEURS DES RESSOURCES HUMAINES",
+   "objectif": "Enable executives and managers to anticipate how port jobs will change under the effect of AI and automation, and to build a talent management strategy that supports the port's transformation.",
+   "duree": "4 days",
+   "format": "In person, with a strategic workforce planning case study",
+   "public": "HR directors, training and industrial relations managers of ports",
+   "prerequis": "Experience in human resources management; no technical knowledge of AI required",
+   "lieu": "Casablanca (Morocco)",
+   "periode": "20–23 September 2027",
+   "cout": "€3,000 per participant",
+   "hebergement": "Not included",
+   "problematique": "Terminal automation and digitalisation are transforming skills needs, with recruitment pressures and internal resistance.",
+   "competences": "Map the impact of AI on port jobs, design reskilling and upskilling plans, and support people through the transformation.",
+   "contenu": [
+    "Impact of AI and automation on jobs: transformed tasks, jobs at risk, emerging jobs (operations, maintenance, cargo handling, administrative and logistics functions).",
+    "Skills mapping: assessment of current skills, identification of gaps and future needs (strategic workforce and skills planning).",
+    "Training and upskilling plan: requalification, career conversion, partnerships with schools and training institutes, training in digital tools.",
+    "Attracting and retaining talent: employer brand, young people and women in port jobs, career paths, succession of managers.",
+    "Social dialogue and change management: involving trade unions and port communities, communication, acceptance of automation.",
+    "Practical workshop: drawing up a talent management action plan for a port, based on a real case."
+   ],
+   "slug": "t4-talents-metiers-portuaires-ia",
+   "cible": "Human resources directors",
+   "profils": [
+    "drh"
+   ],
+   "formatType": "presentiel",
+   "jours": 4,
+   "sessions": [
+    {
+     "fin": "2027-09-23",
+     "pays": "Morocco",
+     "debut": "2027-09-20",
+     "ville": "Casablanca"
+    }
+   ],
+   "tarifs": [
+    {
+     "libelle": "par participant",
+     "montant": 3000
+    }
+   ],
+   "famille": "T",
+   "reference": "CRF-27-T4",
+   "surDevis": false,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": null,
+   "sessionsEn": [
+    {
+     "fin": "2027-09-23",
+     "pays": "Morocco",
+     "debut": "2027-09-20",
+     "ville": "Casablanca",
+     "villeEn": "Casablanca",
+     "paysEn": "Morocco"
+    }
+   ]
+  },
+  {
+   "code": "T6",
+   "titreWord": "Dossier d'investissement et retour sur investissement d'un projet technologique",
+   "intitule": "Investment case and return on investment of a technology project",
+   "objectif": "Build an investment case that can be defended before a board of directors, a funder or a PPP partner, by structuring the project, measuring its profitability and managing its risks.",
+   "duree": "3 days",
+   "format": "Workshop building a case from a real project brought by the participant",
+   "public": "Finance, planning and project directors",
+   "prerequis": "Have a technology project in preparation or to be justified",
+   "lieu": "Lomé (Togo)",
+   "periode": "20–22 October 2027",
+   "cout": "€2,400 per participant (local transport included)",
+   "hebergement": null,
+   "contenu": [
+    "Scoping and building the case: needs, strategic stakes, analysis of options, budget, timetable and governance.",
+    "Costing expenses and benefits: TOS, port community system, equipment, AI, investment and operating costs.",
+    "Return indicators: ROI, NPV, IRR, payback period, as well as port indicators (port call time, container dwell time, revenue).",
+    "Risks, phasing and conditions for success: technological, financial and operational risks, scenarios and sensitivity analysis.",
+    "Financing and presentation: equity, funders and PPP partnerships, techniques for presenting to decision-making bodies.",
+    "Practical workshop: drawing up a mini investment case based on a real port case."
+   ],
+   "slug": "t6-dossier-investissement-roi-projet-technologique",
+   "cible": "Finance, planning and project directors",
+   "profils": [],
+   "formatType": "presentiel",
+   "jours": 3,
+   "sessions": [
+    {
+     "fin": "2027-10-22",
+     "pays": "Togo",
+     "debut": "2027-10-20",
+     "ville": "Lomé"
+    }
+   ],
+   "tarifs": [
+    {
+     "libelle": "par participant",
+     "montant": 2400
+    }
+   ],
+   "famille": "T",
+   "reference": "CRF-27-T6",
+   "surDevis": false,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": "AGPAOC 2027 training programme · Pillar 4: bankable projects",
+   "sessionsEn": [
+    {
+     "fin": "2027-10-22",
+     "pays": "Togo",
+     "debut": "2027-10-20",
+     "ville": "Lomé",
+     "villeEn": "Lomé",
+     "paysEn": "Togo"
+    }
+   ]
+  },
+  {
+   "code": "B1",
+   "titreWord": "B1 · Préparer la mise en service d'un port en eaux profondes",
+   "intitule": "Preparing the commissioning of a deep-water port",
+   "filAriane": "PARTIE 3 · FORMATIONS PORTUAIRES SPÉCIALISÉES · SÉRIES PAR PROJET DE PORT (SUR MESURE)",
+   "objectif": "Make the port ready to operate from the very first vessel: organisation, procedures, systems and teams.",
+   "duree": "3 days, on site",
+   "format": "In-house, workshops on the port’s commissioning plan",
+   "public": "General management, project directors, operations, IT, security",
+   "prerequis": "Port project under construction or in its launch phase",
+   "lieu": "On site, at the beneficiary port",
+   "periode": "To be agreed after the preliminary assessment",
+   "cout": "Quotation after preliminary assessment",
+   "hebergement": "Not included",
+   "portsConcernes": "Lekki, Ndayane, San Pedro extension, Simandou-Morebaya, Nador West Med.",
+   "livrable": "Commissioning plan and readiness checklist.",
+   "contenu": [
+    "Target organisation, recruitment and training before opening",
+    "Interface between the port authority and the concession holders",
+    "Gradual ramp-up and management of the first months",
+    "Cybersecurity and data built in from the design stage"
+   ],
+   "slug": "b1-mise-en-service-port-eaux-profondes",
+   "cible": "Teams of the beneficiary port",
+   "profils": [
+    "dg",
+    "exploitation",
+    "dsi"
+   ],
+   "formatType": "in-house",
+   "jours": 3,
+   "sessions": [],
+   "tarifs": [],
+   "famille": "B",
+   "reference": "CRF-27-B1",
+   "surDevis": true,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": null,
+   "sessionsEn": []
+  },
+  {
+   "code": "B2",
+   "titreWord": "B2 · Concession, partenariat public-privé et contrats de performance",
+   "intitule": "Concessions, public-private partnerships and performance contracts",
+   "filAriane": "PARTIE 3 · FORMATIONS PORTUAIRES SPÉCIALISÉES · SÉRIES PAR PROJET DE PORT (SUR MESURE)",
+   "objectif": "Manage concession holders through performance and safeguard the port’s interests.",
+   "duree": "2 days, on site",
+   "format": "In-house, analysis of the port’s actual contracts",
+   "public": "General management, legal, finance and commercial departments, concession monitoring unit",
+   "prerequis": "Have at least one concession or terminal contract in force",
+   "lieu": "On site, at the beneficiary port",
+   "periode": "To be agreed after the preliminary assessment",
+   "cout": "Quotation after preliminary assessment",
+   "hebergement": "Not included",
+   "portsConcernes": "Dakar repositioning plan (performance contracts), concession terminals of Apapa, Lekki, Simandou-Morebaya.",
+   "livrable": "Dashboard for monitoring contractual obligations and indicators.",
+   "contenu": [
+    "Monitoring the concession holder’s obligations",
+    "Indicators, penalties and incentives",
+    "Renegotiation, amendments and dispute management",
+    "Performance contracts for the port’s executives"
+   ],
+   "slug": "b2-concession-ppp-contrats-performance",
+   "cible": "Teams of the beneficiary port",
+   "profils": [
+    "dg",
+    "commercial"
+   ],
+   "formatType": "in-house",
+   "jours": 2,
+   "sessions": [],
+   "tarifs": [],
+   "famille": "B",
+   "reference": "CRF-27-B2",
+   "surDevis": true,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": null,
+   "sessionsEn": []
+  },
+  {
+   "code": "B3",
+   "titreWord": "B3 · Moderniser un terminal en exploitation sans rupture de service",
+   "intitule": "Modernising an operating terminal without service disruption",
+   "filAriane": "PARTIE 3 · FORMATIONS PORTUAIRES SPÉCIALISÉES · SÉRIES PAR PROJET DE PORT (SUR MESURE)",
+   "objectif": "Carry out construction work or a system migration without interrupting terminal operations.",
+   "duree": "3 days, on site",
+   "format": "In-house, cut-over simulation and continuity plan",
+   "public": "Operations, maintenance, IT, project management, customer relations",
+   "prerequis": "Modernisation or extension project already decided",
+   "lieu": "On site, at the beneficiary port",
+   "periode": "To be agreed after the preliminary assessment",
+   "cout": "Quotation after preliminary assessment",
+   "hebergement": "Not included",
+   "portsConcernes": "Apapa and Tin Can Island, Abidjan, Lomé, Tema.",
+   "livrable": "Phasing and cut-over plan with a fallback plan.",
+   "contenu": [
+    "Phasing of works and equipment",
+    "Migration of the terminal operating system",
+    "Continuity plan and degraded mode during the works",
+    "Communication with shipping lines, freight forwarders and authorities"
+   ],
+   "slug": "b3-moderniser-terminal-sans-rupture",
+   "cible": "Teams of the beneficiary port",
+   "profils": [
+    "exploitation",
+    "dsi"
+   ],
+   "formatType": "in-house",
+   "jours": 3,
+   "sessions": [],
+   "tarifs": [],
+   "famille": "B",
+   "reference": "CRF-27-B3",
+   "surDevis": true,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": null,
+   "sessionsEn": []
+  },
+  {
+   "code": "B4",
+   "titreWord": "B4 · Ports secs, zones logistiques et intermodalité rail-route",
+   "intitule": "Dry ports, logistics zones and rail-road intermodality",
+   "filAriane": "PARTIE 3 · FORMATIONS PORTUAIRES SPÉCIALISÉES · SÉRIES PAR PROJET DE PORT (SUR MESURE)",
+   "objectif": "Make the port the hub of a corridor by shifting flows inland.",
+   "duree": "2 days, on site",
+   "format": "In-house, case study of the port’s corridor",
+   "public": "General management, strategy, operations, business development, rail and road partners",
+   "prerequis": "Dry port, logistics zone or land link project",
+   "lieu": "On site, at the beneficiary port",
+   "periode": "To be agreed after the preliminary assessment",
+   "cout": "Quotation after preliminary assessment",
+   "hebergement": "Not included",
+   "portsConcernes": "Dakar repositioning plan (dry ports, logistics zones, rail-road links), San Pedro.",
+   "livrable": "Outline logistics plan for the corridor.",
+   "contenu": [
+    "Role and operating models of a dry port",
+    "Rail-road-port coordination and data sharing",
+    "Business model and governance of a logistics zone",
+    "Partnerships with operators and neighbouring countries"
+   ],
+   "slug": "b4-ports-secs-zones-logistiques-intermodalite",
+   "cible": "Teams of the beneficiary port",
+   "profils": [
+    "dg",
+    "commercial",
+    "exploitation"
+   ],
+   "formatType": "in-house",
+   "jours": 2,
+   "sessions": [],
+   "tarifs": [],
+   "famille": "B",
+   "reference": "CRF-27-B4",
+   "surDevis": true,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": null,
+   "sessionsEn": []
+  },
+  {
+   "code": "B5",
+   "titreWord": "B5 · Flux de camions, facturation et manifestes numériques",
+   "intitule": "Truck flows, invoicing and digital manifests",
+   "filAriane": "PARTIE 3 · FORMATIONS PORTUAIRES SPÉCIALISÉES · SÉRIES PAR PROJET DE PORT (SUR MESURE)",
+   "objectif": "Reduce truck queues and invoicing errors by digitising exchanges.",
+   "duree": "2 days, on site",
+   "format": "In-house, process redesign workshop",
+   "public": "Operations, invoicing, commercial, IT, representatives of hauliers and customs",
+   "prerequis": "Current processes documented or accessible",
+   "lieu": "On site, at the beneficiary port",
+   "periode": "To be agreed after the preliminary assessment",
+   "cout": "Quotation after preliminary assessment",
+   "hebergement": "Not included",
+   "portsConcernes": "Dakar repositioning plan (community system, invoicing and manifests, truck management), Apapa.",
+   "livrable": "Target processes and digitisation roadmap.",
+   "contenu": [
+    "Appointment booking and truck flow management",
+    "Electronic invoicing and manifests",
+    "Fluidity and lead-time indicators",
+    "Transaction security and fraud prevention"
+   ],
+   "slug": "b5-flux-camions-facturation-manifestes",
+   "cible": "Teams of the beneficiary port",
+   "profils": [
+    "exploitation",
+    "dsi",
+    "commercial"
+   ],
+   "formatType": "in-house",
+   "jours": 2,
+   "sessions": [],
+   "tarifs": [],
+   "famille": "B",
+   "reference": "CRF-27-B5",
+   "surDevis": true,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": null,
+   "sessionsEn": []
+  },
+  {
+   "code": "B6",
+   "titreWord": "B6 · Port vert : plan de décarbonation opérationnel et alimentation à quai",
+   "intitule": "Green port: operational decarbonisation plan and shore power",
+   "filAriane": "PARTIE 3 · FORMATIONS PORTUAIRES SPÉCIALISÉES · SÉRIES PAR PROJET DE PORT (SUR MESURE)",
+   "objectif": "Turn decarbonisation requirements into costed actions at port level.",
+   "duree": "2 days, on site",
+   "format": "In-house, building the plan with the port’s teams",
+   "public": "General management, operations, energy, environment, engineering",
+   "prerequis": "Have attended W2, or be familiar with IMO issues",
+   "lieu": "On site, at the beneficiary port",
+   "periode": "To be agreed after the preliminary assessment",
+   "cout": "Quotation after preliminary assessment",
+   "hebergement": "Not included",
+   "portsConcernes": "Nador West Med and Tanger Med (reference visits), any port undertaking extensions.",
+   "livrable": "Decarbonisation action plan with timetable and costs.",
+   "contenu": [
+    "Emissions inventory of the port and its operators",
+    "Shore power for vessels at berth and electric equipment",
+    "Monitoring the IMO framework and its deadlines",
+    "Financing and monitoring indicators"
+   ],
+   "slug": "b6-port-vert-decarbonation-alimentation-quai",
+   "cible": "Teams of the beneficiary port",
+   "profils": [
+    "dg",
+    "exploitation"
+   ],
+   "formatType": "in-house",
+   "jours": 2,
+   "sessions": [],
+   "tarifs": [],
+   "famille": "B",
+   "reference": "CRF-27-B6",
+   "surDevis": true,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": null,
+   "sessionsEn": []
+  },
+  {
+   "code": "C1",
+   "titreWord": "C1 · Diagnostic de maturité digitale d'un port : méthode, notation et feuille de route",
+   "intitule": "Digital maturity assessment of a port: method, scoring and roadmap",
+   "filAriane": "PARTIE 3 · FORMATIONS PORTUAIRES SPÉCIALISÉES · SÉRIE COPAF",
+   "objectif": "Carry out the digital maturity assessment of one’s own port in-house and derive a prioritised action plan.",
+   "duree": "2 days",
+   "format": "Hands-on team workshop, using an assessment tool",
+   "public": "IT directors, strategy and planning directors, deputy directors general",
+   "prerequis": "Knowledge of the port’s organisation and systems",
+   "lieu": "Dar es Salaam (Tanzania)",
+   "periode": "30–31 August 2027",
+   "cout": "On request",
+   "hebergement": null,
+   "prolonge": "Flagship session “digital maturity assessment”, conducted live on tablets.",
+   "livrable": "Port maturity report and 12–36 month roadmap.",
+   "contenu": [
+    "Maturity grid: governance, operations, data, cyber, talent",
+    "Gathering evidence and scoring",
+    "Comparison with ports in the network (anonymised data)",
+    "Building the prioritised roadmap"
+   ],
+   "slug": "c1-diagnostic-maturite-digitale",
+   "cible": "Steering teams",
+   "profils": [
+    "dsi",
+    "dg"
+   ],
+   "formatType": "presentiel",
+   "jours": 2,
+   "sessions": [
+    {
+     "fin": "2027-08-31",
+     "pays": "Tanzania",
+     "debut": "2027-08-30",
+     "ville": "Dar es Salaam"
+    }
+   ],
+   "tarifs": [],
+   "famille": "C",
+   "reference": "CRF-27-C1",
+   "surDevis": false,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": null,
+   "sessionsEn": [
+    {
+     "fin": "2027-08-31",
+     "pays": "Tanzania",
+     "debut": "2027-08-30",
+     "ville": "Dar es Salaam",
+     "villeEn": "Dar es Salaam",
+     "paysEn": "Tanzania"
+    }
+   ]
+  },
+  {
+   "code": "C3",
+   "titreWord": "C3 · Gouvernance de la donnée portuaire : souveraineté, qualité et partage",
+   "intitule": "Port data governance: sovereignty, quality and sharing",
+   "filAriane": "PARTIE 3 · FORMATIONS PORTUAIRES SPÉCIALISÉES · SÉRIE COPAF",
+   "objectif": "Give the port a clear, secure data policy that allows sharing between stakeholders and between ports.",
+   "duree": "2 days",
+   "format": "In person, data policy drafting workshops",
+   "public": "IT directors, data and statistics managers, legal advisers, deputy directors general",
+   "prerequis": "No technical prerequisite",
+   "lieu": "Dar es Salaam (Tanzania)",
+   "periode": "2–3 September 2027",
+   "cout": "On request",
+   "hebergement": null,
+   "prolonge": "Round table “automation and data governance”.",
+   "livrable": "Draft data policy for the port.",
+   "contenu": [
+    "Data ownership, classification and access rights",
+    "Data quality and shared reference data",
+    "Secure sharing with customs, shipping lines, freight forwarders and other ports",
+    "Legal framework and personal data protection"
+   ],
+   "slug": "c3-gouvernance-donnee-portuaire",
+   "cible": "Steering teams",
+   "profils": [
+    "dsi",
+    "dg"
+   ],
+   "formatType": "presentiel",
+   "jours": 2,
+   "sessions": [
+    {
+     "fin": "2027-09-03",
+     "pays": "Tanzania",
+     "debut": "2027-09-02",
+     "ville": "Dar es Salaam"
+    }
+   ],
+   "tarifs": [],
+   "famille": "C",
+   "reference": "CRF-27-C3",
+   "surDevis": false,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": null,
+   "sessionsEn": [
+    {
+     "fin": "2027-09-03",
+     "pays": "Tanzania",
+     "debut": "2027-09-02",
+     "ville": "Dar es Salaam",
+     "villeEn": "Dar es Salaam",
+     "paysEn": "Tanzania"
+    }
+   ]
+  },
+  {
+   "code": "C8",
+   "titreWord": "C8 · Système communautaire portuaire et guichet unique : concevoir, gouverner, interconnecter",
+   "intitule": "Port community system and single window: design, govern, interconnect",
+   "filAriane": "PARTIE 3 · FORMATIONS PORTUAIRES SPÉCIALISÉES · SÉRIE COPAF",
+   "objectif": "Design or upgrade a community system that streamlines procedures and connects with other ports.",
+   "duree": "3 days",
+   "format": "In person, case studies and design workshop",
+   "public": "Deputy directors general, IT directors, sales directors, representatives of customs and the port community",
+   "prerequis": "Knowledge of port call and customs clearance procedures",
+   "lieu": "Dar es Salaam (Tanzania)",
+   "periode": "7–9 September 2027",
+   "cout": "On request",
+   "hebergement": null,
+   "prolonge": "Session “African Smart Port vision”.",
+   "livrable": "Specifications and governance model for the system.",
+   "contenu": [
+    "Mapping processes and stakeholders",
+    "Governance and financing model",
+    "Interoperability between ports, corridors and the AfCFTA",
+    "Leading change within the port community"
+   ],
+   "slug": "c8-systeme-communautaire-guichet-unique",
+   "cible": "Steering teams",
+   "profils": [
+    "dg",
+    "dsi",
+    "commercial"
+   ],
+   "formatType": "presentiel",
+   "jours": 3,
+   "sessions": [
+    {
+     "fin": "2027-09-09",
+     "pays": "Tanzania",
+     "debut": "2027-09-07",
+     "ville": "Dar es Salaam"
+    }
+   ],
+   "tarifs": [],
+   "famille": "C",
+   "reference": "CRF-27-C8",
+   "surDevis": false,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": null,
+   "sessionsEn": [
+    {
+     "fin": "2027-09-09",
+     "pays": "Tanzania",
+     "debut": "2027-09-07",
+     "ville": "Dar es Salaam",
+     "villeEn": "Dar es Salaam",
+     "paysEn": "Tanzania"
+    }
+   ]
+  },
+  {
+   "code": "C4",
+   "titreWord": "C4 · IA appliquée aux escales : prévoir les ETA et planifier les moyens nautiques",
+   "intitule": "AI applied to port calls: forecasting ETAs and planning marine services",
+   "filAriane": "PARTIE 3 · FORMATIONS PORTUAIRES SPÉCIALISÉES · SÉRIE COPAF",
+   "objectif": "Improve punctuality and the use of berths, pilotage and towage through arrival forecasts.",
+   "duree": "3 days",
+   "format": "Hands-on workshop on port call datasets",
+   "public": "Harbour master’s offices, operations managers, planners, marine operations managers",
+   "prerequis": "Experience in port call planning",
+   "lieu": "Mombasa (Kenya)",
+   "periode": "5–7 October 2027",
+   "cout": "On request",
+   "hebergement": null,
+   "prolonge": "Session “marine operations and ETA forecasting”.",
+   "livrable": "Prototype forecasting dashboard and alert rules.",
+   "contenu": [
+    "Vessel position data (AIS) and port call history",
+    "ETA forecasting models and punctuality measurement",
+    "Planning berths, pilotage and towage",
+    "Dashboard and alert governance"
+   ],
+   "slug": "c4-ia-escales-eta-moyens-nautiques",
+   "cible": "Technical managers",
+   "profils": [
+    "exploitation"
+   ],
+   "formatType": "presentiel",
+   "jours": 3,
+   "sessions": [
+    {
+     "fin": "2027-10-07",
+     "pays": "Kenya",
+     "debut": "2027-10-05",
+     "ville": "Mombasa"
+    }
+   ],
+   "tarifs": [],
+   "famille": "C",
+   "reference": "CRF-27-C4",
+   "surDevis": false,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": null,
+   "sessionsEn": [
+    {
+     "fin": "2027-10-07",
+     "pays": "Kenya",
+     "debut": "2027-10-05",
+     "ville": "Mombasa",
+     "villeEn": "Mombasa",
+     "paysEn": "Kenya"
+    }
+   ]
+  },
+  {
+   "code": "C6",
+   "titreWord": "C6 · Cybersécurité des systèmes industriels portuaires : grues, portiques, TOS",
+   "intitule": "Cybersecurity of port industrial systems: cranes, gantries, TOS",
+   "filAriane": "PARTIE 3 · FORMATIONS PORTUAIRES SPÉCIALISÉES · SÉRIE COPAF",
+   "objectif": "Protect connected operational equipment, as distinct from business IT.",
+   "duree": "3 days",
+   "format": "Hands-on laboratory and simulated attack on a mock-up",
+   "public": "IT directors, information systems security managers, maintenance and automation engineers",
+   "prerequis": "Basic knowledge of networks and information systems",
+   "lieu": "Mombasa (Kenya)",
+   "periode": "12–14 October 2027",
+   "cout": "On request",
+   "hebergement": null,
+   "prolonge": "Session “port cybersecurity”, explored further on the industrial systems side.",
+   "differenceT2": "T2 prepares executives to take decisions in a crisis; C6 trains technical teams.",
+   "contenu": [
+    "IT/OT mapping and network segmentation",
+    "Vulnerabilities of connected equipment and service providers",
+    "Detection and monitoring of industrial systems",
+    "Response plan and recovery in manual mode"
+   ],
+   "slug": "c6-cybersecurite-systemes-industriels-portuaires",
+   "cible": "Technical managers",
+   "profils": [
+    "dsi",
+    "exploitation"
+   ],
+   "formatType": "presentiel",
+   "jours": 3,
+   "sessions": [
+    {
+     "fin": "2027-10-14",
+     "pays": "Kenya",
+     "debut": "2027-10-12",
+     "ville": "Mombasa"
+    }
+   ],
+   "tarifs": [],
+   "famille": "C",
+   "reference": "CRF-27-C6",
+   "surDevis": false,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": null,
+   "sessionsEn": [
+    {
+     "fin": "2027-10-14",
+     "pays": "Kenya",
+     "debut": "2027-10-12",
+     "ville": "Mombasa",
+     "villeEn": "Mombasa",
+     "paysEn": "Kenya"
+    }
+   ]
+  },
+  {
+   "code": "C9",
+   "titreWord": "C9 · Coopération inter-ports et montage de projets conjoints en Afrique",
+   "intitule": "Inter-port cooperation and joint projects in Africa",
+   "filAriane": "PARTIE 3 · FORMATIONS PORTUAIRES SPÉCIALISÉES · SÉRIE COPAF",
+   "objectif": "Move from networking at the conference to funded joint projects between ports.",
+   "duree": "2 days",
+   "format": "Exchange seminar and project-building workshop",
+   "public": "Directors general, cooperation and strategy directors",
+   "prerequis": "No technical prerequisite",
+   "lieu": "Dubai (United Arab Emirates)",
+   "periode": "8–9 November 2027",
+   "cout": "On request",
+   "hebergement": null,
+   "prolonge": "Approach of a conference rotating by region and of dialogue between port associations.",
+   "livrable": "Joint project sheet with financing plan.",
+   "contenu": [
+    "Regional associations: roles and opportunities",
+    "Twinning, performance benchmarking and sharing of practices",
+    "Building joint projects and seeking funding",
+    "Common standards: data, training, procedures"
+   ],
+   "slug": "c9-cooperation-inter-ports-projets-conjoints",
+   "cible": "Directors general",
+   "profils": [
+    "dg"
+   ],
+   "formatType": "presentiel",
+   "jours": 2,
+   "sessions": [
+    {
+     "fin": "2027-11-09",
+     "pays": "United Arab Emirates",
+     "debut": "2027-11-08",
+     "ville": "Dubai"
+    }
+   ],
+   "tarifs": [],
+   "famille": "C",
+   "reference": "CRF-27-C9",
+   "surDevis": false,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": null,
+   "sessionsEn": [
+    {
+     "fin": "2027-11-09",
+     "pays": "United Arab Emirates",
+     "debut": "2027-11-08",
+     "ville": "Dubai",
+     "villeEn": "Dubai",
+     "paysEn": "United Arab Emirates"
+    }
+   ]
+  },
+  {
+   "code": "C5",
+   "titreWord": "C5 · Sûreté portuaire augmentée par l'IA : détection d'anomalies et vidéo-analytique",
+   "intitule": "AI-enhanced port security: anomaly detection and video analytics",
+   "filAriane": "PARTIE 3 · FORMATIONS PORTUAIRES SPÉCIALISÉES · SÉRIE COPAF",
+   "objectif": "Integrate AI-based detection into the security system without suffering its limitations (false alarms, ethics, dependency).",
+   "duree": "2 days",
+   "format": "In person, demonstrations and scenario-based exercises",
+   "public": "Port facility security officers (PFSO), safety managers, IT directors",
+   "prerequis": "Knowledge of the ISPS Code and of the port security plan",
+   "lieu": "Mombasa (Kenya)",
+   "periode": "30 November – 1 December 2027",
+   "cout": "On request",
+   "hebergement": null,
+   "prolonge": "Session “safety and security: AI-based detection”.",
+   "livrable": "Specifications for a detection system adapted to the port.",
+   "contenu": [
+    "Video analytics and intrusion detection",
+    "Access control, biometrics and ethical limits",
+    "Alignment with the ISPS Code and the port security plan",
+    "Control room and management of false alarms"
+   ],
+   "slug": "c5-surete-portuaire-ia",
+   "cible": "Technical managers",
+   "profils": [
+    "exploitation",
+    "dsi"
+   ],
+   "formatType": "presentiel",
+   "jours": 2,
+   "sessions": [
+    {
+     "fin": "2027-12-01",
+     "pays": "Kenya",
+     "debut": "2027-11-30",
+     "ville": "Mombasa"
+    }
+   ],
+   "tarifs": [],
+   "famille": "C",
+   "reference": "CRF-27-C5",
+   "surDevis": false,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": null,
+   "sessionsEn": [
+    {
+     "fin": "2027-12-01",
+     "pays": "Kenya",
+     "debut": "2027-11-30",
+     "ville": "Mombasa",
+     "villeEn": "Mombasa",
+     "paysEn": "Kenya"
+    }
+   ]
+  },
+  {
+   "code": "C7",
+   "titreWord": "C7 · Cyber-exercice communautaire : simuler une crise avec toute la communauté portuaire",
+   "intitule": "Community cyber-exercise: simulating a crisis with the whole port community",
+   "filAriane": "PARTIE 3 · FORMATIONS PORTUAIRES SPÉCIALISÉES · SÉRIE COPAF",
+   "objectif": "Test the coordination of all stakeholders in the face of an attack that paralyses a terminal.",
+   "duree": "2 days",
+   "format": "Real-time crisis exercise, with observers",
+   "public": "Port crisis unit, customs, harbour master’s office, shipping lines, freight forwarders, terminal operators",
+   "prerequis": "Appoint one focal point per participating institution",
+   "lieu": "Zanzibar (Tanzania)",
+   "periode": "6–7 December 2027",
+   "cout": "On request",
+   "hebergement": null,
+   "prolonge": "Common thread “Smart Ports: AI and cybersecurity”.",
+   "livrable": "Lessons learned and shared improvement plan.",
+   "contenu": [
+    "Ransomware scenario on a terminal, inspired by real cases",
+    "Crisis coordination and communication between stakeholders",
+    "Operating in degraded mode, including paperwork",
+    "Lessons learned and improvement plan"
+   ],
+   "slug": "c7-cyber-exercice-communautaire",
+   "cible": "Port community",
+   "profils": [
+    "exploitation",
+    "dsi"
+   ],
+   "formatType": "presentiel",
+   "jours": 2,
+   "sessions": [
+    {
+     "fin": "2027-12-07",
+     "pays": "Tanzania",
+     "debut": "2027-12-06",
+     "ville": "Zanzibar"
+    }
+   ],
+   "tarifs": [],
+   "famille": "C",
+   "reference": "CRF-27-C7",
+   "surDevis": false,
+   "etat": "ouverte",
+   "annonce": null,
+   "cadre": null,
+   "sessionsEn": [
+    {
+     "fin": "2027-12-07",
+     "pays": "Tanzania",
+     "debut": "2027-12-06",
+     "ville": "Zanzibar",
+     "villeEn": "Zanzibar",
+     "paysEn": "Tanzania"
+    }
+   ]
+  }
+ ],
+ "familles": {
+  "T": {
+   "nom": "Track 1 · Flagship courses (mini-conferences)",
+   "court": "Track 1 · Flagship",
+   "intro": "Our flagship courses, in a mini-conference format on fixed dates.",
+   "detail": "The T courses of the 2027 catalogue, and the courses of the AGPAOC 2027 programme delivered by CRF Perfection."
+  },
+  "W": {
+   "nom": "Webinar modules",
+   "court": "Webinars W",
+   "intro": "Two one-day webinar modules."
+  },
+  "B": {
+   "nom": "Track 2 · Targeted courses",
+   "court": "Track 2 · Targeted",
+   "intro": "Targeted courses: ports and companies contact us to choose their programme.",
+   "detail": "CRF Perfection travels to the organisation, including in another country. The programmes below address projects that African ports announce publicly: deep-water port, concessions, modernisation, dry ports, digital flows, decarbonisation."
+  },
+  "C": {
+   "nom": "Track 3 · Other courses",
+   "court": "Track 3 · Other courses",
+   "intro": "The other courses of the 2027 catalogue, stemming from COPAF 2026.",
+   "detail": "Each programme builds on a COPAF 2026 session: maturity assessment, data governance, port calls, security, industrial cybersecurity, community system, cooperation."
+  }
+ }
+}

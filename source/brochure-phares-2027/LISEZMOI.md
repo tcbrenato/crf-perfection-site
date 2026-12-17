@@ -6,3 +6,9 @@
 - `axe1.json`, `formations_site.json` : données utilisées par le script.
 
 Archive de référence : ce dossier n'est pas publié sur crfperfection.pro.
+
+## Version anglaise (projet, 17/12/2026, à faire valider)
+- `CRF_Perfection_Flagship_courses_2027_A4_EN_projet.pdf` : même mise en page que la v6 française.
+- `brochure-en.mjs` : script de génération ; textes des formations tirés de `site_en.json`,
+  extrait du catalogue anglais du site par `extrait-en.ts` (aucune traduction ajoutée à la main pour les fiches).
+- Liens vers crfperfection.pro/en/registration et /en/courses/… (tous testés, 200).
