@@ -16,3 +16,7 @@ Archive de référence : ce dossier n'est pas publié sur crfperfection.pro.
 ## Allègement (17/12/2026)
 Les deux PDF passent de 4,4 Mo à 1,4 Mo : photos réencodées en JPEG (qualité 82) avant le rendu,
 dossier `images-optimisees/`. Texte et liens identiques (contrôlés par comparaison du texte extrait).
+
+## Version e-mail (17/12/2026)
+`version-email/` : mêmes brochures FR et EN à 0,87 Mo pour les pièces jointes (photos à 1000 px, JPEG qualité 68).
+Texte et 17 liens identiques. Non publiée sur le site (le site garde la version à 1,4 Mo, plus nette à l'impression).
