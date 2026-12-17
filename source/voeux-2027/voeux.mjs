@@ -34,44 +34,40 @@ const T = {
 const fontes = [500, 600, 700, 800].map((w) => `@font-face{font-family:"Inter Tight";font-weight:${w};src:url("${f(`${NM}/inter-tight/files/inter-tight-latin-${w}-normal.woff2`)}")}`).join('')
   + `@font-face{font-family:"Great Vibes";src:url("${f(`${NM}/great-vibes/files/great-vibes-latin-400-normal.woff2`)}")}`;
 
+const FOND = `data:image/webp;base64,${readFileSync(`${ICI}fond-rouge.webp`).toString('base64')}`;
 const html = (t, lang) => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>${fontes}
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--n:#1b2a41;--n2:#24375a;--b:#96111c;--b2:#e0525c;--or:#d8b46a}
+:root{--or:#f1cf86;--or2:#d9a948;--n:#1b2a41;--b:#96111c}
 body{width:1080px;height:1350px;font-family:"Inter Tight",sans-serif;-webkit-font-smoothing:antialiased}
-.v{position:relative;width:1080px;height:1350px;background:var(--n);overflow:hidden;color:#fff}
-.c{position:absolute;border-radius:50%}
-.c1{width:620px;height:620px;right:-300px;top:-300px;background:var(--n2)}
-.c2{width:620px;height:620px;right:-318px;top:-282px;border:3px solid var(--b)}
-.c3{width:380px;height:380px;left:-200px;top:560px;background:var(--n2)}
-.etoiles i{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--or);opacity:.8}
-.logo{position:absolute;left:70px;top:64px;height:62px}
-.script{position:absolute;left:66px;top:190px;font-family:"Great Vibes";font-size:120px;line-height:1;color:#fff}
-.an{position:absolute;left:62px;top:300px;font-size:250px;font-weight:800;line-height:1;letter-spacing:-.03em;color:#fff}
-.an span{color:var(--b2)}
-.trait{position:absolute;left:70px;top:578px;width:140px;height:5px;background:var(--b2)}
-.msg{position:absolute;left:70px;right:110px;top:612px;font-size:36px;font-weight:600;line-height:1.3}
-.sign{position:absolute;left:70px;right:110px;top:752px;font-size:24px;font-weight:500;color:#c6cfdd;font-style:italic}
-.bas{position:absolute;left:0;right:0;bottom:0;height:500px;background:#fff;color:var(--n);padding:44px 70px 0}
-.bas h2{font-size:20px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--b);margin-bottom:18px}
-.bas ul{list-style:none}
-.bas li{display:grid;grid-template-columns:205px 150px 1fr;gap:14px;align-items:baseline;padding:12px 0;border-top:1px solid #dfe4ec;font-size:21px}
-.bas li:last-child{border-bottom:1px solid #dfe4ec}
-.d{font-weight:800;color:var(--n)}.ville{font-weight:700;color:var(--b)}.ti{font-weight:500;color:#3d4b63;line-height:1.25}
-.pied{position:absolute;left:70px;right:70px;bottom:40px;display:flex;justify-content:space-between;align-items:center;font-size:21px}
-.pied b{display:block;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:#6b778c;font-weight:700;margin-bottom:4px}
-.lien{font-size:27px;font-weight:800;color:var(--n)}
-.ct{text-align:right;font-weight:600;color:#3d4b63;line-height:1.4}
-</style></head><body><div class="v">
-<div class="c c1"></div><div class="c c2"></div><div class="c c3"></div>
-<div class="etoiles">${[[880,330],[960,420],[820,470],[990,250],[760,380],[930,540],[700,520]].map(([x,y])=>`<i style="left:${x}px;top:${y}px"></i>`).join('')}</div>
+.v{position:relative;width:1080px;height:1350px;overflow:hidden;color:#fff;text-align:center;
+  background:url("${FOND}") center 40%/cover no-repeat}
+.voile{position:absolute;inset:0;background:linear-gradient(rgba(35,0,4,.30),rgba(35,0,4,.30)),radial-gradient(ellipse 460px 600px at 50% 42%,rgba(60,0,6,.65),rgba(60,0,6,0) 80%)}
+.bloc{position:absolute;left:250px;right:250px;top:536px;height:236px;border-radius:20px;background:rgba(55,2,8,.72);backdrop-filter:blur(6px);border:1px solid rgba(241,207,134,.45)}
+.logo{position:absolute;left:50%;transform:translateX(-50%);top:64px;height:58px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.script{position:absolute;left:0;right:0;top:200px;-webkit-text-stroke:.6px rgba(255,255,255,.6);font-family:"Great Vibes";font-size:${lang==='fr'?110:96}px;line-height:1;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.7),0 4px 18px rgba(0,0,0,.55)}
+.an{position:absolute;left:0;right:0;top:300px;font-size:190px;font-weight:800;line-height:1;letter-spacing:-.02em;
+  background:linear-gradient(180deg,#fbe7b5 0%,var(--or) 45%,var(--or2) 100%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)) drop-shadow(0 6px 16px rgba(0,0,0,.45))}
+.trait{position:absolute;left:50%;top:520px;width:120px;height:3px;margin-left:-60px;background:var(--or)}
+.msg{position:absolute;left:285px;right:285px;top:562px;font-size:30px;font-weight:700;line-height:1.32;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.sign{position:absolute;left:270px;right:270px;top:722px;font-size:21px;font-weight:600;color:#f6dc9f;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.carte{position:absolute;left:225px;right:225px;top:820px;background:rgba(255,255,255,.94);border-radius:18px;padding:22px 30px 18px;color:var(--n);text-align:left;box-shadow:0 14px 40px rgba(40,0,0,.35)}
+.carte h2{font-size:15px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--b);text-align:center;margin-bottom:10px}
+.carte ul{list-style:none}
+.carte li{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:7px 0;border-top:1px solid #e6dede;font-size:17px;line-height:1.25}
+.d{font-weight:800}.d small{display:block;font-weight:700;color:var(--b);font-size:15px}
+.ti{font-weight:500;color:#3d4b63;align-self:center}
+.lien{margin-top:10px;padding-top:10px;border-top:2px solid var(--b);text-align:center;font-size:20px;font-weight:800}
+.pied{position:absolute;left:50%;transform:translateX(-50%);bottom:30px;white-space:nowrap;padding:12px 28px;border-radius:40px;background:rgba(55,2,8,.82);font-size:20px;font-weight:700;color:#fff}
+</style></head><body><div class="v"><div class="voile"></div>
 <img class="logo" src="data:image/png;base64,${readFileSync(LOGO).toString('base64')}" alt="CRF Perfection">
 <p class="script">${t.script}</p>
-<p class="an">20<span>27</span></p>
-<div class="trait"></div>
+<p class="an">2027</p>
+<div class="bloc"></div>
 <p class="msg">${t.msg}</p>
 <p class="sign">${t.sign}</p>
-<div class="bas"><h2>${t.rdv}</h2><ul>${t.l.map(([d,v,ti])=>`<li><span class="d">${d}</span><span class="ville">${v}</span><span class="ti">${ti}</span></li>`).join('')}</ul>
-<div class="pied"><div><b>${t.cat}</b><span class="lien">${t.lien}</span></div><div class="ct">contact@crfperfection.pro<br>+229 01 69 30 30 19 · +1 (240) 978-4155</div></div></div>
+<div class="carte"><h2>${t.rdv}</h2><ul>${t.l.map(([d,v,ti])=>`<li><span class="d">${d}<small>${v}</small></span><span class="ti">${ti}</span></li>`).join('')}</ul>
+<p class="lien">${t.lien}</p></div>
+<p class="pied">contact@crfperfection.pro · +229 01 69 30 30 19 · +1 (240) 978-4155</p>
 </div></body></html>`;
 
 const b = await chromium.launch();
@@ -80,10 +76,10 @@ for (const lang of ['fr', 'en']) {
     const p = await b.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: s });
     await p.setContent(html(T[lang], lang), { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
-    const deb = await p.evaluate(() => { const r=[]; const bas=document.querySelector('.bas').getBoundingClientRect(); const sg=document.querySelector('.sign').getBoundingClientRect(); if (sg.bottom>bas.top-20) r.push('sign/bas'); const ul=document.querySelector('.bas ul').getBoundingClientRect(); const pd=document.querySelector('.pied').getBoundingClientRect(); if (ul.bottom>pd.top-16) r.push('liste/pied'); return r; });
+    const deb = await p.evaluate(() => { const r=[]; const q=(s)=>document.querySelector(s).getBoundingClientRect(); if (q('.sign').bottom>q('.carte').top-14) r.push('sign/carte'); if (q('.msg').bottom>q('.sign').top-8) r.push('msg/sign'); if (q('.sign').bottom>q('.bloc').bottom-10) r.push('sign/bloc'); if (q('.carte').bottom>q('.pied').top-14) r.push('carte/pied'); return r; });
     if (deb.length) console.log(lang, 'CHEVAUCHEMENT', deb);
-    await p.screenshot({ path: `${ICI}CRF_Perfection_Voeux_2027_${lang.toUpperCase()}${s === 2 ? '_HD' : ''}.png` });
-    if (s === 1) await p.pdf({ path: `${ICI}CRF_Perfection_Voeux_2027_${lang.toUpperCase()}.pdf`, width: '1080px', height: '1350px', printBackground: true });
+    await p.screenshot({ path: `${ICI}CRF_Perfection_Voeux_2027_v2_${lang.toUpperCase()}${s === 2 ? '_HD' : ''}.png` });
+    if (s === 1) await p.pdf({ path: `${ICI}CRF_Perfection_Voeux_2027_v2_${lang.toUpperCase()}.pdf`, width: '1080px', height: '1350px', printBackground: true });
     await p.close();
   }
 }
