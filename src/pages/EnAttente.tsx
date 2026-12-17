@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Seo } from '@/lib/head';
 import { UI } from '@/i18n/ui';
 

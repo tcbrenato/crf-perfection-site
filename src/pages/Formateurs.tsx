@@ -1,6 +1,6 @@
 /** Vivier de formateurs : candidature (/devenir-formateur), liste publique (/formateurs) et fiches (/formateurs/<slug>). */
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ArrowRight, CheckCircle2, Send, MapPin, Languages, UserRound } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { PageHero } from '@/pages/Content';

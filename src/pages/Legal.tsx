@@ -3,7 +3,7 @@
  * Règle : rien n'est inventé. Les informations manquantes sont marquées [À FOURNIR] ; les points rédigés
  * pour la refonte et à faire valider par le DG sont listés dans docs/A_VALIDER.md (pas sur le site public).
  */
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Seo } from '@/lib/head';
 import { SITE } from '@content/site';
 import { useI18n } from '@/i18n';

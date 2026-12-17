@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router';
 import { ArrowLeft, Clock, MapPin, CalendarDays, Wallet } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { courseJsonLd } from '@/lib/jsonld';

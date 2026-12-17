@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router';
 import { Mail, Phone, Globe, CheckCircle2 } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { rpc } from '@/lib/api';

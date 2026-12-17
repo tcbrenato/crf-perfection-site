@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Mail, Phone, Globe } from 'lucide-react';
 import { SITE } from '@content/site';
 import { POSITIONNEMENT } from '@content/offres';

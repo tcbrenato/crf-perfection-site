@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router';
 import { Download, Search, X, CalendarDays, List, ArrowRight } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { useSelection } from '@/lib/selection';

@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { UI } from './ui';
 import { contenu } from './contenu';
 import { langDe, lien, localiser, type Lang } from './routes';

@@ -1,6 +1,6 @@
 /** Les 4 pages d'offre (sous-rubriques en sections avec ancres) et la page d'ensemble « Nos offres ». */
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ArrowRight, BookOpen, Briefcase, Search, Users, Send, CalendarDays, MapPin, Clock } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { Picture } from '@/components/Picture';

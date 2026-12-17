@@ -1,6 +1,6 @@
 import { ETATS, fermee } from '@/components/FormationCard';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router';
 import { Users, Building2, MonitorPlay, Anchor, MessageCircleQuestion, Check, CheckCircle2, Download, ArrowLeft, ArrowRight, Search, Plus, X, Phone, MessageCircle } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { Drapeau } from '@/components/Drapeau';

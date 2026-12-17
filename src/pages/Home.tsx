@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ArrowRight, Download, Globe2, Target, LineChart, GraduationCap, Compass, Mic2, FlaskConical } from 'lucide-react';
 import { MotDuDg } from '@/components/MotDuDg';
 import { TitreMachine, CarrouselHero } from '@/components/HeroAnime';

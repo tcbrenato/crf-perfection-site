@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { Clock, MapPin, CalendarDays, Wallet } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ChevronDown, Plus, Check, ArrowRight } from 'lucide-react';
 import { formatSession, type Formation } from '@content/catalogue';
 import { useI18n } from '@/i18n';

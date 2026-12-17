@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { CheckCircle2, AlertCircle, Send } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { rpc } from '@/lib/supabase-public';

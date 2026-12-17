@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Send, CheckCircle2 } from 'lucide-react';
 import { rpc } from '@/lib/supabase-public';
 import { useI18n } from '@/i18n';

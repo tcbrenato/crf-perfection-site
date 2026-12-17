@@ -31,8 +31,8 @@ Répondre en français. Ne jamais redessiner le logo. Ne rien inventer (numéro,
    taille maximale et types autorisés ; vérifier le vrai type du fichier côté serveur. CV, cachet du DG,
    dossiers RH : jamais publics.
 
-8. **Mises à jour** — `npm audit --omit=dev` avant chaque mise en ligne. Reste connu : react-router 6
-   (correctif seulement en v7, migration à planifier). Conseiller de sécurité Supabase : à relire après chaque migration.
+8. **Mises à jour** — `npm audit --omit=dev` avant chaque mise en ligne (0 faille depuis le passage à react-router 7,
+   décembre 2026 ; importer depuis `react-router`, plus `react-router-dom`). Conseiller de sécurité Supabase : à relire après chaque migration.
 
 9. **Surveillance** — Les actions sensibles sont tracées (journaux `_journal_*`, auteur et date des décisions).
    Données personnelles (carnet, RH, candidatures) : accès restreint, rien d'exporté hors du besoin, pas de montants

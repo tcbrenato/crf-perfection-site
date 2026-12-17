@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Routes, Route, useLocation, matchRoutes } from 'react-router-dom';
+import { Routes, Route, useLocation, matchRoutes } from 'react-router';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
