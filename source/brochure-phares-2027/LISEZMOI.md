@@ -12,3 +12,7 @@ Archive de référence : ce dossier n'est pas publié sur crfperfection.pro.
 - `brochure-en.mjs` : script de génération ; textes des formations tirés de `site_en.json`,
   extrait du catalogue anglais du site par `extrait-en.ts` (aucune traduction ajoutée à la main pour les fiches).
 - Liens vers crfperfection.pro/en/registration et /en/courses/… (tous testés, 200).
+
+## Allègement (17/12/2026)
+Les deux PDF passent de 4,4 Mo à 1,4 Mo : photos réencodées en JPEG (qualité 82) avant le rendu,
+dossier `images-optimisees/`. Texte et liens identiques (contrôlés par comparaison du texte extrait).

@@ -42,7 +42,7 @@ const AX = Object.fromEntries(EN_.filter((x) => x.famille === 'T').map((x) => [x
 const site = EN_.map((x) => ({ ...x, titre: x.titre ?? x.intitule, sessions: (x.sessionsEn || []).map((s) => ({ ...s, ville: s.villeEn })) }));
 const SITEC = Object.fromEntries(site.map((x) => [x.code, x]));
 const ORDRE = ['T1', 'T3', 'T2', 'T4', 'T6'];
-const PHOTO = { T1: [`${ICI}t1_maquette.jpg`, '50% 50%'], T3: [`${CAT}/img-023.jpg`, '50% 50%'], T2: [`${CAT}/img-149.jpg`, '50% 50%'], T4: [`${CAT}/img-045.jpg`, '50% 38%'], T6: [`${CAT}/img-233.jpg`, '50% 50%'] };
+const PHOTO = { T1: [`${ICI}opt/t1_maquette.jpg`, '50% 50%'], T3: [`${ICI}opt/img-023.jpg`, '50% 50%'], T2: [`${ICI}opt/img-149.jpg`, '50% 50%'], T4: [`${ICI}opt/img-045.jpg`, '50% 38%'], T6: [`${ICI}opt/img-233.jpg`, '50% 50%'] };
 const DR = { T1: ['ae', 'United Arab Emirates'], T3: ['sn', 'Senegal'], T2: ['ma', 'Morocco'], T4: ['ma', 'Morocco'], T6: ['tg', 'Togo'] };
 const MOIS_T = { T1: 'April', T3: 'May', T2: 'July', T4: 'September', T6: 'October' };
 /** Titre de la page 2 = intitulé officiel avant « : », identique au début du titre de la fiche. */
@@ -67,7 +67,7 @@ const couverture = `<section class="page couv" id="p1">
   <img class="logo-b" src="${f(LOGO_B)}" alt="CRF Perfection">
   <a class="site" href="${SITE}/en/registration/">${svg('globe')}crfperfection.pro/en/registration</a>
   <div class="contenu">
-    <img class="groupe" src="${f(`${IMG}/56.webp`)}" alt="Port decision-makers">
+    <img class="groupe" src="${f(`${ICI}opt/cover.jpg`)}" alt="Port decision-makers">
     <p class="pastille">2027 Training programme<span class="pv">${svg('valide')}</span></p>
     <h1><span class="r">5 key events</span><br>for port<br>decision-makers in 2027</h1>
     <p class="sout">Directors general, port marketing, IT, HR, finance:<br>one course for each key function of the port.</p>
@@ -138,7 +138,7 @@ const autres = `<section class="page clair autres" id="p8">
 
 /* 9 · Dernière page (diapositive 11 du PowerPoint) */
 const fin = `<section class="page fin" id="p9">
-  <img class="fphoto" src="${f(`${CAT}/img-233.jpg`)}" alt="">
+  <img class="fphoto" src="${f(`${ICI}opt/img-233.jpg`)}" alt="">
   <div class="fbas">
     <img class="logo-f" src="${f(LOGO_B)}" alt="CRF Perfection">
     <h2>Train. Advise.<br><span class="r">Make an impact.</span></h2>
