@@ -1,12 +1,13 @@
 import { SITE } from '@content/site';
 import type { Formation } from '@content/catalogue';
+import { urlPage } from '@/lib/head';
 
 export const organisationJsonLd = () => ({
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: SITE.nom,
   alternateName: SITE.nomLong,
-  url: SITE.url,
+  url: urlPage('/'),
   logo: `${SITE.url}/logos/crf-perfection-couleur.png`,
   slogan: SITE.slogan,
   email: SITE.contact.email,
@@ -21,17 +22,18 @@ export const courseJsonLd = (f: Formation, chemin = `/formations/${f.slug}`) => 
   name: f.intitule,
   courseCode: f.reference,
   description: f.objectif ?? f.intitule,
-  url: `${SITE.url}${chemin}`,
-  provider: { '@type': 'Organization', name: SITE.nom, sameAs: SITE.url },
+  url: urlPage(chemin),
+  provider: { '@type': 'Organization', name: SITE.nom, url: urlPage('/') },
   inLanguage: 'fr',
+  ...(f.jours > 0 ? { timeRequired: `P${f.jours}D` } : {}),
   ...(f.sessions.length ? {
     hasCourseInstance: f.sessions.map((s) => ({
       '@type': 'CourseInstance',
       courseMode: f.formatType === 'en-ligne' ? 'online' : 'onsite',
       startDate: s.debut,
       endDate: s.fin,
-      location: f.formatType === 'en-ligne' ? undefined : { '@type': 'Place', name: s.ville, address: s.pays },
+      location: f.formatType === 'en-ligne' ? undefined : { '@type': 'Place', name: s.ville, address: { '@type': 'PostalAddress', addressLocality: s.ville, addressCountry: s.pays } },
     })),
   } : {}),
-  ...(f.tarifs.length ? { offers: f.tarifs.map((t) => ({ '@type': 'Offer', category: t.libelle, price: t.montant, priceCurrency: 'EUR' })) } : {}),
+  ...(f.tarifs.length ? { offers: f.tarifs.map((t) => ({ '@type': 'Offer', name: t.libelle, category: 'Paid', price: t.montant, priceCurrency: 'EUR', url: urlPage(chemin) })) } : {}),
 });

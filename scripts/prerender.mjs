@@ -28,12 +28,17 @@ for (const route of routes) {
   const file = route === '/404' ? path.join(CLIENT, '404.html') : path.join(CLIENT, route, 'index.html');
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, page);
-  if (!noindex && route !== '/404') indexables.push(route);
+  if (!noindex && route !== '/404') {
+    // Versions FR/EN reprises des balises hreflang de la page.
+    const alt = [...head.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)" \/>/g)].map((m) => [m[1], m[2]]);
+    indexables.push({ route, alt });
+  }
 }
 
 const today = new Date().toISOString().slice(0, 10);
 await writeFile(path.join(CLIENT, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexables
-    .map((r) => `  <url><loc>${SITE_URL}${r === '/' ? '/' : r.replace(/\/+$/, '') + '/'}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${indexables
+    .map(({ route: r, alt }) => `  <url><loc>${SITE_URL}${r === '/' ? '/' : r.replace(/\/+$/, '') + '/'}</loc><lastmod>${today}</lastmod>${alt
+      .map(([l, h]) => `\n    <xhtml:link rel="alternate" hreflang="${l}" href="${h}" />`).join('')}</url>`).join('\n')}\n</urlset>\n`);
 await writeFile(path.join(CLIENT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /secretariat/\nDisallow: /espace/\nDisallow: /sondage/\nDisallow: /newsletter/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 console.log(`pré-rendu : ${routes.length} pages (${indexables.length} indexables)`);

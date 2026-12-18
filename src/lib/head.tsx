@@ -31,17 +31,20 @@ export function Seo(props: HeadData) {
   return null;
 }
 
+/** URL absolue avec « / » final : c'est l'adresse que le serveur sert (les autres renvoient une 301). */
+export const urlPage = (p: string) => SITE.url + (p === '/' || p === '' ? '/' : p.replace(/\/+$/, '') + '/');
+
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 /** Balises <head> pour le HTML pré-rendu. */
 export function renderHead(d: HeadData): string {
-  const url = SITE.url + d.path;
+  const url = urlPage(d.path);
   const lang = d.lang ?? langDe(d.path);
   const page = pageDe(d.path);
   const alternates = page && page.pret && !d.noindex
-    ? [`<link rel="alternate" hreflang="fr" href="${SITE.url + page.fr}" />`,
-       `<link rel="alternate" hreflang="en" href="${SITE.url + page.en}" />`,
-       `<link rel="alternate" hreflang="x-default" href="${SITE.url + page.fr}" />`]
+    ? [`<link rel="alternate" hreflang="fr" href="${urlPage(page.fr)}" />`,
+       `<link rel="alternate" hreflang="en" href="${urlPage(page.en)}" />`,
+       `<link rel="alternate" hreflang="x-default" href="${urlPage(page.fr)}" />`]
     : [];
   const image = SITE.url + (d.image ?? '/og/crf-perfection-og.jpg');
   const tags = [
