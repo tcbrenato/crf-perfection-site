@@ -15,7 +15,16 @@ export interface Courrier {
   sens?: 'depart' | 'arrivee'; expediteur?: string | null; expediteur_nom?: string | null; date_reception?: string | null;
   dossier?: string | null; mots_cles?: string | null; priorite?: 'normale' | 'urgente'; affecte_a?: string | null; echeance?: string | null;
   reponse_a?: number | null; fichier_path?: string | null; fichier_nom?: string | null;
+  /** Langue des mentions fixes (date, Objet, P.J., Copie…) ; le texte, lui, est saisi dans la langue voulue. */
+  langue?: 'fr' | 'en';
 }
+
+/** Mentions fixes du courrier, par langue. */
+export const LIBELLES = {
+  fr: { ref: 'Réf. : ', vref: 'V/Réf. : ', attention: 'À l’attention de ', objet: 'Objet : ', pj: 'P.J. : ', copie: 'Copie : ', date: (d: string) => `le ${d}` },
+  en: { ref: 'Our ref.: ', vref: 'Your ref.: ', attention: 'For the attention of ', objet: 'Subject: ', pj: 'Encl.: ', copie: 'Copy: ', date: (d: string) => d },
+} as const;
+export const langueDe = (c: Pick<Courrier, 'langue'>) => (c.langue === 'en' ? 'en' : 'fr');
 
 /* — Géométrie (points PDF ; 1 pt = 20 twips = 12 700 EMU) — */
 export const PAGE = { w: 595.28, h: 841.89 };
@@ -74,14 +83,16 @@ export function lireTableau(p: string): string[][] | null {
 }
 
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-export function dateLongue(iso: string) {
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export function dateLongue(iso: string, langue: 'fr' | 'en' = 'fr') {
   const [a, m, j] = iso.split('-').map(Number);
   if (!a || !m || !j) return '';
+  if (langue === 'en') return `${j} ${MONTHS[m - 1]} ${a}`;
   return `${j === 1 ? '1er' : j} ${MOIS[m - 1]} ${a}`;
 }
 
 /** « Monsieur le Directeur Général, » → « Monsieur le Directeur Général » (pour la formule de politesse). */
-export const salutationCourte = (s: string | null) => (s ?? '').trim().replace(/[,;:.]+$/, '') || 'Madame, Monsieur';
+export const salutationCourte = (s: string | null) => (s ?? '').trim().replace(/[,;:.]+$/, '').replace(/^Dear\s+/i, '') || 'Madame, Monsieur';
 
 export function politesseFinale(c: Courrier) {
   return (c.politesse ?? '').replace(/\{salutation_courte\}/g, salutationCourte(c.salutation));
@@ -94,13 +105,14 @@ export function blocs(c: Courrier): Bloc[] {
   const vide = (h = 1) => { for (let i = 0; i < h; i++) out.push({ runs: [{ t: '' }], apres: 0 }); };
 
   // Lieu et date, à droite
-  const lieu = [c.ville?.trim(), c.date_courrier ? `le ${dateLongue(c.date_courrier)}` : ''].filter(Boolean).join(', ');
+  const L = LIBELLES[langueDe(c)];
+  const lieu = [c.ville?.trim(), c.date_courrier ? L.date(dateLongue(c.date_courrier, langueDe(c))) : ''].filter(Boolean).join(', ');
   if (lieu) ligne(lieu, { align: 'right' });
   vide();
 
   // Références
-  if (c.reference?.trim()) out.push({ runs: [{ t: 'Réf. : ', b: true }, { t: c.reference.trim() }], apres: 0 });
-  if (c.v_reference?.trim()) out.push({ runs: [{ t: 'V/Réf. : ', b: true }, { t: c.v_reference.trim() }], apres: 0 });
+  if (c.reference?.trim()) out.push({ runs: [{ t: L.ref, b: true }, { t: c.reference.trim() }], apres: 0 });
+  if (c.v_reference?.trim()) out.push({ runs: [{ t: L.vref, b: true }, { t: c.v_reference.trim() }], apres: 0 });
   if (c.reference?.trim() || c.v_reference?.trim()) vide();
 
   // Destinataire (moitié droite)
@@ -112,12 +124,12 @@ export function blocs(c: Courrier): Bloc[] {
     ...(c.dest_adresse ?? '').split('\n').map((x) => x.trim()).filter(Boolean).map((t) => ({ t })),
   ].filter(Boolean) as Run[];
   dest.forEach((r) => out.push({ runs: [r], retrait: DEMI, apres: 0 }));
-  if (c.attention?.trim()) out.push({ runs: [{ t: 'À l’attention de ', i: true }, { t: c.attention.trim(), i: true }], retrait: DEMI, apres: 0, avant: 4 });
+  if (c.attention?.trim()) out.push({ runs: [{ t: L.attention, i: true }, { t: c.attention.trim(), i: true }], retrait: DEMI, apres: 0, avant: 4 });
   if (dest.length || c.attention?.trim()) vide(2);
 
   // Objet et pièces jointes
-  if (c.objet.trim()) out.push({ runs: [{ t: 'Objet : ', b: true, u: true }, { t: c.objet.trim(), b: true }], apres: c.pj?.trim() ? 2 : 0 });
-  if (c.pj?.trim()) out.push({ runs: [{ t: 'P.J. : ', b: true }, { t: c.pj.trim() }], apres: 0 });
+  if (c.objet.trim()) out.push({ runs: [{ t: L.objet, b: true, u: true }, { t: c.objet.trim(), b: true }], apres: c.pj?.trim() ? 2 : 0 });
+  if (c.pj?.trim()) out.push({ runs: [{ t: L.pj, b: true }, { t: c.pj.trim() }], apres: 0 });
   vide(2);
 
   // Corps
@@ -141,13 +153,19 @@ export function blocs(c: Courrier): Bloc[] {
   // Copie
   if (c.copie?.trim()) {
     vide();
-    out.push({ runs: [{ t: 'Copie : ', b: true, u: true }], apres: 0, taille: 9.5 });
+    out.push({ runs: [{ t: L.copie, b: true, u: true }], apres: 0, taille: 9.5 });
     c.copie.split('\n').map((x) => x.trim()).filter(Boolean).forEach((t) => out.push({ runs: [{ t: `– ${t}` }], apres: 0, taille: 9.5 }));
   }
   return out;
 }
 
 /** Courrier vierge, avec les valeurs par défaut des paramètres. */
+/** Valeurs par défaut propres à chaque langue (remplacées au changement de langue si elles n'ont pas été modifiées). */
+export const DEFAUTS = {
+  fr: { salutation: 'Monsieur le Directeur Général,', politesse: 'Veuillez agréer, {salutation_courte}, l’expression de notre haute considération.', signataire_titre: 'Le Directeur Général' },
+  en: { salutation: 'Dear Director General,', politesse: 'Please accept, {salutation_courte}, the assurance of my high consideration.', signataire_titre: 'The Director General' },
+} as const;
+
 export function nouveau(p: Record<string, string>): Courrier {
   return {
     reference: null, v_reference: null, ville: p.courrier_ville || null, date_courrier: new Date().toISOString().slice(0, 10),

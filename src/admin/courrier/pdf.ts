@@ -118,7 +118,10 @@ export async function courrierPdf(c: Courrier, cachetPng: ArrayBuffer | null): P
         y -= rg.h;
       };
       // L'en-tête et la première ligne restent ensemble ; l'en-tête est répété en haut de chaque nouvelle page.
-      if (y - (prep[0].h + (prep[1]?.h ?? 0)) < bas) nouvellePage();
+      // Tableau court (moins de la moitié d'une page) : jamais coupé, il passe en entier sur la page suivante.
+      const total = prep.reduce((h, rg) => h + rg.h, 0);
+      if (y - total < bas && total < (PAGE.h - MARGES.haut - bas) / 2) nouvellePage();
+      else if (y - (prep[0].h + (prep[1]?.h ?? 0)) < bas) nouvellePage();
       dessiner(prep[0]);
       for (const rg of prep.slice(1)) {
         if (y - rg.h < bas) { nouvellePage(); dessiner(prep[0]); }

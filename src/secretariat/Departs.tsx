@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, Plus, Save, FileDown, FileText, Printer, Copy, Trash2, ChevronLeft, X, Hash, Mail, RefreshCw, Paperclip, Table } from 'lucide-react';
 import { db, rpc, fichiers, telechargerCsv, sessionCourante } from '@/admin/session';
 import { dateCourte } from '@/admin/donnees';
-import { formatReference, nomFichier, dateLongue, type Courrier } from '@/admin/courrier/modele';
+import { formatReference, nomFichier, dateLongue, DEFAUTS, type Courrier } from '@/admin/courrier/modele';
 import { STATUTS_DEPART, statutCourrier, telecharger, Dossiers, PieceJointe, Suivi, type Ligne } from './commun';
 
 /** Cachet signé du DG : stocké en base, lisible uniquement par les comptes connectés (administration, secrétariat). */
@@ -14,7 +14,12 @@ function cachetDg() {
 }
 const genererPdf = async (c: Courrier) => { const [{ courrierPdf }, cachet] = await Promise.all([import('@/admin/courrier/pdf'), c.cachet ? cachetDg() : Promise.resolve(null)]); return courrierPdf(c, cachet); };
 /** Les formations phares (axe 1) du catalogue publié : intitulé court, dates, lieu. Rien n'est saisi à la main. */
-const tableauPhares = async () => {
+const tableauPhares = async (langue: 'fr' | 'en') => {
+  if (langue === 'en') {
+    const { FORMATIONS_EN_LISTE } = await import('@content/en/catalogue');
+    const lignes = FORMATIONS_EN_LISTE.filter((f) => f.famille === 'T').map((f) => `| ${f.intitule.split(': ')[0]} | ${f.periode ?? ''} | ${f.lieu ?? ''} |`);
+    return ['| Course | Dates | Venue |', ...lignes].join('\n');
+  }
   const { FORMATIONS } = await import('@content/catalogue');
   const lignes = FORMATIONS.filter((f) => f.famille === 'T').map((f) => {
     const s = f.sessions[0];
@@ -174,6 +179,12 @@ function Editeur({ c0, parametres, liste, fermer }: { c0: Courrier; parametres: 
   const supprimer = () => window.confirm('Supprimer définitivement ce courrier ?') && faire(async () => { if (c.fichier_path) await fichiers.supprimer(c.fichier_path); await db.del(`courriers?id=eq.${c.id}`); fermer(); }, '');
   const origine = c.reponse_a ? liste.find((x) => x.id === c.reponse_a) : null;
   const st = statutCourrier(c.statut ?? 'brouillon');
+  /** Langue des mentions fixes ; les valeurs par défaut non modifiées (appel, politesse, titre du signataire) suivent. */
+  const changerLangue = (l: 'fr' | 'en') => {
+    const de = DEFAUTS[l === 'en' ? 'fr' : 'en']; const vers = DEFAUTS[l];
+    const suit = (k: 'salutation' | 'politesse' | 'signataire_titre') => ((c[k] ?? '').trim() === de[k] ? { [k]: vers[k] } : {});
+    maj({ langue: l, ...suit('salutation'), ...suit('politesse'), ...suit('signataire_titre') });
+  };
   /** Ajoute un bloc à la fin du texte, séparé par une ligne vide. */
   const ajouterAuCorps = (bloc: string) => { const avant = (c.corps ?? '').replace(/\s+$/, ''); maj({ corps: `${avant}${avant ? '\n\n' : ''}${bloc}\n\n` }); };
   const champ = (k: keyof Courrier, label: string, o: { ph?: string; lignes?: number; aide?: string; type?: string } = {}) => (
@@ -188,7 +199,7 @@ function Editeur({ c0, parametres, liste, fermer }: { c0: Courrier; parametres: 
     <div className="adm-pile adm-editeur">
       <div className="adm-carte adm-editeur__tete">
         <button type="button" className="adm-btn adm-btn--clair" onClick={() => (!modifie || window.confirm('Quitter sans enregistrer ?')) && fermer()}><ChevronLeft aria-hidden="true" /> Courrier départ</button>
-        <div><h2>{c.objet || 'Nouveau courrier'}</h2><p className="adm-sous">{c.reference || 'Sans numéro'} · {c.date_courrier ? dateLongue(c.date_courrier) : ''}{modifie ? ' · modifications non enregistrées' : ''}</p></div>
+        <div><h2>{c.objet || 'Nouveau courrier'}</h2><p className="adm-sous">{c.reference || 'Sans numéro'} · {c.date_courrier ? dateLongue(c.date_courrier, c.langue === 'en' ? 'en' : 'fr') : ''}{modifie ? ' · modifications non enregistrées' : ''}</p></div>
         <span className={`adm-badge adm-badge--${st.ton}`}>{st.label}</span>
       </div>
 
@@ -199,6 +210,12 @@ function Editeur({ c0, parametres, liste, fermer }: { c0: Courrier; parametres: 
             <div className="adm-grille-champs">
               {champ('ville', 'Ville', { ph: 'Ex. : Cotonou' })}
               {champ('date_courrier', 'Date', { type: 'date' })}
+              <label className="adm-champ"><span>Langue du courrier</span>
+                <select value={c.langue === 'en' ? 'en' : 'fr'} onChange={(e) => changerLangue(e.target.value as 'fr' | 'en')}>
+                  <option value="fr">Français</option><option value="en">Anglais (English)</option>
+                </select>
+                <small className="adm-sous">Date, « Objet », « P.J. », « Copie » et tableau des formations dans cette langue.</small>
+              </label>
             </div>
             <div className="adm-ref">
               {champ('reference', 'Notre référence', { ph: 'Ex. : N° 001/2026/CRFP/DG' })}
@@ -226,8 +243,8 @@ function Editeur({ c0, parametres, liste, fermer }: { c0: Courrier; parametres: 
             {champ('salutation', 'Appel', { ph: 'Monsieur le Directeur Général,' })}
             {champ('corps', 'Texte du courrier', { lignes: 14, aide: 'Laissez une ligne vide entre deux paragraphes. Au-delà d’une page, la suite passe automatiquement en page 2 (sans en-tête, avec le pied de page). Tableau : collez-le depuis Word ou Excel, ou une ligne par rangée avec « | » entre les colonnes ; la première rangée sert d’en-tête.' })}
             <div className="adm-actions-rapides">
-              <button type="button" className="adm-btn adm-btn--clair" onClick={() => ajouterAuCorps('| Formation | Dates | Lieu |\n| … | … | … |')}><Table aria-hidden="true" /> Insérer un tableau</button>
-              <button type="button" className="adm-btn adm-btn--clair" onClick={() => faire(async () => ajouterAuCorps(await tableauPhares()), '')}><Table aria-hidden="true" /> Tableau des formations phares</button>
+              <button type="button" className="adm-btn adm-btn--clair" onClick={() => ajouterAuCorps(c.langue === 'en' ? '| Course | Dates | Venue |\n| … | … | … |' : '| Formation | Dates | Lieu |\n| … | … | … |')}><Table aria-hidden="true" /> Insérer un tableau</button>
+              <button type="button" className="adm-btn adm-btn--clair" onClick={() => faire(async () => ajouterAuCorps(await tableauPhares(c.langue === 'en' ? 'en' : 'fr')), '')}><Table aria-hidden="true" /> Tableau des formations phares</button>
             </div>
             {champ('politesse', 'Formule de politesse', { lignes: 2, aide: '{salutation_courte} reprend l’appel sans la virgule.' })}
           </section>
