@@ -17,3 +17,11 @@ Texte validé le 16/12/2026, versions finales choisies le 17/12/2026. Français 
 - `version-bleue/` : première proposition (fond bleu marine), non retenue.
 
 Archive de référence : ce dossier n'est pas publié sur crfperfection.pro.
+
+## Visuels réseaux sociaux (23/12/2026), 1080 × 1350
+Dossier `reseaux-sociaux/` : même style, inspiré de la composition de l'exemple « Welcome to December » transmis par CRF Perfection
+(aucun élément graphique repris ; sapin, boules, feux d'artifice dessinés en SVG). Charte : bleu nuit #1B2A41, bordeaux #96111C, or, logo officiel.
+- `CRF_Perfection_Joyeux_Noel_2026_FR` / `_EN` (+ `_HD`) : Joyeux Noël / Merry Christmas.
+- `CRF_Perfection_Bonne_Annee_2027_FR` / `_EN` (+ `_HD`) : texte des vœux validé le 16/12/2026.
+- Bandeau : +229 01 69 30 30 19, +1 (240) 978-4155, www.crfperfection.pro.
+- `noel.mjs`, `annee.mjs` : scripts de génération (Playwright ; polices @fontsource/inter-tight et @fontsource/great-vibes à installer dans ce dossier).
