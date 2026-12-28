@@ -66,6 +66,7 @@ function Confidentialite() {
     ['Sondages et évaluations', 'Réponses ; nom, organisation et e-mail si vous choisissez de les indiquer', 'Consentement', AF],
     ['Candidatures au réseau d’experts (formateurs)', 'Voir la section dédiée ci-dessous', 'Consentement', 'Voir la section dédiée ci-dessous'],
     ['Organisation des formations et facturation', 'Participants inscrits, coordonnées, éléments de facturation', 'Exécution du contrat ; obligations légales comptables', AF],
+    ['Mesure d’audience du site (statistiques de visite)', 'Page vue, date, pays déduit de l’adresse IP (l’adresse elle-même n’est pas conservée), site de provenance, type d’appareil, navigateur et système', 'Intérêt légitime à connaître la fréquentation du site', '13 mois, puis effacement automatique'],
   ];
   return <>
     <h2 className="h3">Responsable du traitement</h2>
@@ -103,7 +104,8 @@ function Confidentialite() {
     <p><strong>Droit de retrait.</strong> Vous pouvez à tout moment demander la modification ou le retrait de votre profil publié, ou la suppression complète de votre candidature (CV et photo compris), en écrivant à <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>. Le retrait d’un profil prend effet sur le site à la publication suivante, dans un délai maximal de {AF}.</p>
 
     <h2 id="cookies" className="h3">Cookies et stockage local</h2>
-    <p>Le site n’utilise <strong>aucun cookie publicitaire, aucun outil de mesure d’audience et aucun traceur tiers</strong>. Aucun bandeau de consentement n’est donc nécessaire.</p>
+    <p>Le site n’utilise <strong>aucun cookie et aucun traceur tiers</strong> (ni publicité, ni outil de statistiques externe). Aucun bandeau de consentement n’est donc nécessaire.</p>
+    <p id="audience"><strong>Mesure d’audience.</strong> Pour connaître la fréquentation du site, chaque page consultée est comptée par le site lui-même, sans cookie ni outil tiers : page, date, site de provenance, type d’appareil, navigateur et pays. Le pays est déduit de votre adresse IP au moment de la visite (base « IP to Country Lite » de <a href="https://db-ip.com" rel="noopener">DB-IP</a>, licence CC BY 4.0), puis l’adresse est oubliée : elle n’est jamais enregistrée. Pour compter les visiteurs distincts, une empreinte chiffrée est calculée pour la journée ; la clé qui permet de la calculer est effacée après deux jours, ce qui la rend impossible à relier à une personne. Ces statistiques sont conservées 13 mois, ne servent qu’à CRF Perfection et ne sont transmises à personne. Si votre navigateur envoie le signal « Ne pas me pister » (Do Not Track ou Global Privacy Control), votre visite n’est pas comptée.</p>
     <p>Il enregistre uniquement dans votre navigateur (stockage local), pour le fonctionnement du service que vous demandez :</p>
     <ul>
       <li>votre sélection de formations et le brouillon du formulaire d’inscription, pour ne pas perdre votre saisie ;</li>
@@ -149,6 +151,7 @@ function ConfidentialiteEn() {
     ['Surveys and evaluations', 'Answers; name, organisation and e-mail if you choose to provide them', 'Consent', TBP],
     ['Applications to the network of experts (trainers)', 'See the dedicated section below', 'Consent', 'See the dedicated section below'],
     ['Organisation of courses and invoicing', 'Registered participants, contact details, invoicing information', 'Performance of the contract; legal accounting obligations', TBP],
+    ['Website audience measurement (visit statistics)', 'Page viewed, date, country derived from the IP address (the address itself is not kept), referring website, device type, browser and operating system', 'Legitimate interest in knowing how the website is used', '13 months, then automatically deleted'],
   ];
   return <>
     <h2 className="h3">Data controller</h2>
@@ -186,7 +189,8 @@ function ConfidentialiteEn() {
     <p><strong>Right of withdrawal.</strong> You may at any time request the modification or removal of your published profile, or the complete deletion of your application (including your CV and photo), by writing to <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>. The removal of a profile takes effect on the website at the next publication, within a maximum of {TBP}.</p>
 
     <h2 id="cookies" className="h3">Cookies and local storage</h2>
-    <p>The website uses <strong>no advertising cookies, no audience measurement tools and no third-party trackers</strong>. No consent banner is therefore required.</p>
+    <p>The website uses <strong>no cookies and no third-party trackers</strong> (no advertising, no external analytics tool). No consent banner is therefore required.</p>
+    <p id="audience"><strong>Audience measurement.</strong> To understand how the website is used, each page viewed is counted by the website itself, without cookies or third-party tools: page, date, referring website, device type, browser and country. The country is derived from your IP address at the time of the visit (“IP to Country Lite” database by <a href="https://db-ip.com" rel="noopener">DB-IP</a>, CC BY 4.0 licence), then the address is discarded: it is never stored. To count distinct visitors, an encrypted fingerprint is calculated for the day; the key used to calculate it is deleted after two days, which makes it impossible to link to a person. These statistics are kept for 13 months, are used only by CRF Perfection and are not shared with anyone. If your browser sends a “Do Not Track” or Global Privacy Control signal, your visit is not counted.</p>
     <p>It only stores in your browser (local storage), for the operation of the service you request:</p>
     <ul>
       <li>your selection of courses and the draft of the registration form, so that you do not lose what you have entered;</li>

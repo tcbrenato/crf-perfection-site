@@ -2,13 +2,14 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Settings, Stamp, Handshake, IdCard, CalendarCheck, Users, Wallet, Globe, ShieldCheck, LogOut, KeyRound, ArrowRight, UserPlus, Send, Trash2, X, ArrowLeft,
   Landmark, Calculator, Briefcase, MonitorCog, UserRound, Building2, LayoutDashboard, House, Menu, ExternalLink, Inbox, FolderOpen, BarChart3, RefreshCw, ChevronDown, Sparkles, CalendarDays, PanelLeftClose, PanelLeftOpen, Pin, BookUser,
-  GraduationCap,
+  GraduationCap, Globe2,
 } from 'lucide-react';
 import { Seo } from '@/lib/head';
 import { TableauDirection } from './TableauDirection';
 import { DoubleVerification } from './DoubleVerification';
 import { Cloche, MaJournee, useJournee, notifications, BoutonInstaller, enregistrerApplication } from './MaJournee';
 import { Formations } from '@/admin/vues/Formations';
+import { Audience } from './Audience';
 import { ContenuAdmin, MENU_ADMIN, TITRES_ADMIN, useDonneesAdmin, type Vue as VueAdmin } from '@/admin/AdminApp';
 import { EspaceCourrier, type VueCourrier } from '@/secretariat/EspaceCourrier';
 import { EspaceCommercial, type VueCommerciale } from '@/commercial/EspaceCommercial';
@@ -60,6 +61,7 @@ const TUILES: Tuile[] = [
   { cle: 'commercial', titre: 'Service commercial', texte: 'Ports et partenaires : relances, offres, historique des échanges', vue: 'com-tableau', icon: Handshake, visible: (d) => d.commercial },
   { cle: 'agenda', titre: 'Agenda', texte: 'Tâches, échéances, réunions de l’équipe', vue: 'agenda', icon: CalendarCheck, visible: (d) => d.admin || !!d.agenda },
   { cle: 'formations', titre: 'Formations', texte: 'Les trois axes, les sessions réalisées et le chiffre d’affaires', vue: 'formations', icon: GraduationCap, visible: (d) => !d.admin && d.direction === 'dg' },
+  { cle: 'audience', titre: 'Audience du site', texte: 'Visiteurs par pays, pages vues, provenance et appareils', vue: 'audience', icon: Globe2, visible: (d) => d.admin || d.direction === 'dg' },
   { cle: 'cartes', titre: 'Cartes de visite', texte: 'Cartes digitales de l’équipe : crfperfection.pro/nom', vue: 'adm-cartes', icon: IdCard, visible: (d) => d.admin },
   { cle: 'carnet', titre: 'Carnet d’adresses', texte: 'Contacts des ports, participants COPAF, partenaires et prospects', vue: 'crm-contacts', icon: BookUser, visible: (d) => d.commercial },
   { cle: 'rh', titre: 'Gestion du personnel', texte: 'Dossiers, contrats, congés, documents, planning des absences', vue: 'rh-tableau', icon: Users, visible: (d) => !!d.rh },
@@ -228,6 +230,7 @@ export function PortailApp() {
     if (v.startsWith('rh-')) return !!d.rh && v.slice(3) in TITRES_RH;
     if (v === 'mes-conges') return !d.partage;
     if (v === 'formations') return d.admin || d.direction === 'dg';
+    if (v === 'audience') return d.admin || d.direction === 'dg';
     if (v.startsWith('adm-')) return d.admin && v.slice(4) in TITRES_ADMIN;
     return false;
   };
@@ -248,6 +251,7 @@ export function PortailApp() {
     : vueActive.startsWith('rh-') ? TITRES_RH[vueActive.slice(3) as VueRH]
     : vueActive === 'mes-conges' ? ['Mes congés', 'Mon solde, mes demandes de congé et d’absence']
     : vueActive === 'formations' ? ['Formations', 'Les trois axes, les sessions réalisées et le chiffre d’affaires']
+    : vueActive === 'audience' ? ['Audience du site', 'Qui visite crfperfection.pro : pays, pages, provenance, appareils']
     : vueActive === 'adm-tableau' ? ['Site web · tableau de bord', 'Demandes et inscriptions reçues par le site'] : TITRES_ADMIN[vueActive.slice(4) as VueAdmin];
 
   const estOuvert = (id: string) => ouverts[id] ?? groupeDe(vueActive) === id;
@@ -277,6 +281,7 @@ export function PortailApp() {
           {(d?.admin || d?.agenda) && <Item v="agenda" label="Agenda" icon={CalendarCheck} />}
           {d && !d.partage && <Item v="mes-conges" label="Mes congés" icon={CalendarDays} />}
           {d && !d.admin && d.direction === 'dg' && <Item v="formations" label="Formations" icon={GraduationCap} />}
+          {d && (d.admin || d.direction === 'dg') && <Item v="audience" label="Audience du site" icon={Globe2} />}
 
           {d?.secretariat && (
             <Groupe id="cou" titre="Secrétariat · courrier" icon={Stamp} ouvert={estOuvert('cou')} basculer={basculer} pastille={courrier.aTraiter}>
@@ -340,6 +345,7 @@ export function PortailApp() {
           {vueActive.startsWith('rh-') && <EspaceRH key="rh" vue={vueActive.slice(3) as VueRH} aller={(v) => aller(`rh-${v}`)} onCompte={setRhAttente} />}
           {vueActive === 'mes-conges' && <MesConges />}
           {vueActive === 'formations' && <Formations />}
+          {vueActive === 'audience' && <Audience />}
           {vueActive.startsWith('com-') && <EspaceCommercial key="commercial" vue={vueActive.slice(4) as VueCommerciale} aller={(v) => aller(`com-${v}`)} />}
           {vueActive.startsWith('crm-') && <Carnet key="carnet" vue={vueActive.slice(4) as VueCarnet} allerSuivi={() => aller('com-suivi')} />}
           {vueActive.startsWith('adm-') && <>

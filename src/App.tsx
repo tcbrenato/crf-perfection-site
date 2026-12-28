@@ -19,6 +19,7 @@ import { PortailApp } from '@/portail/PortailApp';
 import { useReveal } from '@/lib/reveal';
 import { CartePage } from '@/cartes/CartePage';
 import { estSlugCarte } from '@/cartes/membres';
+import { compterPage } from '@/lib/audience';
 
 const TOUTES = ROUTES.map((r) => ({ path: r.path }));
 
@@ -32,6 +33,13 @@ function ScrollReset() {
   return null;
 }
 
+/** Mesure d'audience du site public (pages et cartes de visite ; jamais les espaces internes). */
+function Audience() {
+  const { pathname } = useLocation();
+  useEffect(() => { compterPage(pathname); }, [pathname]);
+  return null;
+}
+
 export function App() {
   const { pathname } = useLocation();
   // L'administration occupe tout l'écran (sans en-tête ni pied de page du site).
@@ -40,10 +48,11 @@ export function App() {
   if (pathname === '/espace' || pathname.startsWith('/espace/')) return <><ScrollReset /><PortailApp /></>;
   // Cartes de visite digitales : /:slug, seulement si aucune page du site ne correspond (les pages restent prioritaires).
   const seg = pathname.replace(/^\/+|\/+$/g, '');
-  if (estSlugCarte(seg) && !matchRoutes(TOUTES, pathname)) return <><ScrollReset /><CartePage slug={seg} /></>;
+  if (estSlugCarte(seg) && !matchRoutes(TOUTES, pathname)) return <><ScrollReset /><Audience /><CartePage slug={seg} /></>;
   return (
     <>
       <ScrollReset />
+      <Audience />
       <Header />
       <main id="contenu" tabIndex={-1}>
         <Routes>
