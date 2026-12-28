@@ -102,7 +102,7 @@ begin
   if not public.est_direction() then raise exception 'reserve_direction' using errcode = '42501'; end if;
   with v as (
     select *, (cree_le at time zone 'Africa/Porto-Novo')::date as jour from public.audience_visites where cree_le >= debut
-  ), uv as (select distinct jour, visiteur, pays from v)
+  )
   select jsonb_build_object(
     'jours', n,
     'pages_vues', (select count(*) from v),
@@ -112,9 +112,7 @@ begin
                  from generate_series((debut at time zone 'Africa/Porto-Novo')::date, (now() at time zone 'Africa/Porto-Novo')::date, interval '1 day') d
                  left join (select jour, count(*) pages, count(distinct visiteur) visiteurs from v group by jour) p on p.jour = d::date), '[]'),
     'pays', coalesce((select jsonb_agg(jsonb_build_object('cle', pays, 'visiteurs', nb, 'pages', pages) order by nb desc, pages desc)
-                 from (select coalesce(u.pays, '??') pays, count(*) nb,
-                              (select count(*) from v where coalesce(v.pays, '??') = coalesce(u.pays, '??')) pages
-                       from uv u group by coalesce(u.pays, '??')) t), '[]'),
+                 from (select coalesce(pays, '??') pays, count(distinct (jour, visiteur)) nb, count(*) pages from v group by 1) t), '[]'),
     'pages', coalesce((select jsonb_agg(jsonb_build_object('cle', chemin, 'pages', nb, 'visiteurs', vis) order by nb desc)
                  from (select chemin, count(*) nb, count(distinct (jour, visiteur)) vis from v group by chemin order by nb desc limit 30) t), '[]'),
     'sources', coalesce((select jsonb_agg(jsonb_build_object('cle', src, 'visiteurs', nb) order by nb desc)
