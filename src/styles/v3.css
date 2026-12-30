@@ -582,3 +582,8 @@ a.npanel:hover { background: var(--c-navy-800); }
   .logo-defil, .logo-defil--visible { transition: none; }
   .logo-defil__pastille img { transform: none; }
 }
+
+/* COPAF : les pays participants en rangées centrées (3 + 2), sans carte isolée ni nom coupé. */
+.grid--pays { display: flex; flex-wrap: wrap; justify-content: center; }
+.grid--pays > li { flex: 0 1 18rem; }
+@media (max-width: 640px) { .grid--pays > li { flex-basis: 100%; } }

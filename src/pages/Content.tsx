@@ -170,7 +170,7 @@ export function Copaf() {
       <section className="section section--light" aria-labelledby="cp-p">
         <div className="container">
           <div className="section-head"><span className="eyebrow">COPAF 2026</span><h2 id="cp-p" className="h2">{c26.bilan}</h2></div>
-          <ul className="grid grid--4" role="list">{c26.participants.map((p) => <li key={p.pays} className="card"><h3 className="h3">{p.pays}</h3><p className="card__text">{p.detail}</p></li>)}</ul>
+          <ul className="grid grid--pays" role="list">{c26.participants.map((p) => <li key={p.pays} className="card"><h3 className="h3">{p.pays}</h3><p className="card__text">{p.detail}</p></li>)}</ul>
         </div>
       </section>
       <section className="section section--white">

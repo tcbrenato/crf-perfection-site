@@ -134,6 +134,8 @@
 /* Appel à l'action final */
 .cta { text-align: center; display: grid; justify-items: center; gap: var(--s-3); }
 .cta .btn-row { justify-content: center; }
+/* Paragraphe centré : lignes plus courtes pour rester lisible. */
+.cta .lead { max-width: 46rem; }
 
 /* — Correctifs revue visuelle étape 1 — */
 .bandeau-list, .grid { list-style: none; padding: 0; margin: 0; }

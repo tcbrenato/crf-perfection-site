@@ -149,7 +149,7 @@ a.bandeau:hover { transform: translateX(4px); }
 .badge--outline { background: transparent; color: var(--c-bordeaux); border: 1.5px solid currentColor; }
 .chip {
   display: inline-flex; padding: 0.45em 1em; border-radius: var(--radius-pill);
-  border: 1px solid var(--border); background: var(--c-white); font-size: var(--fs-sm); font-weight: 500;
+  border: 1px solid var(--border); background: var(--c-white); font-size: var(--fs-base); font-weight: 500;
 }
 .on-dark .chip, .section--dark .chip { background: transparent; border-color: var(--border-on-dark); color: var(--c-white); }
 
