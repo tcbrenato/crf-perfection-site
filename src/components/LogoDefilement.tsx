@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
+import { useLocation } from 'react-router';
 import { useI18n } from '@/i18n';
 
 /**
- * Badge latéral de la page d'accueil : le symbole CRF fait un tour complet, à plat, au fil du défilement
+ * Badge latéral, sur toutes les pages du site public : le symbole CRF fait un tour complet, à plat, au fil du défilement
  * et l’anneau bordeaux indique la progression dans la page. Le logo n'est pas redessiné,
  * seulement animé. Affiché sur grand écran uniquement ; sans rotation si l'utilisateur
  * a demandé de réduire les animations. Un clic ramène en haut de la page.
@@ -10,6 +11,7 @@ import { useI18n } from '@/i18n';
 export function LogoDefilement() {
   const { tr } = useI18n();
   const ref = useRef<HTMLButtonElement>(null);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     const el = ref.current;
@@ -26,12 +28,16 @@ export function LogoDefilement() {
     maj();
     window.addEventListener('scroll', surDefilement, { passive: true });
     window.addEventListener('resize', surDefilement);
+    // La hauteur de la page change (images, changement de page) : on recalcule la progression.
+    const obs = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(surDefilement) : null;
+    obs?.observe(document.body);
     return () => {
+      obs?.disconnect();
       window.removeEventListener('scroll', surDefilement);
       window.removeEventListener('resize', surDefilement);
       if (image) cancelAnimationFrame(image);
     };
-  }, []);
+  }, [pathname]);
 
   const haut = () => {
     const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

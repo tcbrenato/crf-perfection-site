@@ -18,6 +18,7 @@ import { SecretariatApp } from '@/secretariat/SecretariatApp';
 import { PortailApp } from '@/portail/PortailApp';
 import { useReveal } from '@/lib/reveal';
 import { CartePage } from '@/cartes/CartePage';
+import { LogoDefilement } from '@/components/LogoDefilement';
 import { estSlugCarte } from '@/cartes/membres';
 import { compterPage } from '@/lib/audience';
 
@@ -61,6 +62,7 @@ export function App() {
         </Routes>
       </main>
       <Footer />
+      <LogoDefilement />
     </>
   );
 }

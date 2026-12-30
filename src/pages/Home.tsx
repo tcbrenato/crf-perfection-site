@@ -1,7 +1,6 @@
 import { Link } from 'react-router';
 import { ArrowRight, Download, Globe2, Target, LineChart, GraduationCap, Compass, Mic2, FlaskConical } from 'lucide-react';
 import { MotDuDg } from '@/components/MotDuDg';
-import { LogoDefilement } from '@/components/LogoDefilement';
 import { TitreMachine, CarrouselHero } from '@/components/HeroAnime';
 import { Drapeau, logoPort } from '@/components/Drapeau';
 import { Seo } from '@/lib/head';
@@ -29,7 +28,6 @@ export function Home() {
   return (
     <>
       <Seo path={l('accueil')} lang={lang} title={x.seo.title} description={x.seo.description} jsonLd={[organisationJsonLd()]} />
-      <LogoDefilement />
 
       {/* Couverture : texte à gauche, image à droite */}
       <section className="section section--dark on-dark cover cover--split" aria-labelledby="hero-titre">
