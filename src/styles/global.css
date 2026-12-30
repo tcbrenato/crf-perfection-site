@@ -2,6 +2,10 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + var(--s-3)); }
+/* Jamais de défilement horizontal : une animation ou un élément trop large ne doit pas faire glisser la page.
+   « clip » (et non « hidden ») garde le menu collé en haut fonctionnel ; « hidden » sert de repli aux anciens navigateurs. */
+html, body { max-width: 100%; overflow-x: hidden; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
 body {
   margin: 0;
   font-family: var(--font);
