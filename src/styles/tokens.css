@@ -47,11 +47,12 @@
 
   /* — Typographie : Inter uniquement — */
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --fs-xs: 0.8125rem;   /* 13 */
-  --fs-sm: 0.9375rem;   /* 15 */
-  --fs-base: 1.0625rem; /* 17 */
-  --fs-lg: 1.25rem;     /* 20 */
-  --fs-xl: clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem);
+  /* Lisibilité (déc. 2026) : texte courant 18 px, jamais moins de 15 px (petites étiquettes en capitales). */
+  --fs-xs: 0.9375rem;   /* 15 */
+  --fs-sm: 1.0625rem;   /* 17 */
+  --fs-base: 1.125rem;  /* 18 */
+  --fs-lg: clamp(1.25rem, 1.15rem + 0.35vw, 1.375rem); /* 20 → 22 */
+  --fs-xl: clamp(1.5rem, 1.2rem + 0.9vw, 1.875rem);
   --fs-2xl: clamp(1.75rem, 1.3rem + 1.8vw, 2.625rem);
   --fs-3xl: clamp(2.25rem, 1.5rem + 3.2vw, 4rem);
   --lh: 1.6;

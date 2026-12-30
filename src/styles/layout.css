@@ -141,6 +141,11 @@
 .section-head--center .eyebrow, .cta .eyebrow { justify-self: center; }
 .site-header__cta, .btn { white-space: nowrap; }
 .site-nav__list { gap: 0; }
+/* Écrans moyens (1081–1360 px) : on resserre l'en-tête pour garder le menu agrandi sur une ligne. */
+@media (min-width: 1081px) and (max-width: 1360px) {
+  .site-header__inner, .site-nav { gap: var(--s-2); }
+  .site-nav__link { padding-inline: 0.55em; }
+}
 .photo picture { display: block; width: 100%; height: 100%; }
 .mosaic .photo { min-height: 0; }
 @media (max-width: 960px) {
@@ -360,10 +365,10 @@
 .nl-form__ligne input { flex: 1; min-width: 0; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.06); color: #fff; font: inherit; }
 .nl-form__ligne input::placeholder { color: rgba(255, 255, 255, 0.6); }
 .nl-form__ligne .btn { white-space: nowrap; }
-.nl-form__consent { display: flex; gap: 8px; align-items: flex-start; font-size: 0.82rem; color: rgba(255, 255, 255, 0.75); line-height: 1.5; }
+.nl-form__consent { display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-xs); color: rgba(255, 255, 255, 0.8); line-height: 1.5; }
 .nl-form__consent input { margin-top: 3px; flex: none; }
 .nl-form__consent a { color: #fff; }
-.nl-form__err { color: #ffd2d5; font-size: 0.85rem; margin: 0; }
+.nl-form__err { color: #ffd2d5; font-size: var(--fs-xs); margin: 0; }
 .nl-form__ok { display: flex; align-items: center; gap: 10px; font-weight: 600; margin: 0; }
 .nl-form__ok svg { width: 22px; height: 22px; }
 @media (max-width: 860px) {
