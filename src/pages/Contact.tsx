@@ -76,7 +76,7 @@ export function Contact() {
                 </fieldset>
                 <label className="field field--block field--wide"><span>{tr('Message *', 'Message *')}</span><textarea rows={6} value={f.message} onChange={(x) => set('message', x.target.value)} required /></label>
               </div>
-              <label className="check"><input type="checkbox" checked={f.consentement} onChange={(x) => set('consentement', x.target.checked)} /> {tr(<>J’accepte que mes données soient utilisées pour répondre à ma demande (<Link to="/confidentialite">politique de confidentialité</Link>). *</>, <>I agree that my data may be used to respond to my request (<Link to="/en/privacy">privacy policy</Link>). *</>)}</label>
+              <label className="check"><input type="checkbox" checked={f.consentement} onChange={(x) => set('consentement', x.target.checked)} /> <span>{tr(<>J’accepte que mes données soient utilisées pour répondre à ma demande (<Link to="/confidentialite">politique de confidentialité</Link>). *</>, <>I agree that my data may be used to respond to my request (<Link to="/en/privacy">privacy policy</Link>). *</>)}</span></label>
               {err && <p className="error" role="alert">{err}</p>}
               <div className="form__nav"><button className="btn btn--primary" type="submit" disabled={sending}>{sending ? tr('Envoi…', 'Sending…') : tr('Envoyer', 'Send')}</button></div>
             </form>

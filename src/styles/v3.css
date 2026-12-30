@@ -245,7 +245,7 @@ a.npanel:hover { background: var(--c-navy-800); }
 .ins__item { display: grid; grid-template-columns: auto auto 1fr; gap: var(--s-2); align-items: center; padding: var(--s-2); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease); }
 .ins__item:hover { border-color: var(--c-navy-200); }
 .ins__item.is-checked { border-color: var(--c-navy); background: var(--bg-light); }
-.ins__item input { width: 18px; height: 18px; accent-color: var(--c-navy); }
+.ins__item input { width: 22px; height: 22px; accent-color: var(--c-navy); }
 .ins__itext { display: grid; gap: 2px; font-size: var(--fs-sm); }
 .ins__itext span { color: var(--text-muted); }
 .ins__nb { max-width: 18rem; }
