@@ -59,9 +59,9 @@ a.npanel:hover { background: var(--c-navy-800); }
 .pills li {
   display: inline-flex; align-items: center; gap: 0.45em; padding: 0.45em 0.95em;
   border: 1px solid var(--c-navy-200); border-radius: var(--radius-pill); background: var(--c-white);
-  font-size: var(--fs-sm); font-weight: 600; color: var(--c-navy);
+  font-size: var(--fs-base); font-weight: 600; color: var(--c-navy);
 }
-.pills svg { width: 16px; height: 16px; color: var(--c-navy-600); flex: none; }
+.pills svg { width: 18px; height: 18px; color: var(--c-navy-600); flex: none; }
 .pills--center { justify-content: center; }
 
 /* Tableau récapitulatif à en-tête bleu nuit */
