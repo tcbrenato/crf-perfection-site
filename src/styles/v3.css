@@ -547,3 +547,32 @@ a.npanel:hover { background: var(--c-navy-800); }
 .axe__detail p { margin: 8px 0 0; font-size: var(--fs-sm); }
 .axe__lien { margin-top: auto; }
 @media (min-width: 1000px) { .axes.axes--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* — Badge latéral de l'accueil : symbole CRF qui pivote au fil du défilement (grand écran) — */
+.logo-defil { display: none; }
+@media (min-width: 1360px) {
+  .logo-defil {
+    --p: 0;
+    display: grid; place-items: center; position: fixed; left: 12px; top: 50%; z-index: 40;
+    width: 100px; height: 100px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+    transform: translateY(-50%) translateX(-12px); opacity: 0; pointer-events: none;
+    transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+  }
+  .logo-defil--visible { opacity: 1; pointer-events: auto; transform: translateY(-50%); }
+  .logo-defil:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .logo-defil__anneau { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .logo-defil__anneau circle { fill: none; stroke-width: 5; }
+  .logo-defil__fond { stroke: rgba(27, 42, 65, 0.12); }
+  .logo-defil__progres { stroke: var(--c-bordeaux); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p) * 100); }
+  .logo-defil__pastille {
+    width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: var(--c-white);
+    box-shadow: 0 6px 20px rgba(27, 42, 65, 0.18);
+  }
+  /* Un tour complet, à plat, du haut au bas de la page : le logo reste entier et lisible. */
+  .logo-defil__pastille img { width: 62px; height: auto; display: block; transform: rotate(calc(var(--p) * 360deg)); will-change: transform; }
+  .logo-defil:hover .logo-defil__pastille { box-shadow: 0 8px 26px rgba(150, 17, 28, 0.28); }
+}
+@media (min-width: 1360px) and (prefers-reduced-motion: reduce) {
+  .logo-defil, .logo-defil--visible { transition: none; }
+  .logo-defil__pastille img { transform: none; }
+}
