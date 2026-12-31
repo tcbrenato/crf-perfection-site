@@ -291,7 +291,7 @@
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .check { display: flex; gap: 0.6em; align-items: flex-start; font-size: var(--fs-base); }
 .check input { width: 22px; height: 22px; margin-top: 3px; accent-color: var(--c-navy); flex: none; }
-.note { font-size: var(--fs-sm); color: var(--text-muted); background: var(--bg-light); padding: var(--s-2); border-radius: 10px; }
+.note { font-size: var(--fs-base); color: var(--text-muted); background: var(--bg-light); padding: var(--s-2); border-radius: 10px; }
 .warn { display: flex; gap: 0.6em; align-items: flex-start; font-size: var(--fs-sm); padding: var(--s-2); border-radius: 10px; background: var(--c-navy-100); color: var(--c-navy); }
 .warn svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
 .error { font-size: var(--fs-sm); font-weight: 600; color: var(--c-bordeaux); }

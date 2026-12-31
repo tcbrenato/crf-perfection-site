@@ -591,3 +591,6 @@ a.npanel:hover { background: var(--c-navy-800); }
 /* Devenir formateur : nom et fonction sur toute la largeur (l'exemple de fonction se lit en entier), note sur le CV à 18 px. */
 .form__grid > .field--pleine { grid-column: 1 / -1; }
 .formateur-form .muted { font-size: var(--fs-base); }
+
+/* Demande de proposition : « Notre équipe répond à vos questions » et pays des numéros à 18 px. */
+.ins__contact .muted { font-size: var(--fs-base); }
