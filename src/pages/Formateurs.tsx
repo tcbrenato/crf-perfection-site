@@ -77,8 +77,8 @@ export function DevenirFormateur() {
             <form className="card form formateur-form" onSubmit={soumettre} noValidate encType="multipart/form-data">
               <fieldset><legend>{tr('Identité', 'Identity')}</legend>
                 <div className="form__grid">
-                  <label className="field field--block"><span>{tr('Nom et prénom *', 'Full name *')}</span><input name="nom" required minLength={2} maxLength={120} autoComplete="name" /></label>
-                  <label className="field field--block"><span>{tr('Titre ou fonction *', 'Title or position *')}</span><input name="titre" required minLength={2} maxLength={160} placeholder={tr('Ex. : Consultant en cybersécurité industrielle', 'E.g. Industrial cybersecurity consultant')} /></label>
+                  <label className="field field--block field--pleine"><span>{tr('Nom et prénom *', 'Full name *')}</span><input name="nom" required minLength={2} maxLength={120} autoComplete="name" /></label>
+                  <label className="field field--block field--pleine"><span>{tr('Titre ou fonction *', 'Title or position *')}</span><input name="titre" required minLength={2} maxLength={160} placeholder={tr('Ex. : Consultant en cybersécurité industrielle', 'E.g. Industrial cybersecurity consultant')} /></label>
                   <label className="field field--block"><span>E-mail * <small>{tr('(privé)', '(private)')}</small></span><input name="email" type="email" required autoComplete="email" /></label>
                   <label className="field field--block"><span>{tr('Téléphone', 'Phone')} <small>{tr('(privé)', '(private)')}</small></span><input name="telephone" type="tel" autoComplete="tel" maxLength={40} /></label>
                   <label className="field field--block"><span>{tr('Pays *', 'Country *')}</span><input name="pays" required maxLength={100} autoComplete="country-name" /></label>
